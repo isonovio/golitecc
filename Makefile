@@ -95,6 +95,17 @@ antlr-install:
     	echo "ANTLR version $(version) installed successfully and generate.sh updated."
 
 
+.PHONY: generate
+generate:
+	@echo "Running generate.sh to regenerate lexer and parser files..."
+	@chmod +x ./grammars/generate.sh
+	@./grammars/generate.sh
+	@mv ./lexer/grammars/* ./lexer
+	@mv ./parser/grammars/* ./parser
+	@rmdir ./lexer/grammars
+	@rmdir ./parser/grammars
+	@echo "Lexer and parser generation completed successfully."
+
 # ==================================================================================== #
 # DEVELOPMENT
 # ==================================================================================== #

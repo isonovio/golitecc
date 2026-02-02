@@ -20,7 +20,6 @@ FOR:            'for';
 FUNC:           'func';
 //GO:             'go';
 //GOTO:           'goto';
-ID:             'id';       //Effectivly 'this'
 IF:             'if';
 //IMPORT:         'import';
 //INTERFACE:      'interface';
@@ -36,6 +35,7 @@ SCAN:           'scan';
 //SELECT:         'select';
 STRUCT:         'struct';
 SWITCH:         'switch';
+THIS:             'this';       //Effectivly 'this'
 TYPE:           'type';
 VAR:            'var';
 
