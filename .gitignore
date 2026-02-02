@@ -16,7 +16,10 @@ go.sum
 # Dependency directories (remove the comment below to include it)
 # vendor/
 
-./lexer/*.go
-./lexer/*.interp
-./lexer/*.tokens
+./lexer/**.go
+./lexer/**.interp
+./lexer/**.tokens
+./parser/**.go
+./parser/**.interp
+./parser/**.tokens
 .idea/
