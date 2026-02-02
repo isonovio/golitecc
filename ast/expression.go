@@ -40,20 +40,20 @@ func (i *InvocExpr) String() string {
 	return out.String()
 }
 
-// ------------ FieldAccessExpr ------------
+// ------------ FieldExpr ------------
 
-type FieldAccessExpr struct {
+type FieldExpr struct {
 	*token.Token
 	expr  Expression
 	field string
 }
 
-func NewFieldAccessExpr(tok *token.Token, expr Expression, field string) *FieldAccessExpr {
-	return &FieldAccessExpr{tok, expr, field}
+func NewFieldExpr(tok *token.Token, expr Expression, field string) *FieldExpr {
+	return &FieldExpr{tok, expr, field}
 }
-func (*FieldAccessExpr) isExpression() {}
-func (*FieldAccessExpr) isLValue()     {}
-func (f *FieldAccessExpr) String() string {
+func (*FieldExpr) isExpression() {}
+func (*FieldExpr) isLValue()     {}
+func (f *FieldExpr) String() string {
 	return f.expr.String() + "." + f.field
 
 }
