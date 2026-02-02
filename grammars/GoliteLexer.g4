@@ -1,5 +1,7 @@
 lexer grammar GoliteLexer;
 
+//  Also sourced https://lsamuels.github.io/mpcs51300-site/assignments/proj_overview/index.html
+
 //  Keywords - Pulled from https://go.dev/ref/spec
 //      We can remove if not needed later.
 
