@@ -100,10 +100,6 @@ generate:
 	@echo "Running generate.sh to regenerate lexer and parser files..."
 	@chmod +x ./grammars/generate.sh
 	@./grammars/generate.sh
-	@mv ./lexer/grammars/* ./lexer
-	@mv ./parser/grammars/* ./parser
-	@rmdir ./lexer/grammars
-	@rmdir ./parser/grammars
 	@echo "Lexer and parser generation completed successfully."
 
 # ==================================================================================== #
@@ -135,6 +131,19 @@ run/live:
 	    --build.exclude_dir "" \
 	    --build.include_ext "go, tpl, tmpl, html, css, scss, js, ts, sql, jpeg, jpg, gif, png, bmp, svg, webp, ico" \
 	    --misc.clean_on_exit "true"
+
+.PHONY: clean
+clean:
+	@echo "Cleaning lexer"
+	@rm -f lexer/golite_lexer.go
+	@rm -f lexer/GoliteLexer.interp
+	@rm -f lexer/GoliteLexer.tokens
+	@echo "Cleaning parser"
+	@rm -f parser/golite_parser.go
+	@rm -f parser/GoliteParser.interp
+	@rm -f parser/GoliteParser.tokens
+	@rm -f parser/goliteparser_base_listener.go
+	@rm -f parser/goliteparser_listener.go
 
 # ==================================================================================== #
 # OPERATIONS

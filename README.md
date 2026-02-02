@@ -29,5 +29,5 @@ and the [Go Spec](https://go.dev/ref/spec).
 Outline on [class site](https://lsamuels.github.io/mpcs51300-site/assignments/proj_overview/index.html) 
 
 
-# Acknoledgements
+# Acknowledgements
 * [A time-saving Makefile for your Go projects](https://www.alexedwards.net/blog/a-time-saving-makefile-for-your-go-projects) - Alex Edwards

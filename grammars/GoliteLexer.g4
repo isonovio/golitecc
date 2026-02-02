@@ -67,9 +67,7 @@ CMP_GTE: '>';
 CMP_GE: '>=';
 
 PLUS: '+';
-PLUS_PLUS: '++';
 MINUS: '-';
-MINUS_MINUS: '--';
 FSLASH: '/';
 
 PLUS_ASSIGNMENT:        '+=';
@@ -81,13 +79,16 @@ MODULUS_ASSIGNMENT:     '%=';
 //  Type Declerations
 //      - Pulled (some) from https://go.dev/ref/spec
 
-ID: [a-zA-Z][a-zA-Z0-9]*;
-NUM: '0' | [1-9][0-9]*;
-STR: '"' ( '\\' . | ~["\\])* '"';
+
 TYPE_STRING:    'string';
 TYPE_BOOL:      'bool';
-TYEP_INT:       'int';
+TYPE_INT:       'int';
+TRUE:           'true';
+FALSE:          'false';
 
+ID: [a-zA-Z][a-zA-Z0-9]*;
+NUMBER_LITERAL: '0' | [1-9][0-9]*;
+STRING_LITERAL: '"' ( '\\' . | ~["\\])* '"';
 
 COMMENT: '//' (~[\r\n])* -> skip;
 WS: [ \r\t\n\f]+ -> skip;

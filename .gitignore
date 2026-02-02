@@ -17,6 +17,7 @@ go.sum
 # vendor/
 
 /lexer/GoliteLexer.tokens
+/lexer/GoliteLexer.interp
 /lexer/golite_lexer.go
 /parser/GoliteParser.interp
 /parser/GoliteParser.tokens
@@ -24,4 +25,8 @@ go.sum
 /parser/goliteparser_base_listener.go
 /parser/goliteparser_listener.go
 .idea/
-/parser/golite_parser.go
+
+golitecc
+gen/
+./gen/*
+./gen/**
