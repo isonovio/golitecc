@@ -19,3 +19,4 @@ go.sum
 ./lexer/*.go
 ./lexer/*.interp
 ./lexer/*.tokens
+.idea/

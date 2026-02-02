@@ -41,18 +41,36 @@ VAR:            'var';
 
 //  Operators and Punctuation
 //      - Pulled from https://go.dev/ref/spec
-PLUS:           '+';
-MINUS:          '-';
-MULTIPLY:       '*';
-DIVIDE:         '/';
-MODULUS:        '%';
 
-BOOL_AND:       '&';
-BOOL_OR:        '|';
-BOOL_XOR:       '^';
-L_SHIFT:        '<<';
-R_SHIFT:        '>>';
-BOOL_XAND:      '&^';
+
+L_BRACE: '{';
+R_BRACE: '}';
+L_PAREN: '(';
+R_PAREN: ')';
+L_BRACK: '[';
+R_BRACK: ']';
+
+SEMICOLON: ';';
+ASTERISK: '*';
+COMMA: ',';
+DOT: '.';
+
+EQUALS: '=';
+LOGICAL_NOT:    '!';
+BOOL_AND: '&&';
+BOOL_OR: '||';
+CMP_EQ: '==';
+CMP_NEQ: '!=';
+CMP_LTE: '<';
+CMP_LE: '<=';
+CMP_GTE: '>';
+CMP_GE: '>=';
+
+PLUS: '+';
+PLUS_PLUS: '++';
+MINUS: '-';
+MINUS_MINUS: '--';
+FSLASH: '/';
 
 PLUS_ASSIGNMENT:        '+=';
 MINUS_ASSIGNMENT:       '-=';
@@ -60,55 +78,16 @@ MULTIPLY_ASSIGNMENT:    '*=';
 DIVIDE_ASSIGNMEMT:      '/=';
 MODULUS_ASSIGNMENT:     '%=';
 
-BOOL_AND_ASSIGNMENT:    '&=';
-BOOL_OR_ASSIGNMENT:     '|=';
-BOOL_XOR_ASSIGNMENT:    '^=';
-L_SHIFT_ASSIGNMENT:     '<<=';
-R_SHIFT_ASSIGNMENT:     '>>=';
-BOOL_XAND_ASSIGNMENT:   '&^=';
-SHORT_VAR_ASSIGNMENT:   ':=';
-
-LOGICAL_AND:    '&&';
-LOGICAL_OR:     '||';
-CHANNEL_SEND:   '<-';
-PLUS_PLUS:      '++';
-MINUS_MINUS:    '--';
-
-LOGICAL_EQUALS: '==';
-LESS_THAN:      '<';
-GREATER_THEN:   '>';
-ASSIGNMENT:     '=';
-LOGICAL_NOT:    '!';
-BOOLEAN_NOT:    '~';
-
-LOGICAL_NOT_EQUALS:     '!=';
-LESS_THEN_EQUALS:       '<=';
-GREATER_THEN_EQUALS:    '>=';
-
-THREE_DOTS:             '...';
-DOT:                    '.';
-COMMA:                  ',';
-COLON:                  ':';
-SEMI_COLON:             ';';
-L_PAREN:                '(';
-R_PAREN:                ')';
-L_SQUARE_BRACKET:       '[';
-R_SQUARE_BRACKET:       ']';
-L_CURLY_BRACE:          '{';
-R_CURLY_BRACE:          '}';
-
-
 //  Type Declerations
 //      - Pulled (some) from https://go.dev/ref/spec
-INT_LIT:                DECIMAL_LIT;
-DECIMAL_LIT:            '0' | [1-9][0-8]*;
 
-STRING_LIT:             RAW_STRING_LIT | INTERPERETED_STING_LIT;
-RAW_STRING_LIT:         '\'' ( SIMPLE_CHAR ) '\'';
-INTERPERETED_STING_LIT: '"' SIMPLE_CHAR* '"';
-SIMPLE_CHAR:            [a-zA-Z0-9=+-_\\;:'",.<>/?`~\n];
+ID: [a-zA-Z][a-zA-Z0-9]*;
+NUM: '0' | [1-9][0-9]*;
+STR: '"' ( '\\' . | ~["\\])* '"';
+TYPE_STRING:    'string';
+TYPE_BOOL:      'bool';
+TYEP_INT:       'int';
 
 
-BOOL_LIT:       'true' | 'false';
-
-WHITE_SPACE:    [\t\n\r\f]+ -> skip;
+COMMENT: '//' (~[\r\n])* -> skip;
+WS: [ \r\t\n\f]+ -> skip;
