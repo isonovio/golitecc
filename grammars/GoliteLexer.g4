@@ -35,7 +35,9 @@ RBRACK: ']';
 SEMICOLON: ';';
 COMMA: ',';
 DOT: '.';
+
 EQUALS: '=';
+BOOL_NOT: '!';
 BOOL_AND: '&&';
 BOOL_OR: '||';
 CMP_EQ: '==';
@@ -54,6 +56,5 @@ ID: [a-zA-Z][a-zA-Z0-9]*;
 NUM: '0' | [1-9][0-9]*;
 STR: '"' ( '\\' . | ~["\\])* '"';
 
-// ignored
 COMMENT: '//' (~[\r\n])* -> skip;
 WS: [ \r\t\n]+ -> skip;
