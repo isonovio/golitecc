@@ -13,6 +13,7 @@
 
 # Go products
 go.sum
+golitecc
 
 # Development environment
 .idea/
