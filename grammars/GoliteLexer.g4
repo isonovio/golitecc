@@ -1,93 +1,60 @@
+// based on specs at https://lsamuels.github.io/mpcs51300-site/assignments/proj_overview/index.html
+
 lexer grammar GoliteLexer;
 
-//  Also sourced https://lsamuels.github.io/mpcs51300-site/assignments/proj_overview/index.html
+// keywords
 
-//  Keywords - Pulled from https://go.dev/ref/spec
-//      We can remove if not needed later.
+TYPE: 'type';
+INT: 'int';
+BOOL: 'bool';
+STRUCT: 'struct';
+VAR: 'var';
+FUNC: 'func';
+TRUE: 'true';
+FALSE: 'false';
+NIL: 'nil';
 
-BREAK:          'break';
-CASE:           'case';
-//CHAN:           'chan';
-CONST:          'const';
-CONTINUE:       'continue';
-DEFAULT:        'default';
-//DEFER:          'defer';
-DELETE:         'delete';
-ELSE_IF:        'else if';
-ELSE:           'else';
-FALLTHROUGH:    'fallthrough';
-FOR:            'for';
-FUNC:           'func';
-//GO:             'go';
-//GOTO:           'goto';
-IF:             'if';
-//IMPORT:         'import';
-//INTERFACE:      'interface';
-//MAP:            'map';
-NEW:            'new';
-NIL:            'nil';
-NUMBER:         'number';
-//PACKAGE:        'package';
-PRINTF:         'printf';
-RANGE:          'range';
-RETURN:         'return';
-SCAN:           'scan';
-//SELECT:         'select';
-STRUCT:         'struct';
-SWITCH:         'switch';
-THIS:             'this';       //Effectivly 'this'
-TYPE:           'type';
-VAR:            'var';
+RETURN: 'return';
+NEW: 'new';
+DELETE: 'delete';
+SCAN: 'scan';
+PRINTF: 'printf';
 
-//  Operators and Punctuation
-//      - Pulled from https://go.dev/ref/spec
+IF: 'if';
+ELSE: 'else';
+FOR: 'for';
 
 
-L_BRACE: '{';
-R_BRACE: '}';
-L_PAREN: '(';
-R_PAREN: ')';
-L_BRACK: '[';
-R_BRACK: ']';
-
+// symbols
+LBRACE: '{';
+RBRACE: '}';
+LPAREN: '(';
+RPAREN: ')';
+LBRACK: '[';
+RBRACK: ']';
 SEMICOLON: ';';
-ASTERISK: '*';
 COMMA: ',';
 DOT: '.';
 
 EQUALS: '=';
-LOGICAL_NOT:    '!';
+BOOL_NOT: '!';
 BOOL_AND: '&&';
 BOOL_OR: '||';
 CMP_EQ: '==';
 CMP_NEQ: '!=';
-CMP_LTE: '<';
+CMP_LT: '<';
 CMP_LE: '<=';
-CMP_GTE: '>';
+CMP_GT: '>';
 CMP_GE: '>=';
-
 PLUS: '+';
-PLUS_PLUS: '++';
 MINUS: '-';
-MINUS_MINUS: '--';
 FSLASH: '/';
+ASTERISK: '*';
 
-PLUS_ASSIGNMENT:        '+=';
-MINUS_ASSIGNMENT:       '-=';
-MULTIPLY_ASSIGNMENT:    '*=';
-DIVIDE_ASSIGNMEMT:      '/=';
-MODULUS_ASSIGNMENT:     '%=';
-
-//  Type Declerations
-//      - Pulled (some) from https://go.dev/ref/spec
-
+// types
 ID: [a-zA-Z][a-zA-Z0-9]*;
 NUM: '0' | [1-9][0-9]*;
 STR: '"' ( '\\' . | ~["\\])* '"';
-TYPE_STRING:    'string';
-TYPE_BOOL:      'bool';
-TYEP_INT:       'int';
-
 
 COMMENT: '//' (~[\r\n])* -> skip;
-WS: [ \r\t\n\f]+ -> skip;
+WS: [ \r\t\n]+ -> skip;
