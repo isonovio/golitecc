@@ -33,7 +33,7 @@ func (lexer *lexerWrapper) ShowTokens() {
 		col := token.GetColumn()
 		tokenType := lexer.antrlLexer.SymbolicNames[tokenTypeId]
 		text := token.GetText()
-		fmt.Printf("[<%4d,%4d> %10s '%s']\n", row, col, tokenType, text)
+		fmt.Printf("<%4d,%4d> %10s '%s'\n", row, col, tokenType, text)
 	}
 }
 
