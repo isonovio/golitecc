@@ -1,1 +1,5 @@
-parser grammar GoliteParser; 
+parser grammar GoliteParser;
+
+options {
+    tokenVocab = GoliteLexer;
+}

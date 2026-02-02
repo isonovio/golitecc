@@ -1,25 +1,31 @@
+// based on specs at https://lsamuels.github.io/mpcs51300-site/assignments/proj_overview/index.html
+
 lexer grammar GoliteLexer;
 
 // keywords
+
 TYPE: 'type';
-STRUCT: 'struct';
 INT: 'int';
 BOOL: 'bool';
+STRUCT: 'struct';
 VAR: 'var';
 FUNC: 'func';
+TRUE: 'true';
+FALSE: 'false';
+NIL: 'nil';
+
 RETURN: 'return';
 NEW: 'new';
 DELETE: 'delete';
 SCAN: 'scan';
 PRINTF: 'printf';
+
 IF: 'if';
 ELSE: 'else';
 FOR: 'for';
-TRUE: 'true';
-FALSE: 'false';
-NIL: 'nil';
 
-// punctuations
+
+// symbols
 LBRACE: '{';
 RBRACE: '}';
 LPAREN: '(';
@@ -27,7 +33,6 @@ RPAREN: ')';
 LBRACK: '[';
 RBRACK: ']';
 SEMICOLON: ';';
-ASTERISK: '*';
 COMMA: ',';
 DOT: '.';
 EQUALS: '=';
@@ -42,8 +47,9 @@ CMP_GE: '>=';
 PLUS: '+';
 MINUS: '-';
 FSLASH: '/';
+ASTERISK: '*';
 
-// patterns
+// types
 ID: [a-zA-Z][a-zA-Z0-9]*;
 NUM: '0' | [1-9][0-9]*;
 STR: '"' ( '\\' . | ~["\\])* '"';
