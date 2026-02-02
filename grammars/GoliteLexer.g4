@@ -41,7 +41,7 @@ CMP_GT: '>';
 CMP_GE: '>=';
 PLUS: '+';
 MINUS: '-';
-SLASH: '/';
+FSLASH: '/';
 
 // patterns
 ID: [a-zA-Z][a-zA-Z0-9]*;
