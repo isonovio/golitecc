@@ -1,13 +1,12 @@
-// Code generated from java-escape by ANTLR 4.11.1. DO NOT EDIT.
+// Code generated from ./grammars/GoliteLexer.g4 by ANTLR 4.13.2. DO NOT EDIT.
 
 package lexer
 
 import (
 	"fmt"
+	"github.com/antlr4-go/antlr/v4"
 	"sync"
 	"unicode"
-
-	"github.com/antlr/antlr4/runtime/Go/antlr/v4"
 )
 
 // Suppress unused import error
@@ -22,28 +21,28 @@ type GoliteLexer struct {
 	// TODO: EOF string
 }
 
-var golitelexerLexerStaticData struct {
+var GoliteLexerLexerStaticData struct {
 	once                   sync.Once
 	serializedATN          []int32
-	channelNames           []string
-	modeNames              []string
-	literalNames           []string
-	symbolicNames          []string
-	ruleNames              []string
-	predictionContextCache *antlr.PredictionContextCache
+	ChannelNames           []string
+	ModeNames              []string
+	LiteralNames           []string
+	SymbolicNames          []string
+	RuleNames              []string
+	PredictionContextCache *antlr.PredictionContextCache
 	atn                    *antlr.ATN
 	decisionToDFA          []*antlr.DFA
 }
 
 func golitelexerLexerInit() {
-	staticData := &golitelexerLexerStaticData
-	staticData.channelNames = []string{
+	staticData := &GoliteLexerLexerStaticData
+	staticData.ChannelNames = []string{
 		"DEFAULT_TOKEN_CHANNEL", "HIDDEN",
 	}
-	staticData.modeNames = []string{
+	staticData.ModeNames = []string{
 		"DEFAULT_MODE",
 	}
-	staticData.literalNames = []string{
+	staticData.LiteralNames = []string{
 		"", "'break'", "'case'", "'const'", "'continue'", "'default'", "'delete'",
 		"'else if'", "'else'", "'fallthrough'", "'for'", "'func'", "'if'", "'new'",
 		"'nil'", "'number'", "'printf'", "'range'", "'return'", "'scan'", "'struct'",
@@ -53,7 +52,7 @@ func golitelexerLexerInit() {
 		"'--'", "'/'", "'+='", "'-='", "'*='", "'/='", "'%='", "", "", "", "'string'",
 		"'bool'", "'int'",
 	}
-	staticData.symbolicNames = []string{
+	staticData.SymbolicNames = []string{
 		"", "BREAK", "CASE", "CONST", "CONTINUE", "DEFAULT", "DELETE", "ELSE_IF",
 		"ELSE", "FALLTHROUGH", "FOR", "FUNC", "IF", "NEW", "NIL", "NUMBER",
 		"PRINTF", "RANGE", "RETURN", "SCAN", "STRUCT", "SWITCH", "THIS", "TYPE",
@@ -65,7 +64,7 @@ func golitelexerLexerInit() {
 		"ID", "NUM", "STR", "TYPE_STRING", "TYPE_BOOL", "TYEP_INT", "COMMENT",
 		"WS",
 	}
-	staticData.ruleNames = []string{
+	staticData.RuleNames = []string{
 		"BREAK", "CASE", "CONST", "CONTINUE", "DEFAULT", "DELETE", "ELSE_IF",
 		"ELSE", "FALLTHROUGH", "FOR", "FUNC", "IF", "NEW", "NIL", "NUMBER",
 		"PRINTF", "RANGE", "RETURN", "SCAN", "STRUCT", "SWITCH", "THIS", "TYPE",
@@ -77,7 +76,7 @@ func golitelexerLexerInit() {
 		"ID", "NUM", "STR", "TYPE_STRING", "TYPE_BOOL", "TYEP_INT", "COMMENT",
 		"WS",
 	}
-	staticData.predictionContextCache = antlr.NewPredictionContextCache()
+	staticData.PredictionContextCache = antlr.NewPredictionContextCache()
 	staticData.serializedATN = []int32{
 		4, 0, 62, 406, 6, -1, 2, 0, 7, 0, 2, 1, 7, 1, 2, 2, 7, 2, 2, 3, 7, 3, 2,
 		4, 7, 4, 2, 5, 7, 5, 2, 6, 7, 6, 2, 7, 7, 7, 2, 8, 7, 8, 2, 9, 7, 9, 2,
@@ -270,7 +269,7 @@ func golitelexerLexerInit() {
 // NewGoliteLexer(). You can call this function if you wish to initialize the static state ahead
 // of time.
 func GoliteLexerInit() {
-	staticData := &golitelexerLexerStaticData
+	staticData := &GoliteLexerLexerStaticData
 	staticData.once.Do(golitelexerLexerInit)
 }
 
@@ -279,13 +278,13 @@ func NewGoliteLexer(input antlr.CharStream) *GoliteLexer {
 	GoliteLexerInit()
 	l := new(GoliteLexer)
 	l.BaseLexer = antlr.NewBaseLexer(input)
-	staticData := &golitelexerLexerStaticData
-	l.Interpreter = antlr.NewLexerATNSimulator(l, staticData.atn, staticData.decisionToDFA, staticData.predictionContextCache)
-	l.channelNames = staticData.channelNames
-	l.modeNames = staticData.modeNames
-	l.RuleNames = staticData.ruleNames
-	l.LiteralNames = staticData.literalNames
-	l.SymbolicNames = staticData.symbolicNames
+	staticData := &GoliteLexerLexerStaticData
+	l.Interpreter = antlr.NewLexerATNSimulator(l, staticData.atn, staticData.decisionToDFA, staticData.PredictionContextCache)
+	l.channelNames = staticData.ChannelNames
+	l.modeNames = staticData.ModeNames
+	l.RuleNames = staticData.RuleNames
+	l.LiteralNames = staticData.LiteralNames
+	l.SymbolicNames = staticData.SymbolicNames
 	l.GrammarFileName = "GoliteLexer.g4"
 	// TODO: l.EOF = antlr.TokenEOF
 
