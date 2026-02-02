@@ -2,8 +2,9 @@ package lexer
 
 import (
 	"fmt"
-	"github.com/antlr4-go/antlr/v4"
-	"golitecc/context"
+	"golite/context"
+
+	"github.com/antlr/antlr4/runtime/Go/antlr/v4"
 )
 
 type Lexer interface {
