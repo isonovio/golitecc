@@ -16,11 +16,12 @@ go.sum
 # Dependency directories (remove the comment below to include it)
 # vendor/
 
-./lexer/GoliteLexer.tokens
-./lexer/golite_lexer.go
-./parser/GoliteParser.interp
-./parser/GoliteParser.tokens
-./parser/golite_parser.go
-./parser/goliteparser_base_listener.go
-./parser/goliteparser_listener.go
+/lexer/GoliteLexer.tokens
+/lexer/golite_lexer.go
+/parser/GoliteParser.interp
+/parser/GoliteParser.tokens
+/parser/golite_parser.go
+/parser/goliteparser_base_listener.go
+/parser/goliteparser_listener.go
 .idea/
+/parser/golite_parser.go
