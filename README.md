@@ -1,8 +1,8 @@
 # David vs. GoLite-ith
-And if you need the joke explained, I guess it wasn't that funny afterall.
+And if you need the joke explained, I guess it wasn't that funny after all.
 
 ## Prerequisites
-1) GoLang >= 1.25
+1) GoLang >= 1.22
 2) Java JRE >= 1.21
 
 ## Building
@@ -14,8 +14,7 @@ dvg -... -...
 
 ## Testing
 Tests have been written to ensure the completeness of the compiler.
-As a part of this, we have included a set of [Github Actions](https://docs.github.com/en/actions/get-started/understand-github-actions)
-to automatically validate each merged build to 'main'.
+As a part of this, we have included a set of [Github Actions](https://docs.github.com/en/actions/get-started/understand-github-actions) to automatically validate each merged build to 'main'.
 
 To test manually, run ``cool commanline command here``
 
