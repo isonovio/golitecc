@@ -58,19 +58,19 @@ func (f *FieldExpr) String() string {
 
 }
 
-// ------------ NewExpr ------------
+// ------------ NewptrExpr ------------
 
-type NewExpr struct {
+type NewptrExpr struct {
 	*token.Token
-	ty Type
+	ty string
 }
 
-func NewNewExpr(tok *token.Token, ty Type) *NewExpr {
-	return &NewExpr{tok, ty}
+func NewNewptrExpr(tok *token.Token, ty string) *NewptrExpr {
+	return &NewptrExpr{tok, ty}
 }
-func (*NewExpr) isExpression() {}
-func (n *NewExpr) String() string {
-	return "new " + n.ty.String()
+func (*NewptrExpr) isExpression() {}
+func (n *NewptrExpr) String() string {
+	return "(new " + n.ty + ")"
 }
 
 // ------------ VarExpr ------------
@@ -93,17 +93,17 @@ func (v *VarExpr) String() string {
 
 type BinaryExpr struct {
 	*token.Token
-	op    BinOp
-	left  Expression
-	right Expression
+	op  BinOp
+	lhs Expression
+	rhs Expression
 }
 
-func NewBinaryExpr(tok *token.Token, Expression, op BinOp, left, right Expression) *BinaryExpr {
-	return &BinaryExpr{tok, op, left, right}
+func NewBinaryExpr(tok *token.Token, op BinOp, lhs, rhs Expression) *BinaryExpr {
+	return &BinaryExpr{tok, op, lhs, rhs}
 }
 func (*BinaryExpr) isExpression() {}
 func (b *BinaryExpr) String() string {
-	return b.left.String() + " " + BinOpString(b.op) + " " + b.right.String()
+	return "(" + b.lhs.String() + " " + BinOpString(b.op) + " " + b.rhs.String() + ")"
 }
 
 // ------------ UnaryExpr ------------
@@ -119,5 +119,5 @@ func NewUnaryExpr(tok *token.Token, op UnOp, expr Expression) *UnaryExpr {
 }
 func (*UnaryExpr) isExpression() {}
 func (u *UnaryExpr) String() string {
-	return UnOpString(u.op) + u.expr.String()
+	return "(" + UnOpString(u.op) + u.expr.String() + ")"
 }

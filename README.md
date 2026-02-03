@@ -1,22 +1,28 @@
 # David vs. GoLite-ith
 And if you need the joke explained, I guess it wasn't that funny after all.
 
+# Instructions
+
 ## Prerequisites
 1) GoLang >= 1.22
-2) Java JRE >= 1.21
+2) Java JRE >= 1.8
 
 ## Building
-Execute ``... `` to automatically build the compiler.
-Once built, it can be executed as such
-```shell
-dvg -... -...
+```bash
+source build.sh
 ```
+This build script:
+1. Generates the lexer and parser according to the specifications in `grammars/`
+2. Compiles the compiler into a binary named `golitecc`
 
-## Testing
-Tests have been written to ensure the completeness of the compiler.
-As a part of this, we have included a set of [Github Actions](https://docs.github.com/en/actions/get-started/understand-github-actions) to automatically validate each merged build to 'main'.
+## Running
+Usage: `golitecc [-l] [-p] <input-source-file>`
+- `-l`: Print the token stream
+- `-p`: Print the AST
 
-To test manually, run ``cool commanline command here``
+## Benchmarking Examples
+The `benchmarks` directory contains a set of grammatical and ungrammatical Golite programs to test the compiler's correctness.
+Specifically, `benchmarks/good/all.golite` uses almost all features of the language.
 
 # Golite
 ## Specs
