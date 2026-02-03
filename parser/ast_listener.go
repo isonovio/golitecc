@@ -126,7 +126,7 @@ func (parser *parserWrapper) ExitStmt(ctx *StmtContext) {
 		parser.nodes[key] = parser.nodes[stmtKey].(*ast.ReturnStmt)
 	} else if stmtCtx := ctx.InvocStmt(); stmtCtx != nil {
 		_, _, stmtKey := GetTokenInfo(stmtCtx)
-		parser.nodes[key] = parser.nodes[stmtKey].(*ast.InvocExpr)
+		parser.nodes[key] = parser.nodes[stmtKey].(*ast.InvocStmt)
 	} else {
 		astPanic(ctx, "unexpected statement type")
 	}
@@ -243,11 +243,12 @@ func (parser *parserWrapper) ExitReturnStmt(ctx *ReturnStmtContext) {
 }
 
 func (parser *parserWrapper) ExitInvocStmt(ctx *InvocStmtContext) {
-	_, _, key := GetTokenInfo(ctx)
+	line, col, key := GetTokenInfo(ctx)
 
 	exprCtx := ctx.InvocExpr()
 	_, _, exprKey := GetTokenInfo(exprCtx)
-	parser.nodes[key] = parser.nodes[exprKey].(*ast.InvocExpr)
+	expr := parser.nodes[exprKey].(*ast.InvocExpr)
+	parser.nodes[key] = ast.NewInvocStmt(token.NewToken(line, col), expr)
 }
 
 func (parser *parserWrapper) ExitExpr(ctx *ExprContext) {

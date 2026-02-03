@@ -140,16 +140,16 @@ func (r *ReturnStmt) String() string {
 	return "return " + r.expr.String() + ";"
 }
 
-// ------------ ExprStmt ------------
-type ExprStmt struct {
+// ------------ InvocStmt ------------
+type InvocStmt struct {
 	*token.Token
-	expr Expression
+	expr *InvocExpr
 }
 
-func NewExprStmt(tok *token.Token, expr Expression) *ExprStmt {
-	return &ExprStmt{tok, expr}
+func NewInvocStmt(tok *token.Token, expr *InvocExpr) *InvocStmt {
+	return &InvocStmt{tok, expr}
 }
-func (*ExprStmt) isStatement() {}
-func (e *ExprStmt) String() string {
-	return e.expr.String() + ";"
+func (*InvocStmt) isStatement() {}
+func (i *InvocStmt) String() string {
+	return i.expr.String() + ";"
 }
