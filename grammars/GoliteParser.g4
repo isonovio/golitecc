@@ -4,53 +4,58 @@ options {
 	tokenVocab = GoliteLexer;
 }
 
-program: typedecl* vardecl* funcdecl* EOF;
+program: typeDecl* varDecl* funcDecl* EOF;
 
-typedecl:
-	TYPE ID STRUCT LBRACE (fielddecl SEMICOLON)+ RBRACE SEMICOLON;
-vardecl: VAR ID (COMMA ID)* type SEMICOLON;
-funcdecl:
-	FUNC ID LPAREN (fielddecl (COMMA fielddecl)*)? RPAREN (type)? LBRACE vardecl* stmt* RBRACE;
+typeDecl:
+	TYPE ID STRUCT LBRACE (fieldDecl SEMICOLON)+ RBRACE SEMICOLON;
+varDecl: VAR ID (COMMA ID)* type SEMICOLON;
+funcDecl:
+	FUNC ID LPAREN (fieldDecl (COMMA fieldDecl)*)? RPAREN (type)? LBRACE varDecl* stmt* RBRACE;
 
 stmt:
-	assignstmt
-	| printstmt
-	| readstmt
-	| deletestmt
-	| condstmt
-	| loopstmt
-	| returnstmt
-	| invocstmt;
+	assignStmt
+	| printStmt
+	| readStmt
+	| deleteStmt
+	| condStmt
+	| loopStmt
+	| returnStmt
+	| invocStmt;
 block: LBRACE stmt* RBRACE;
-assignstmt: lvalue EQUALS expr SEMICOLON;
-printstmt: PRINTF LPAREN STR (COMMA expr)* RPAREN SEMICOLON;
-readstmt: SCAN lvalue SEMICOLON;
-deletestmt: DELETE expr SEMICOLON;
-condstmt: IF LPAREN expr RPAREN block (ELSE block)?;
-loopstmt: FOR LPAREN expr RPAREN block;
-returnstmt: RETURN expr? SEMICOLON;
-invocstmt: invocexpr SEMICOLON;
+assignStmt: lvalue EQUALS expr SEMICOLON;
+printStmt: PRINTF LPAREN STR (COMMA expr)* RPAREN SEMICOLON;
+readStmt: SCAN lvalue SEMICOLON;
+deleteStmt: DELETE expr SEMICOLON;
+condStmt: IF LPAREN expr RPAREN block (ELSE block)?;
+loopStmt: FOR LPAREN expr RPAREN block;
+returnStmt: RETURN expr? SEMICOLON;
+invocStmt: invocExpr SEMICOLON;
 
-expr: andterm (OROR andterm)*;
-andterm: eqterm (ANDAND eqterm)*;
-eqterm: relterm ((EQEQ | EXCLEQ) relterm)*;
-relterm: addterm ((GT | GTEQ | LT | LTEQ) addterm)*;
-addterm: multterm ((PLUS | MINUS) multterm)*;
-multterm: unaryterm ((ASTERISK | FSLASH) unaryterm)*;
-unaryterm: (EXCL | MINUS)? selectorterm;
-selectorterm: factor (DOT ID)*;
+expr: andTerm (OROR andTerm)*;
+andTerm: eqTerm (ANDAND eqTerm)*;
+eqTerm: relTerm (eqOp relTerm)*;
+eqOp: EQEQ | EXCLEQ;
+relTerm: addTerm (relOp addTerm)*;
+relOp: GT | GTEQ | LT | LTEQ;
+addTerm: multTerm (addOp multTerm)*;
+addOp: PLUS | MINUS;
+multTerm: unaryTerm (multOp unaryTerm)*;
+multOp: ASTERISK | FSLASH;
+unaryTerm: (EXCL | MINUS)? selectorTerm;
+selectorTerm: factor (DOT ID)*;
 
 factor:
 	LPAREN expr RPAREN
 	| ID
-	| invocexpr
+	| invocExpr
 	| NUM
-	| NEW ID
+	| newptrExpr
 	| TRUE
 	| FALSE
 	| NIL;
-invocexpr: ID LPAREN (expr (COMMA expr)*)? RPAREN;
+invocExpr: ID LPAREN (expr (COMMA expr)*)? RPAREN;
+newptrExpr: NEW ID;
 
 type: INT | BOOL | ASTERISK ID;
-fielddecl: ID type;
+fieldDecl: ID type;
 lvalue: ID (DOT ID)*;

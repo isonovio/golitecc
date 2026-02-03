@@ -12,17 +12,17 @@ type Statement interface {
 
 // ------------ AssignStmt ------------
 type AssignStmt struct {
-	tok  *token.Token
+	*token.Token
 	lval LValue
-	expr Expression
+	rval Expression
 }
 
-func NewAssignStmt(tok *token.Token, lval LValue, expr Expression) *AssignStmt {
-	return &AssignStmt{tok, lval, expr}
+func NewAssignStmt(tok *token.Token, lval LValue, rval Expression) *AssignStmt {
+	return &AssignStmt{tok, lval, rval}
 }
 func (*AssignStmt) isStatement() {}
 func (a *AssignStmt) String() string {
-	return a.lval.String() + " = " + a.expr.String() + ";"
+	return a.lval.String() + " = " + a.rval.String() + ";"
 }
 
 // ------------ PrintStmt ------------
@@ -48,7 +48,7 @@ func (p *PrintStmt) String() string {
 
 // ------------ ReadStmt ------------
 type ReadStmt struct {
-	tok  *token.Token
+	*token.Token
 	lval LValue
 }
 
@@ -62,7 +62,7 @@ func (r *ReadStmt) String() string {
 
 // ------------ DeleteStmt ------------
 type DeleteStmt struct {
-	tok  *token.Token
+	*token.Token
 	expr Expression
 }
 
@@ -90,12 +90,12 @@ func (c *CondStmt) String() string {
 	var out bytes.Buffer
 	out.WriteString("if (" + c.cond.String() + ") {\n")
 	for _, stmt := range c.trueBlock {
-		out.WriteString("\t" + stmt.String() + "\n")
+		out.WriteString(stmt.String() + "\n")
 	}
 	if len(c.falseBlock) > 0 {
 		out.WriteString("} else {\n")
 		for _, stmt := range c.falseBlock {
-			out.WriteString("\t" + stmt.String() + "\n")
+			out.WriteString(stmt.String() + "\n")
 		}
 	}
 	out.WriteString("}")
@@ -117,7 +117,7 @@ func (l *LoopStmt) String() string {
 	var out bytes.Buffer
 	out.WriteString("for (" + l.cond.String() + ") {\n")
 	for _, stmt := range l.block {
-		out.WriteString("\t" + stmt.String() + "\n")
+		out.WriteString(stmt.String() + "\n")
 	}
 	out.WriteString("}")
 	return out.String()
@@ -125,7 +125,7 @@ func (l *LoopStmt) String() string {
 
 // ------------ ReturnStmt ------------
 type ReturnStmt struct {
-	tok  *token.Token
+	*token.Token
 	expr Expression
 }
 
@@ -142,7 +142,7 @@ func (r *ReturnStmt) String() string {
 
 // ------------ ExprStmt ------------
 type ExprStmt struct {
-	tok  *token.Token
+	*token.Token
 	expr Expression
 }
 

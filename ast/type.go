@@ -10,17 +10,24 @@ type Type interface {
 // ------------ Types ------------
 
 type IntType struct {
+	*token.Token
 }
 
+func NewIntType(tok *token.Token) *IntType {
+	return &IntType{tok}
+}
 func (i *IntType) isType() {}
-
 func (i *IntType) String() string {
 	return "int"
 }
 
 type BoolType struct {
+	*token.Token
 }
 
+func NewBoolType(tok *token.Token) *BoolType {
+	return &BoolType{tok}
+}
 func (b *BoolType) isType() {}
 
 func (b *BoolType) String() string {
@@ -28,28 +35,29 @@ func (b *BoolType) String() string {
 }
 
 type StructPtrType struct {
+	*token.Token
 	id string
 }
 
+func NewStructPtrType(tok *token.Token, id string) *StructPtrType {
+	return &StructPtrType{tok, id}
+}
 func (s *StructPtrType) isType() {}
-
 func (s *StructPtrType) String() string {
 	return "*" + s.id
 }
 
-// does not exist in the language
-type voidType struct{}
-
-func (v *voidType) isType() {}
-
 // ------------ TypeDecl ------------
 
-type TypeDecl struct {
+type FieldDecl struct {
 	*token.Token
 	id string
 	ty Type
 }
 
-func (t *TypeDecl) String() string {
+func NewFieldDecl(tok *token.Token, id string, ty Type) *FieldDecl {
+	return &FieldDecl{tok, id, ty}
+}
+func (t *FieldDecl) String() string {
 	return t.id + " " + t.ty.String()
 }

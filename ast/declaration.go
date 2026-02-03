@@ -5,38 +5,31 @@ import (
 	"golite/token"
 )
 
-type Declaration interface {
-	isDeclaration()
-	String() string
-}
-
 // ------------ StructDecl ------------
 
-type StructDecl struct {
+type TypeDecl struct {
 	*token.Token
 	id     string
-	fields []TypeDecl
+	fields []*FieldDecl
 }
 
-func NewStructDecl(tok *token.Token, id string, fields []TypeDecl) *StructDecl {
-	return &StructDecl{
+func NewTypeDecl(tok *token.Token, id string, fields []*FieldDecl) *TypeDecl {
+	return &TypeDecl{
 		Token:  tok,
 		id:     id,
 		fields: fields,
 	}
 }
-
-func (s *StructDecl) String() string {
+func (s *TypeDecl) isDeclaration() {}
+func (s *TypeDecl) String() string {
 	var out bytes.Buffer
 	out.WriteString("type " + s.id + " struct {\n")
 	for _, decl := range s.fields {
-		out.WriteString("\t" + decl.String() + "\n")
+		out.WriteString(decl.String() + "\n")
 	}
-	out.WriteString("}\n")
+	out.WriteString("}")
 	return out.String()
 }
-
-func (s *StructDecl) isDeclaration() {}
 
 // ------------ VarDecl ------------
 
@@ -53,7 +46,7 @@ func NewVarDecl(tok *token.Token, ids []string, ty Type) *VarDecl {
 		ty:    ty,
 	}
 }
-
+func (v *VarDecl) isDeclaration() {}
 func (v *VarDecl) String() string {
 	var out bytes.Buffer
 	out.WriteString("var ")
@@ -63,35 +56,32 @@ func (v *VarDecl) String() string {
 		}
 		out.WriteString(id)
 	}
-	out.WriteString(" " + v.ty.String() + "\n")
+	out.WriteString(" " + v.ty.String() + ";")
 	return out.String()
 }
-
-func (v *VarDecl) isDeclaration() {}
-
-// but not allowed inside control flow blocks
-func (v *VarDecl) isStatement() {}
 
 // ------------ FuncDecl ------------
 
 type FuncDecl struct {
 	*token.Token
-	id      string
-	params  []TypeDecl
-	retType Type
-	stmts   []Statement
+	id       string
+	params   []*FieldDecl
+	retType  Type
+	vardecls []*VarDecl
+	stmts    []Statement
 }
 
-func NewFuncDecl(tok *token.Token, id string, params []TypeDecl, retType Type, stmts []Statement) *FuncDecl {
+func NewFuncDecl(tok *token.Token, id string, params []*FieldDecl, retType Type, vardecls []*VarDecl, stmts []Statement) *FuncDecl {
 	return &FuncDecl{
-		Token:   tok,
-		id:      id,
-		params:  params,
-		retType: retType,
-		stmts:   stmts,
+		Token:    tok,
+		id:       id,
+		params:   params,
+		retType:  retType,
+		vardecls: vardecls,
+		stmts:    stmts,
 	}
 }
-
+func (f *FuncDecl) isDeclaration() {}
 func (f *FuncDecl) String() string {
 	var out bytes.Buffer
 	out.WriteString("func " + f.id + "(")
@@ -103,12 +93,15 @@ func (f *FuncDecl) String() string {
 	}
 	if f.retType != nil {
 		out.WriteString(") " + f.retType.String() + " {\n")
+	} else {
+		out.WriteString(") {\n")
+	}
+	for _, decl := range f.vardecls {
+		out.WriteString(decl.String() + "\n")
 	}
 	for _, stmt := range f.stmts {
-		out.WriteString("\t" + stmt.String() + "\n")
+		out.WriteString(stmt.String() + "\n")
 	}
-	out.WriteString("}\n")
+	out.WriteString("}")
 	return out.String()
 }
-
-func (f *FuncDecl) isDeclaration() {}

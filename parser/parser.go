@@ -1,7 +1,6 @@
 package parser
 
 import (
-	"fmt"
 	"golite/ast"
 	"golite/context"
 	"golite/lexer"
@@ -49,25 +48,10 @@ func (parser *parserWrapper) Parse() *ast.Program {
 	ctx := parser.antlrParser.Program()
 	if context.HasErrors(parser.lexer.GetErrors()) ||
 		context.HasErrors(parser.GetErrors()) {
-		fmt.Println("error")
 		return nil
 	}
-	if ctx != nil {
-		fmt.Println("success")
-	}
-	fmt.Println("failed")
-	// antlr.ParseTreeWalkerDefault.Walk(parser, ctx)
-	// _, _, key := GetTokenInfo(ctx)
-	// return parser.nodes[key].(*ast.Program)
-	return nil
-}
 
-// ------------ LISTENER IMPL ------------
-
-// GetTokenInfo gerates a unique key for each node in the ParserTree
-func GetTokenInfo(ctx antlr.ParserRuleContext) (int, int, string) {
-	line := ctx.GetStart().GetLine()
-	column := ctx.GetStart().GetColumn()
-	key := fmt.Sprintf("%d,%d", line, column)
-	return line, column, key
+	antlr.ParseTreeWalkerDefault.Walk(parser, ctx)
+	_, _, key := GetTokenInfo(ctx)
+	return parser.nodes[key].(*ast.Program)
 }

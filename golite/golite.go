@@ -10,16 +10,20 @@ import (
 func main() {
 	args := parseArgs()
 	lexer := lexer.NewLexer(args.inputSourcePath)
-	if args.showLexerResult {
+	if args.showTokens {
 		lexer.ShowTokens()
 	}
 	parser := parser.NewParser(lexer)
-	parser.Parse()
+	ast := parser.Parse()
+	if args.showAST && ast != nil {
+		fmt.Println(ast)
+	}
 }
 
 type Args struct {
 	inputSourcePath string
-	showLexerResult bool
+	showTokens      bool
+	showAST         bool
 }
 
 func parseArgs() *Args {
@@ -27,7 +31,9 @@ func parseArgs() *Args {
 	for _, arg := range os.Args[1:] {
 		switch arg {
 		case "-l":
-			args.showLexerResult = true
+			args.showTokens = true
+		case "-p":
+			args.showAST = true
 		default:
 			args.inputSourcePath = arg
 		}
