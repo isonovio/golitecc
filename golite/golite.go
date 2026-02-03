@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"golite/lexer"
+	"golite/parser"
 	"os"
 )
 
@@ -12,8 +13,8 @@ func main() {
 	if args.showLexerResult {
 		lexer.ShowTokens()
 	}
-	// parser := parser.NewParser(lexer)
-	// parser.Parse()
+	parser := parser.NewParser(lexer)
+	parser.Parse()
 }
 
 type Args struct {

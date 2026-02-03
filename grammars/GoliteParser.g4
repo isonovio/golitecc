@@ -1,65 +1,56 @@
 parser grammar GoliteParser;
 
 options {
-    tokenVocab='GoliteLexer';
+	tokenVocab = GoliteLexer;
 }
 
-program             : types declarations functions EOF;
+program: typedecl* vardecl* funcdecl* EOF;
 
+typedecl:
+	TYPE ID STRUCT LBRACE (fielddecl SEMICOLON)+ RBRACE SEMICOLON;
+vardecl: VAR ID (COMMA ID)* type SEMICOLON;
+funcdecl:
+	FUNC ID LPAREN (fielddecl (COMMA fielddecl)*)? RPAREN (type)? LBRACE vardecl* stmt* RBRACE;
 
-type                : TYPE_INT | TYPE_BOOL | ASTERISK ID;
-types               : type_declaration*;
-type_declaration    : TYPE ID STRUCT L_BRACE fields R_BRACE SEMICOLON;
+stmt:
+	assignstmt
+	| printstmt
+	| readstmt
+	| deletestmt
+	| condstmt
+	| loopstmt
+	| returnstmt
+	| invocstmt;
+block: LBRACE stmt* RBRACE;
+assignstmt: lvalue EQUALS expr SEMICOLON;
+printstmt: PRINTF LPAREN STR (COMMA expr)* RPAREN SEMICOLON;
+readstmt: SCAN lvalue SEMICOLON;
+deletestmt: DELETE expr SEMICOLON;
+condstmt: IF LPAREN expr RPAREN block (ELSE block)?;
+loopstmt: FOR LPAREN expr RPAREN block;
+returnstmt: RETURN expr? SEMICOLON;
+invocstmt: invocexpr SEMICOLON;
 
-fields              : (field_declaration SEMICOLON)+;
-field_declaration   : ID type;
+expr: andterm (OROR andterm)*;
+andterm: eqterm (ANDAND eqterm)*;
+eqterm: relterm ((EQEQ | EXCLEQ) relterm)*;
+relterm: addterm ((GT | GTEQ | LT | LTEQ) addterm)*;
+addterm: multterm ((PLUS | MINUS) multterm)*;
+multterm: unaryterm ((ASTERISK | FSLASH) unaryterm)*;
+unaryterm: (EXCL | MINUS)? selectorterm;
+selectorterm: factor (DOT ID)*;
 
-declarations        : (declaration)*;
-declaration         : VAR ids type SEMICOLON;
+factor:
+	LPAREN expr RPAREN
+	| ID
+	| invocexpr
+	| NUM
+	| NEW ID
+	| TRUE
+	| FALSE
+	| NIL;
+invocexpr: ID LPAREN (expr (COMMA expr)*)? RPAREN;
 
-ids                 : ID (COMMA ID)*;
-
-functions           : (function)*;
-function            : FUNC ID parameters (type)? L_BRACE declarations statements R_BRACE;
-parameters          : L_PAREN (field_declaration (COMMA field_declaration)*)? R_PAREN;
-
-statements          : (statement)*;
-statement           : assignment
-                    | print
-                    | read
-                    | delete
-                    | conditional
-                    | loop
-                    | return
-                    | invocation;
-
-block               : R_BRACE statements L_BRACE;
-
-delete              : DELETE expression SEMICOLON;
-read                : SCAN l_value SEMICOLON;
-assignment          : l_value EQUALS expression SEMICOLON;
-print               : PRINTF L_PAREN STRING_LITERAL (COMMA expression)* R_PAREN SEMICOLON;
-conditional         : IF L_PAREN expression R_PAREN block (ELSE block)?;
-loop                : FOR L_PAREN expression R_PAREN block;
-return              : RETURN (expression)? SEMICOLON;
-invocation          : ID arguments SEMICOLON;
-
-arguments           : L_PAREN (expression (COMMA expression)*)? R_PAREN;
-l_value             : ID (DOT ID)*;
-
-expression          : expression (BOOL_OR term)+                                    #BoolOr
-                    | expression (BOOL_AND term)+                                   #BoolAnd
-                    | expression ((CMP_EQ || CMP_NEQ) term)+                        #Equal
-                    | expression ((CMP_LE | CMP_GTE | CMP_LTE | CMP_GE) term)+      #Comaprisons
-                    | expression ((PLUS | MINUS) term)+                             #AddSubtract
-                    | expression ((ASTERISK | FSLASH) term)+                        #MiultiplyDivide
-                    | (LOGICAL_NOT | MINUS)? term                                   #InvertNegate;
-term                : factor (DOT ID)*                                              #Literal;
-
-factor              : L_PAREN expression R_PAREN
-                    | ID (arguments)?
-                    | NUMBER_LITERAL
-                    | NEW ID
-                    | TRUE
-                    | FALSE
-                    | NIL;
+type: INT | BOOL | ASTERISK ID;
+fielddecl: ID type;
+lvalue: ID (DOT ID)*;

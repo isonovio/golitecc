@@ -2,52 +2,72 @@ package parser
 
 import (
 	"fmt"
-	"golitecc/lexer"
+	"golite/ast"
+	"golite/context"
+	"golite/lexer"
 
 	"github.com/antlr/antlr4/runtime/Go/antlr/v4"
 )
 
 type Parser interface {
-	Parse() bool
-	PrintParseTree()
+	Parse() *ast.Program
+	GetErrors() []*context.CompilerError
 }
 
-type parseWrapper struct {
+type parserWrapper struct {
+	*antlr.DefaultErrorListener // Embed default which ensures we fit the interface
+	*BaseGoliteParserListener
 	antlrParser *GoliteParser
 	lexer       lexer.Lexer
+	errors      []*context.CompilerError
+	nodes       map[string]ast.Node
 }
 
-func (parser *parseWrapper) Parse() bool {
-	if parser.antlrParser.Program() != nil {
-		return true
-	}
-	return false
+func (parser *parserWrapper) GetErrors() []*context.CompilerError {
+	return parser.errors
+}
+
+func (parser *parserWrapper) SyntaxError(recognizer antlr.Recognizer, offendingSymbol any, line, column int, msg string, e antlr.RecognitionException) {
+	parser.errors = append(parser.errors, &context.CompilerError{
+		Line:   line,
+		Column: column,
+		Msg:    msg,
+		Phase:  context.PARSER,
+	})
 }
 
 func NewParser(lexer lexer.Lexer) Parser {
+	parser := &parserWrapper{antlr.NewDefaultErrorListener(), &BaseGoliteParserListener{}, nil, lexer, nil, make(map[string]ast.Node)}
 	antlrParser := NewGoliteParser(lexer.GetTokenStream())
-	parser := &parseWrapper{antlrParser, lexer}
+	antlrParser.RemoveErrorListeners()
+	antlrParser.AddErrorListener(parser)
+	parser.antlrParser = antlrParser
 	return parser
 }
 
-func (parser *parseWrapper) PrintParseTree() {
-	listener := &CustomListener{parser: parser.antlrParser}
-	antlr.ParseTreeWalkerDefault.Walk(listener, parser.antlrParser.Program())
+func (parser *parserWrapper) Parse() *ast.Program {
+	ctx := parser.antlrParser.Program()
+	if context.HasErrors(parser.lexer.GetErrors()) ||
+		context.HasErrors(parser.GetErrors()) {
+		fmt.Println("error")
+		return nil
+	}
+	if ctx != nil {
+		fmt.Println("success")
+	}
+	fmt.Println("failed")
+	// antlr.ParseTreeWalkerDefault.Walk(parser, ctx)
+	// _, _, key := GetTokenInfo(ctx)
+	// return parser.nodes[key].(*ast.Program)
+	return nil
 }
 
-// CustomListener extends the base listener
-type CustomListener struct {
-	*BaseGoliteParserListener // Embedded base listener
-	parser                    *GoliteParser
-}
+// ------------ LISTENER IMPL ------------
 
-// EnterEveryRule is called when entering any rule
-func (l *CustomListener) EnterEveryRule(ctx antlr.ParserRuleContext) {
-	// Fetch rule name and node text
-	ruleIndex := ctx.GetRuleIndex()
-	ruleName := l.parser.RuleNames[ruleIndex] // Get the name of the rule
-	nodeText := ctx.GetText()                 // Get the value of the node
-
-	// Print rule name (node type) and value (node text)
-	fmt.Printf("Node Type: %s, Node Value: %s\n", ruleName, nodeText)
+// GetTokenInfo gerates a unique key for each node in the ParserTree
+func GetTokenInfo(ctx antlr.ParserRuleContext) (int, int, string) {
+	line := ctx.GetStart().GetLine()
+	column := ctx.GetStart().GetColumn()
+	key := fmt.Sprintf("%d,%d", line, column)
+	return line, column, key
 }

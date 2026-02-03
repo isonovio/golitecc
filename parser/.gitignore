@@ -1,3 +1,5 @@
 golite_parser.go
+goliteparser_base_listener.go
+goliteparser_listener.go
 GoliteParser.interp
 GoliteParser.tokens
