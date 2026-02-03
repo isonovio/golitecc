@@ -2,7 +2,7 @@ package lexer
 
 import (
 	"fmt"
-	"golitecc/context"
+	"golite/context"
 
 	"github.com/antlr/antlr4/runtime/Go/antlr/v4"
 )
@@ -60,8 +60,7 @@ func NewLexer(inputSourcePath string) Lexer {
 	antlrLexer := NewGoliteLexer(input)
 	antlrLexer.RemoveErrorListeners()
 	antlrLexer.AddErrorListener(lexer)
-	tokenStream := antlr.NewCommonTokenStream(antlrLexer, 0)
 	lexer.antrlLexer = antlrLexer
-	lexer.stream = tokenStream
+	lexer.stream = antlr.NewCommonTokenStream(antlrLexer, 0)
 	return lexer
 }

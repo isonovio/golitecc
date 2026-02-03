@@ -11,6 +11,17 @@ const (
 	PARSER
 )
 
+func compilerPhaseString(phase CompilerPhase) string {
+	switch phase {
+	case LEXER:
+		return "lexer"
+	case PARSER:
+		return "parser"
+	default:
+		panic("Invalid phase found")
+	}
+}
+
 type CompilerError struct {
 	Line   int           // The line where the error occurred
 	Column int           // The column where the error occurred
@@ -19,13 +30,8 @@ type CompilerError struct {
 }
 
 func (err *CompilerError) String() string {
-	switch err.Phase {
-	case LEXER:
-		return fmt.Sprintf("<%4d,%4d> lexer error: %s", err.Line, err.Column, err.Msg)
-	case PARSER:
-		return fmt.Sprintf("<%4d,%4d> parser error: %s", err.Line, err.Column, err.Msg)
-	}
-	panic("Invalid phase found")
+	return fmt.Sprintf("<%4d,%4d> %s error: %s", err.Line, err.Column, compilerPhaseString(err.Phase), err.Msg)
+
 }
 func HasErrors(errs []*CompilerError) bool {
 	if len(errs) > 0 {
