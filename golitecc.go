@@ -13,4 +13,5 @@ func main() {
 	lexer.ShowTokens()
 	parser := parser.NewParser(lexer)
 	fmt.Println(parser.Parse())
+	parser.PrintParseTree()
 }
