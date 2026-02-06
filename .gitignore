@@ -14,6 +14,7 @@
 # Go products
 go.sum
 golitecc
+gen/
 
 # Development environment
 .idea/

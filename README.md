@@ -1,6 +1,11 @@
 # David vs. GoLite-ith
 And if you need the joke explained, I guess it wasn't that funny after all.
 
+[![Go](https://github.com/mpcs51300-win26/proj-davidvsgoliteith/actions/workflows/go.yml/badge.svg)](https://github.com/mpcs51300-win26/proj-davidvsgoliteith/actions/workflows/go.yml)
+# Automatic Testing
+Every `main` branch is tested against our unit tests automatically with GithubActions.  You can inspect that here
+[Go.yml](./.github/workflows/go.yml)
+
 # Instructions
 
 ## Prerequisites
