@@ -5,7 +5,7 @@ name: Go
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "37-add-git-actions" ]
   pull_request:
     branches: [ "main" ]
 
