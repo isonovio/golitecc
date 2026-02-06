@@ -15,6 +15,11 @@ func StringToType(str *string) Type {
 		return intTypeSingelton
 	case _BOOL_TYPE_STR:
 		return boolTypeSingelton
+	default:
+		obj, ok := typeDeclarations[*str]
+		if ok {
+			return obj
+		}
 	}
 	panic(errors.New(*str + " is not a known type"))
 }
@@ -22,6 +27,14 @@ func StringToType(str *string) Type {
 // +====================+
 // |   Implementation   |
 // +====================+
+
+type UserType struct {
+	id string
+}
+
+func (userType *UserType) String() string {
+	return userType.id
+}
 
 type IntType struct{}
 
@@ -37,8 +50,10 @@ func (boolType *BoolType) String() string {
 
 var intTypeSingelton *IntType
 var boolTypeSingelton *BoolType
+var typeDeclarations map[string]*UserType
 
 func init() {
 	intTypeSingelton = &IntType{}
 	boolTypeSingelton = &BoolType{}
+	typeDeclarations = make(map[string]*UserType)
 }
