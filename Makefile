@@ -82,7 +82,7 @@ upgradeable:
 		echo "No ANTLR file found. Skipping ANTLR check."; \
 	fi
 
-## antlr-install: will install a specific version of the ANTLR-...-.jar file.  Requires version=x.y.z
+## antlr-install: will install a specific version of the ANTLR-...-.jar file.  Requires extra input 'version=x.y.z'
 .PHONY: antlr-install
 antlr-install:
 	@if [ -z "$(version)" ]; then \
@@ -95,6 +95,7 @@ antlr-install:
    	echo "ANTLR version $(version) installed successfully and generate.sh updated."
 
 
+## generate: will generate the models for the golite language using the last installed version of the antlr.jar
 .PHONY: generate
 generate:
 	@echo "Running generate.sh to regenerate lexer and parser files..."
