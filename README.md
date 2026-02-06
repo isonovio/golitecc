@@ -1,6 +1,7 @@
 # David vs. GoLite-ith
 And if you need the joke explained, I guess it wasn't that funny after all.
 
+[![Go](https://github.com/mpcs51300-win26/proj-davidvsgoliteith/actions/workflows/go.yml/badge.svg)](https://github.com/mpcs51300-win26/proj-davidvsgoliteith/actions/workflows/go.yml)
 # Instructions
 
 ## Prerequisites
