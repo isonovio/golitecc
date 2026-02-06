@@ -30,3 +30,30 @@ Specifically, `benchmarks/good/all.golite` uses almost all features of the langu
 
 # Acknoledgements
 * [A time-saving Makefile for your Go projects](https://www.alexedwards.net/blog/a-time-saving-makefile-for-your-go-projects) - Alex Edwards
+
+# Design
+## AST
+- Program = []TypeDecl + []VarDecl + []FuncDecl
+    - TypeDecl = ID + []FieldDecl
+    - VarDecl = ID + Type
+    - FuncDecl = ID + []FieldDecl + Type? + []VarDecl + []Statement
+- Statement = AssignStmt | PrintStmt | ReadStmt | DeleteStmt | CondStmt | LoopStmt | ReturnStmt | InvocStmt
+    - AssignStmt = LValue + Expression
+    - PrintStmt = String + []Expression
+    - ReadStmt = LValue
+    - DeleteStmt = Expression
+    - CondStmt = Expression + []Statement + []Statement?
+    - LoopStmt = Expression + []Statement
+    - ReturnStmt = Expression
+    - InvocStmt = InvocExpr
+- Expression = InvocExpr | FieldExpr | NewptrExpr | VarExpr | BinaryExpr | UnaryExpr | Literal
+    - InvocExpr = ID + []Expression; `func_name(arg1, ...)`
+    - FieldExpr = Expression + ID; `expr.field_name`
+    - NewptrExpr = ID; `new type_name`
+    - VarExpr = ID; `x`
+    - BinaryExpr = BinOp + Expression + Expression
+    - UnaryExpr = UnOp + Expression
+    - Literal = IntLit | BoolLit | NilLit
+- LValue = FieldExpr | VarExpr
+- Type = INT | BOOL | *Struct
+- FieldDecl = ID + Type
