@@ -35,4 +35,7 @@ jobs:
         run: make tidy
 
       - name: Build
-        run: go build -o golitecc golite/golite.go
+        run: make build
+
+      - name: Build
+        run: make test/cover

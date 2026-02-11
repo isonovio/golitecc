@@ -2,47 +2,36 @@ package main
 
 import (
 	"fmt"
-	"golite/lexer"
-	"golite/parser"
+	"golite/compiler"
 	"os"
 )
 
 func main() {
-	args := parseArgs()
-	lexer := lexer.NewLexer(args.inputSourcePath)
-	if args.showTokens {
-		lexer.ShowTokens()
-	}
-	parser := parser.NewParser(lexer)
-	ast := parser.Parse()
-	if args.showAST && ast != nil {
-		fmt.Println(ast)
-	}
+	args := parseArgs(os.Args[1:])
+	compiler.Exec(args)
 }
 
-type Args struct {
-	inputSourcePath string
-	showTokens      bool
-	showAST         bool
-}
+func parseArgs(osArgs []string) *compiler.Args {
+	var inputSourcePath string
+	var showTokens, showAST, showNameResolution bool
 
-func parseArgs() *Args {
-	var args Args
-	for _, arg := range os.Args[1:] {
+	for _, arg := range osArgs {
 		switch arg {
 		case "-l":
-			args.showTokens = true
+			showTokens = true
 		case "-p":
-			args.showAST = true
+			showAST = true
+		case "--name-resolve":
+			showNameResolution = true
 		default:
-			args.inputSourcePath = arg
+			inputSourcePath = arg
 		}
 	}
 
-	if args.inputSourcePath == "" {
+	if inputSourcePath == "" {
 		fmt.Printf("%s: [-l] <input-file>\n", os.Args[0])
 		os.Exit(1)
 	}
 
-	return &args
+	return compiler.NewArgs(inputSourcePath, showTokens, showAST, showNameResolution)
 }

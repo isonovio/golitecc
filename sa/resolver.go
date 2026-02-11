@@ -11,6 +11,10 @@ type NameResolver struct {
 	Tables *SymbolTables
 }
 
+func (nr *NameResolver) GetErrors() []*context.CompilerError {
+	return nr.Errors
+}
+
 func NewNameResolver(errors []*context.CompilerError, tables *SymbolTables) *NameResolver {
 	return &NameResolver{errors, tables}
 }
@@ -20,7 +24,7 @@ func (nr *NameResolver) ResolveExpression(astExpression ast.Expression) {
 	case *ast.VarExpr:
 		if !nr.Tables.global.Contains(expr.Id) {
 			msg := fmt.Sprintf("Variable '%s' does not exist", expr.String())
-			nr.Errors = append(nr.Errors, &context.CompilerError{expr.Line, expr.Col, msg, context.SEMANTIC_ANALYSIS})
+			nr.Errors = append(nr.Errors, &context.CompilerError{expr.Line, expr.Col, msg, context.NAME_CHECK})
 		}
 	case *ast.BinaryExpr:
 		nr.ResolveExpression(expr.Lhs)
@@ -30,12 +34,12 @@ func (nr *NameResolver) ResolveExpression(astExpression ast.Expression) {
 	case *ast.InvocExpr:
 		if !nr.Tables.functions.Contains(expr.Fn) {
 			msg := fmt.Sprintf("Function '%s' does not exist", expr.Fn)
-			nr.Errors = append(nr.Errors, &context.CompilerError{expr.Line, expr.Col, msg, context.SEMANTIC_ANALYSIS})
+			nr.Errors = append(nr.Errors, &context.CompilerError{expr.Line, expr.Col, msg, context.NAME_CHECK})
 		}
 	case *ast.NewptrExpr:
 		if !nr.Tables.global.Contains(expr.Ty) {
 			msg := fmt.Sprintf("Type '%s' does not exist", expr.Ty)
-			nr.Errors = append(nr.Errors, &context.CompilerError{expr.Line, expr.Col, msg, context.SEMANTIC_ANALYSIS})
+			nr.Errors = append(nr.Errors, &context.CompilerError{expr.Line, expr.Col, msg, context.NAME_CHECK})
 		}
 	case *ast.FieldExpr:
 		//TODO;
@@ -50,7 +54,7 @@ func (nr *NameResolver) ResolveStatement(astStatement ast.Statement) {
 	case *ast.AssignStmt:
 		if !nr.Tables.global.Contains(stmt.Lval.String()) {
 			msg := fmt.Sprintf("Variable '%s' has not been declared not exist", stmt.Lval)
-			nr.Errors = append(nr.Errors, &context.CompilerError{stmt.Line, stmt.Col, msg, context.SEMANTIC_ANALYSIS})
+			nr.Errors = append(nr.Errors, &context.CompilerError{stmt.Line, stmt.Col, msg, context.NAME_CHECK})
 		}
 		nr.ResolveExpression(stmt.Rval)
 	case *ast.PrintStmt:
@@ -88,7 +92,12 @@ func (nr *NameResolver) ResolveVarDecls(varDecls []*ast.VarDecl, global *SymbolT
 		ty := ResolveVarDeclType(decl, nr.Errors)
 		for _, id := range decl.Ids {
 			entry := NewVariableTableEntry(decl.Token, id, ty, scope)
-			global.Insert(id, entry)
+			resolved := global.Insert(id, entry)
+			if resolved != entry {
+				msg := fmt.Sprintf("redeclaration of variable '%s'.  Previous declaration at %d:%d", entry.Name,
+					resolved.Token.Line, resolved.Token.Col)
+				nr.Errors = append(nr.Errors, &context.CompilerError{entry.Token.Line, entry.Token.Col, msg, context.NAME_CHECK})
+			}
 		}
 	}
 }

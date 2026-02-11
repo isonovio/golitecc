@@ -1,7 +1,7 @@
 # thanks to https://www.alexedwards.net/blog/a-time-saving-makefile-for-your-go-projects
 
 # Change these variables as necessary.
-main_package_path = golite/golite.go
+main_package_path = ./golite
 binary_name = golitecc
 
 # ==================================================================================== #
@@ -39,13 +39,14 @@ audit: test
 ## test: run all tests
 .PHONY: test
 test:
-	go test -v -race -buildvcs ./...
+	go test -v -race -buildvcs ./benchmarks/
 
 ## test/cover: run all tests and display coverage
 .PHONY: test/cover
 test/cover:
-	go test -v -race -buildvcs -coverprofile=/tmp/coverage.out ./...
-	go tool cover -html=/tmp/coverage.out
+	@mkdir -p ./test
+	go test -v -race -buildvcs -coverprofile=./test/coverage.out ./benchmarks/.
+	go tool cover -html=./test/coverage.out
 
 ## upgradeable: list direct dependencies that have upgrades available
 .PHONY: upgradeable
@@ -120,23 +121,13 @@ tidy:
 ## build: build the application
 .PHONY: build
 build:
-	# Include additional build steps, like TypeScript, SCSS or Tailwind compilation here...
-#	go build -o golitecc golite/golite.go
-	go build -o=golitecc ${main_package_path}
+	go build -o=${binary_name} ${main_package_path}
+	@echo "Built ${binary_name} successfully."
 
 ## run: run the  application
 .PHONY: run
 run: build
-	/tmp/bin/${binary_name}
-
-## run/live: run the application with reloading on file changes
-.PHONY: run/live
-run/live:
-	go run github.com/cosmtrek/air@v1.43.0 \
-	    --build.cmd "make build" --build.bin "/tmp/bin/${binary_name}" --build.delay "100" \
-	    --build.exclude_dir "" \
-	    --build.include_ext "go, tpl, tmpl, html, css, scss, js, ts, sql, jpeg, jpg, gif, png, bmp, svg, webp, ico" \
-	    --misc.clean_on_exit "true"
+	./${binary_name} --name-resolve ./benchmarks/good/all.golite
 
 # ==================================================================================== #
 # OPERATIONS

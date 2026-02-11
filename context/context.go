@@ -9,15 +9,21 @@ type CompilerPhase int
 const (
 	LEXER CompilerPhase = iota
 	PARSER
-	SEMANTIC_ANALYSIS
+	NAME_CHECK
+	TYPE_CHECK
+	NONE
 )
 
-func compilerPhaseString(phase CompilerPhase) string {
+func CompilerPhaseString(phase CompilerPhase) string {
 	switch phase {
 	case LEXER:
 		return "lexer"
 	case PARSER:
 		return "parser"
+	case NAME_CHECK:
+		return "name_check"
+	case TYPE_CHECK:
+		return "type_check"
 	default:
 		panic("Invalid phase found")
 	}
@@ -31,7 +37,7 @@ type CompilerError struct {
 }
 
 func (err *CompilerError) String() string {
-	return fmt.Sprintf("<%4d,%4d> %s error: %s", err.Line, err.Column, compilerPhaseString(err.Phase), err.Msg)
+	return fmt.Sprintf("<%4d,%4d> %s error: %s", err.Line, err.Column, CompilerPhaseString(err.Phase), err.Msg)
 
 }
 func HasErrors(errs []*CompilerError) bool {

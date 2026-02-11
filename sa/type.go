@@ -1,7 +1,6 @@
 package sa
 
 import (
-	"errors"
 	"fmt"
 	"golite/ast"
 	"golite/context"
@@ -25,8 +24,9 @@ func StringToType(str *string) Type {
 		if ok {
 			return obj
 		}
+		typeDeclarations[*str] = &UserType{*str}
+		return typeDeclarations[*str]
 	}
-	panic(errors.New(*str + " is not a known type"))
 }
 
 func ResolveVarDeclType(decl *ast.VarDecl, errors []*context.CompilerError) Type {
@@ -41,13 +41,13 @@ func ResolveVarDeclType(decl *ast.VarDecl, errors []*context.CompilerError) Type
 			return obj
 		}
 		msg := fmt.Sprintf("Type '%s' has not been declared", decl.Ty)
-		errors = append(errors, &context.CompilerError{decl.Line, decl.Col, msg, context.SEMANTIC_ANALYSIS})
+		errors = append(errors, &context.CompilerError{decl.Line, decl.Col, msg, context.NAME_CHECK})
 		return nil
 	}
 }
 
 func ResolveFieldDeclType(decl *ast.FieldDecl, errors []*context.CompilerError) Type {
-	switch decl.String() {
+	switch decl.Ty.String() {
 	case _INT_TYPE_STR:
 		return intTypeSingelton
 	case _BOOL_TYPE_STR:
@@ -58,7 +58,7 @@ func ResolveFieldDeclType(decl *ast.FieldDecl, errors []*context.CompilerError) 
 			return obj
 		}
 		msg := fmt.Sprintf("Type '%s' has not been declared", decl.String())
-		errors = append(errors, &context.CompilerError{decl.Line, decl.Col, msg, context.SEMANTIC_ANALYSIS})
+		errors = append(errors, &context.CompilerError{decl.Line, decl.Col, msg, context.NAME_CHECK})
 		return nil
 	}
 }
