@@ -14,7 +14,7 @@ func CheckCompilerHaltPhase(t *testing.T, expectedPhase context.CompilerPhase, a
 
 func CheckErrorPlacement(t *testing.T, err *context.CompilerError, expectedLine int, expectedColumn int) {
 	if err.Line != expectedLine && err.Column != expectedColumn {
-		t.Errorf("Error misplaced, expected line:column %d:%d ", expectedLine, expectedLine)
+		t.Errorf("Error misplaced, expected line:column %d:%d got %d:%d", expectedLine, expectedLine, err.Line, err.Column)
 	}
 }
 
