@@ -46,7 +46,6 @@ test:
 test/cover:
 	@mkdir -p ./test
 	go test -v -race -buildvcs -coverprofile=./test/coverage.out ./test/.
-	go tool cover -html=./test/coverage.out
 
 ## upgradeable: list direct dependencies that have upgrades available
 .PHONY: upgradeable
