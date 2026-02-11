@@ -1,0 +1,4 @@
+// type definition after variable definition
+
+var x int;
+type T struct {};

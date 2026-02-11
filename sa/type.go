@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"golite/ast"
 	"golite/context"
+	"golite/token"
 )
 
 const _INT_TYPE_STR string = "int"
@@ -30,35 +31,26 @@ func StringToType(str *string) Type {
 }
 
 func ResolveVarDeclType(decl *ast.VarDecl, errors []*context.CompilerError) Type {
-	switch decl.Ty.String() {
-	case _INT_TYPE_STR:
-		return intTypeSingelton
-	case _BOOL_TYPE_STR:
-		return boolTypeSingelton
-	default:
-		obj, ok := typeDeclarations[decl.Ty.String()]
-		if ok {
-			return obj
-		}
-		msg := fmt.Sprintf("Type '%s' has not been declared", decl.Ty)
-		errors = append(errors, &context.CompilerError{decl.Line, decl.Col, msg, context.NAME_CHECK})
-		return nil
-	}
+	return resolveDeclType(decl.Ty.String(), errors, decl.Token)
 }
 
 func ResolveFieldDeclType(decl *ast.FieldDecl, errors []*context.CompilerError) Type {
-	switch decl.Ty.String() {
+	return resolveDeclType(decl.Ty.String(), errors, decl.Token)
+}
+
+func resolveDeclType(ty string, errors []*context.CompilerError, to *token.Token) Type {
+	switch ty {
 	case _INT_TYPE_STR:
 		return intTypeSingelton
 	case _BOOL_TYPE_STR:
 		return boolTypeSingelton
 	default:
-		obj, ok := typeDeclarations[decl.Ty.String()]
+		obj, ok := typeDeclarations[ty]
 		if ok {
 			return obj
 		}
-		msg := fmt.Sprintf("Type '%s' has not been declared", decl.String())
-		errors = append(errors, &context.CompilerError{decl.Line, decl.Col, msg, context.NAME_CHECK})
+		msg := fmt.Sprintf("type '%s' has not been declared", ty)
+		errors = append(errors, &context.CompilerError{to.Line, to.Col, msg, context.NAME_CHECK})
 		return nil
 	}
 }

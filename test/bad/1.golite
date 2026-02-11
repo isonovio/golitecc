@@ -1,0 +1,7 @@
+// ungrammatical assignment statement
+
+func main() {
+    var a bool;
+    a = +;
+    printf("%d", a);
+}

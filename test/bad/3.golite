@@ -1,0 +1,10 @@
+// use keywords as names
+
+type int struct {
+	int int;
+	func bool;
+}
+
+var int int;
+
+func var() {}

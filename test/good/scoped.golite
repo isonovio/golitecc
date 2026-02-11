@@ -1,0 +1,16 @@
+var abc int;
+var xyz int;
+
+func main() {
+    var a int;
+    a = 3 + 4 + 5;
+    {
+        {
+            {
+                abc = a;
+            }
+            xyz = abc;
+        }
+    }
+    printf("%d", a);
+}

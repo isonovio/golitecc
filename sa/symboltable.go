@@ -2,6 +2,7 @@ package sa
 
 import (
 	"fmt"
+	"golite/ast"
 	"golite/token"
 )
 
@@ -29,13 +30,19 @@ func (s *VariableTableEntry) String() string {
 }
 
 type TypeTableEntry struct {
-	token *token.Token
-	name  string
-	ty    Type
+	token  *token.Token
+	name   string
+	fields map[string]Type
+	ty     Type
 }
 
-func NewTypeTableEntry(token *token.Token, name string, ty Type) *TypeTableEntry {
-	return &TypeTableEntry{token, name, ty}
+func NewTypeTableEntry(token *token.Token, fieldDecl []*ast.FieldDecl, name string, ty Type) *TypeTableEntry {
+	fields := make(map[string]Type)
+	for _, field := range fieldDecl {
+		f := field.Ty.String()
+		fields[field.Id] = StringToType(&f)
+	}
+	return &TypeTableEntry{token, name, fields, ty}
 }
 
 func (s *TypeTableEntry) String() string {
@@ -57,7 +64,9 @@ func NewFunctionTableEntry(token *token.Token, name string, returnType Type,
 	for _, parameter := range parameters {
 		comparableName += parameter.String() + ", "
 	}
-	comparableName += "\b\b"
+	if len(parameters) > 0 {
+		comparableName += "\b\b"
+	}
 	comparableName += ")"
 	return &FunctionTableEntry{token, name, comparableName, returnType, parameters, localSymbolTable}
 }
@@ -123,5 +132,10 @@ func (st *SymbolTable[T]) Insert(id string, entry T) T {
 // Contains Checks for existence of id
 func (st *SymbolTable[T]) Contains(id string) bool {
 	_, ok := st.table[id]
+	if !ok {
+		if st.parent != nil {
+			return st.parent.Contains(id)
+		}
+	}
 	return ok
 }

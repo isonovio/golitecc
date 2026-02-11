@@ -19,69 +19,72 @@ func NewNameResolver(errors []*context.CompilerError, tables *SymbolTables) *Nam
 	return &NameResolver{errors, tables}
 }
 
-func (nr *NameResolver) ResolveExpression(astExpression ast.Expression) {
+func (nr *NameResolver) ResolveExpression(astExpression ast.Expression, scopedTable *SymbolTable[*VariableTableEntry]) {
 	switch expr := astExpression.(type) {
 	case *ast.VarExpr:
-		if !nr.Tables.global.Contains(expr.Id) {
-			msg := fmt.Sprintf("Variable '%s' does not exist", expr.String())
+		if !scopedTable.Contains(expr.Id) {
+			msg := fmt.Sprintf("variable '%s' does not exist", expr.String())
 			nr.Errors = append(nr.Errors, &context.CompilerError{expr.Line, expr.Col, msg, context.NAME_CHECK})
 		}
 	case *ast.BinaryExpr:
-		nr.ResolveExpression(expr.Lhs)
-		nr.ResolveExpression(expr.Rhs)
+		nr.ResolveExpression(expr.Lhs, scopedTable)
+		nr.ResolveExpression(expr.Rhs, scopedTable)
 	case *ast.UnaryExpr:
-		nr.ResolveExpression(expr.Expr)
+		nr.ResolveExpression(expr.Expr, scopedTable)
 	case *ast.InvocExpr:
 		if !nr.Tables.functions.Contains(expr.Fn) {
-			msg := fmt.Sprintf("Function '%s' does not exist", expr.Fn)
+			msg := fmt.Sprintf("function '%s' has not been defined yet", expr.Fn)
 			nr.Errors = append(nr.Errors, &context.CompilerError{expr.Line, expr.Col, msg, context.NAME_CHECK})
 		}
 	case *ast.NewptrExpr:
-		if !nr.Tables.global.Contains(expr.Ty) {
-			msg := fmt.Sprintf("Type '%s' does not exist", expr.Ty)
+		if !scopedTable.Contains(expr.Ty) {
+			msg := fmt.Sprintf("type '%s' has not been defined", expr.Ty)
 			nr.Errors = append(nr.Errors, &context.CompilerError{expr.Line, expr.Col, msg, context.NAME_CHECK})
 		}
 	case *ast.FieldExpr:
-		//TODO;
+
 	default:
 		return
 	}
 }
 
-func (nr *NameResolver) ResolveStatement(astStatement ast.Statement) {
+func (nr *NameResolver) ResolveStatement(astStatement ast.Statement, scopedTable *SymbolTable[*VariableTableEntry]) {
 	switch stmt := astStatement.(type) {
 
 	case *ast.AssignStmt:
-		if !nr.Tables.global.Contains(stmt.Lval.String()) {
-			msg := fmt.Sprintf("Variable '%s' has not been declared not exist", stmt.Lval)
+		if !scopedTable.Contains(stmt.Lval.String()) {
+			msg := fmt.Sprintf("variable '%s' has not been declared", stmt.Lval)
 			nr.Errors = append(nr.Errors, &context.CompilerError{stmt.Line, stmt.Col, msg, context.NAME_CHECK})
 		}
-		nr.ResolveExpression(stmt.Rval)
+		nr.ResolveExpression(stmt.Rval, scopedTable)
 	case *ast.PrintStmt:
 		for _, e := range stmt.Exprs {
-			nr.ResolveExpression(e)
+			nr.ResolveExpression(e, scopedTable)
 		}
 	case *ast.ReturnStmt:
-		nr.ResolveExpression(stmt.Expr)
+		nr.ResolveExpression(stmt.Expr, scopedTable)
 	case *ast.CondStmt:
-		nr.ResolveExpression(stmt.Cond)
+		nr.ResolveExpression(stmt.Cond, scopedTable)
 		for _, s := range stmt.TrueBlock {
-			nr.ResolveStatement(s)
+			local_st := NewSymbolTable(scopedTable)
+			nr.ResolveStatement(s, local_st)
 		}
 		for _, s := range stmt.FalseBlock {
-			nr.ResolveStatement(s)
+			local_st := NewSymbolTable(scopedTable)
+			nr.ResolveStatement(s, local_st)
 		}
 	case *ast.DeleteStmt:
-		nr.ResolveExpression(stmt.Expr)
+		nr.ResolveExpression(stmt.Expr, scopedTable)
 	case *ast.InvocStmt:
-		nr.ResolveExpression(stmt.Expr)
+		nr.ResolveExpression(stmt.Expr, scopedTable)
 	case *ast.LoopStmt:
-		nr.ResolveExpression(stmt.Cond)
+		nr.ResolveExpression(stmt.Cond, scopedTable)
 		for _, s := range stmt.Block {
-			nr.ResolveStatement(s)
+			local_st := NewSymbolTable(scopedTable)
+			nr.ResolveStatement(s, local_st)
 		}
 	case *ast.ReadStmt:
-		nr.ResolveExpression(stmt.Lval)
+		nr.ResolveExpression(stmt.Lval, scopedTable)
 	default:
 		return
 	}
@@ -121,8 +124,13 @@ func (nr *NameResolver) ResolveAST(program *ast.Program) {
 	for _, decl := range program.Typedecls {
 		str := decl.Id
 		ty := StringToType(&str)
-		entry := NewTypeTableEntry(decl.Token, str, ty)
+		entry := NewTypeTableEntry(decl.Token, decl.Fields, str, ty)
 		types.Insert(str, entry)
+
+		pStr := "*" + str
+		ty = StringToType(&pStr)
+		entry = NewTypeTableEntry(decl.Token, decl.Fields, str, ty)
+		types.Insert(pStr, entry)
 	}
 	nr.ResolveVarDecls(program.Vardecls, globals, GLOBAL)
 
@@ -131,7 +139,7 @@ func (nr *NameResolver) ResolveAST(program *ast.Program) {
 		nr.ResolveVarDecls(decl.Vardecls, local_st, LOCAL)
 		funcs.Insert(decl.Id, NewFunctionTableEntry(decl.Token, decl.Id, decl.RetType, nr.ResolveFieldDecls(decl.Params, local_st, LOCAL), local_st))
 		for _, stmt := range decl.Stmts {
-			nr.ResolveStatement(stmt)
+			nr.ResolveStatement(stmt, local_st)
 		}
 	}
 }

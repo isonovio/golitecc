@@ -24,6 +24,8 @@ func CompilerPhaseString(phase CompilerPhase) string {
 		return "name_check"
 	case TYPE_CHECK:
 		return "type_check"
+	case NONE:
+		return "none"
 	default:
 		panic("Invalid phase found")
 	}
