@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Recursive Module Capture
+        run: git submodule update --recursive --remote
+
       - name: Set up JRE
         uses: actions/setup-java@v5.2.0
         with:
@@ -34,8 +37,8 @@ jobs:
       - name: Update Go Dependencies
         run: make tidy
 
-      - name: Build
+      - name: Make Build
         run: make build
 
-      - name: Build
+      - name: Make Test
         run: make test/cover
