@@ -14,16 +14,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout main repo (no submodules)
+        uses: actions/checkout@v4
         with:
-          submodules: 'true'
-          token: ${{ secrets.PAT_TOKEN }}
-
-
-      - name: "Pull & update submodules recursively"
+         submodules: false
+       
+      - name: Setup SSH for submodules
         run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SUBMODULE_SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+      
+      - name: Init and update submodules
+        run: |
+          git submodule sync
           git submodule update --init --recursive
-          git submodule update --recursive --remote
 
       - name: Set up JRE
         uses: actions/setup-java@v5.2.0
