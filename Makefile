@@ -39,13 +39,13 @@ audit: test
 ## test: run all tests
 .PHONY: test
 test:
-	go test -v -race -buildvcs ./benchmarks/
+	go test -v -race -buildvcs ./test/
 
 ## test/cover: run all tests and display coverage
 .PHONY: test/cover
 test/cover:
 	@mkdir -p ./test
-	go test -v -race -buildvcs -coverprofile=./test/coverage.out ./benchmarks/.
+	go test -v -race -buildvcs -coverprofile=./test/coverage.out ./test/.
 	go tool cover -html=./test/coverage.out
 
 ## upgradeable: list direct dependencies that have upgrades available

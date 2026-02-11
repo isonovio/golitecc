@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-var fmtPath string = "./bad/1.golite"
+var fmtPath string = "../benchmarks/bad/1.golite"
 
 func TestBadOne_CorrectFailure(t *testing.T) {
 	var args *compiler.Args = compiler.NewArgs(fmtPath, false, false, false)
