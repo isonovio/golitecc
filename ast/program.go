@@ -7,9 +7,9 @@ import (
 
 type Program struct {
 	*token.Token
-	typedecls []*TypeDecl
-	vardecls  []*VarDecl
-	funcdecls []*FuncDecl
+	Typedecls []*TypeDecl
+	Vardecls  []*VarDecl
+	Funcdecls []*FuncDecl
 }
 
 func NewProgram(tok *token.Token, typedecls []*TypeDecl, vardecls []*VarDecl, funcdecls []*FuncDecl) *Program {
@@ -19,15 +19,15 @@ func (p *Program) String() string {
 	var out bytes.Buffer
 
 	out.WriteString("Type Declaration: \n")
-	for _, decl := range p.typedecls {
+	for _, decl := range p.Typedecls {
 		out.WriteString(decl.String() + "\n\n")
 	}
 	out.WriteString("Variable Declaration: \n")
-	for _, decl := range p.vardecls {
+	for _, decl := range p.Vardecls {
 		out.WriteString(decl.String() + "\n\n")
 	}
 	out.WriteString("Function Declaration: \n")
-	for _, decl := range p.funcdecls {
+	for _, decl := range p.Funcdecls {
 		out.WriteString(decl.String() + "\n\n")
 	}
 	return out.String()

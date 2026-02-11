@@ -28,6 +28,20 @@ func (s *VariableTableEntry) String() string {
 	return s.name
 }
 
+type TypeTableEntry struct {
+	token *token.Token
+	name  string
+	ty    Type
+}
+
+func NewTypeTableEntry(token *token.Token, name string, ty Type) *TypeTableEntry {
+	return &TypeTableEntry{token, name, ty}
+}
+
+func (s *TypeTableEntry) String() string {
+	return s.name
+}
+
 type FunctionTableEntry struct {
 	token          *token.Token
 	name           string
@@ -54,6 +68,7 @@ func (s *FunctionTableEntry) String() string {
 type SymbolTables struct {
 	global    *SymbolTable[*VariableTableEntry]
 	functions *SymbolTable[*FunctionTableEntry]
+	types     *SymbolTable[*TypeTableEntry]
 }
 
 type SymbolTable[T fmt.Stringer] struct {

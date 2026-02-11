@@ -49,7 +49,7 @@ func (p *PrintStmt) String() string {
 // ------------ ReadStmt ------------
 type ReadStmt struct {
 	*token.Token
-	lval LValue
+	Lval LValue
 }
 
 func NewReadStmt(tok *token.Token, lval LValue) *ReadStmt {
@@ -57,13 +57,13 @@ func NewReadStmt(tok *token.Token, lval LValue) *ReadStmt {
 }
 func (*ReadStmt) isStatement() {}
 func (r *ReadStmt) String() string {
-	return "scan " + r.lval.String() + ";"
+	return "scan " + r.Lval.String() + ";"
 }
 
 // ------------ DeleteStmt ------------
 type DeleteStmt struct {
 	*token.Token
-	expr Expression
+	Expr Expression
 }
 
 func NewDeleteStmt(tok *token.Token, expr Expression) *DeleteStmt {
@@ -71,7 +71,7 @@ func NewDeleteStmt(tok *token.Token, expr Expression) *DeleteStmt {
 }
 func (*DeleteStmt) isStatement() {}
 func (d *DeleteStmt) String() string {
-	return "delete " + d.expr.String()
+	return "delete " + d.Expr.String()
 }
 
 // ------------ CondStmt ------------
@@ -105,8 +105,8 @@ func (c *CondStmt) String() string {
 // ------------ LoopStmt ------------
 type LoopStmt struct {
 	tok   *token.Token
-	cond  Expression
-	block []Statement
+	Cond  Expression
+	Block []Statement
 }
 
 func NewLoopStmt(tok *token.Token, cond Expression, block []Statement) *LoopStmt {
@@ -115,8 +115,8 @@ func NewLoopStmt(tok *token.Token, cond Expression, block []Statement) *LoopStmt
 func (*LoopStmt) isStatement() {}
 func (l *LoopStmt) String() string {
 	var out bytes.Buffer
-	out.WriteString("for (" + l.cond.String() + ") {\n")
-	for _, stmt := range l.block {
+	out.WriteString("for (" + l.Cond.String() + ") {\n")
+	for _, stmt := range l.Block {
 		out.WriteString(stmt.String() + "\n")
 	}
 	out.WriteString("}")
@@ -143,7 +143,7 @@ func (r *ReturnStmt) String() string {
 // ------------ InvocStmt ------------
 type InvocStmt struct {
 	*token.Token
-	expr *InvocExpr
+	Expr *InvocExpr
 }
 
 func NewInvocStmt(tok *token.Token, expr *InvocExpr) *InvocStmt {
@@ -151,5 +151,5 @@ func NewInvocStmt(tok *token.Token, expr *InvocExpr) *InvocStmt {
 }
 func (*InvocStmt) isStatement() {}
 func (i *InvocStmt) String() string {
-	return i.expr.String() + ";"
+	return i.Expr.String() + ";"
 }

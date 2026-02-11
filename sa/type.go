@@ -1,6 +1,11 @@
 package sa
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+	"golite/ast"
+	"golite/context"
+)
 
 const _INT_TYPE_STR string = "int"
 const _BOOL_TYPE_STR string = "bool"
@@ -22,6 +27,40 @@ func StringToType(str *string) Type {
 		}
 	}
 	panic(errors.New(*str + " is not a known type"))
+}
+
+func ResolveVarDeclType(decl *ast.VarDecl, errors []*context.CompilerError) Type {
+	switch decl.Ty.String() {
+	case _INT_TYPE_STR:
+		return intTypeSingelton
+	case _BOOL_TYPE_STR:
+		return boolTypeSingelton
+	default:
+		obj, ok := typeDeclarations[decl.Ty.String()]
+		if ok {
+			return obj
+		}
+		msg := fmt.Sprintf("Type '%s' has not been declared", decl.Ty)
+		errors = append(errors, &context.CompilerError{decl.Line, decl.Col, msg, context.SEMANTIC_ANALYSIS})
+		return nil
+	}
+}
+
+func ResolveFieldDeclType(decl *ast.FieldDecl, errors []*context.CompilerError) Type {
+	switch decl.String() {
+	case _INT_TYPE_STR:
+		return intTypeSingelton
+	case _BOOL_TYPE_STR:
+		return boolTypeSingelton
+	default:
+		obj, ok := typeDeclarations[decl.Ty.String()]
+		if ok {
+			return obj
+		}
+		msg := fmt.Sprintf("Type '%s' has not been declared", decl.String())
+		errors = append(errors, &context.CompilerError{decl.Line, decl.Col, msg, context.SEMANTIC_ANALYSIS})
+		return nil
+	}
 }
 
 // +====================+

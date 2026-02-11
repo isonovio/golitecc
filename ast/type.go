@@ -51,13 +51,13 @@ func (s *StructPtrType) String() string {
 
 type FieldDecl struct {
 	*token.Token
-	id string
-	ty Type
+	Id string
+	Ty Type
 }
 
 func NewFieldDecl(tok *token.Token, id string, ty Type) *FieldDecl {
 	return &FieldDecl{tok, id, ty}
 }
 func (t *FieldDecl) String() string {
-	return t.id + " " + t.ty.String()
+	return t.Id + " " + t.Ty.String()
 }

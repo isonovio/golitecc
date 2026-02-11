@@ -67,5 +67,62 @@ func (nr *NameResolver) ResolveStatement(astStatement ast.Statement) {
 		for _, s := range stmt.FalseBlock {
 			nr.ResolveStatement(s)
 		}
+	case *ast.DeleteStmt:
+		nr.ResolveExpression(stmt.Expr)
+	case *ast.InvocStmt:
+		nr.ResolveExpression(stmt.Expr)
+	case *ast.LoopStmt:
+		nr.ResolveExpression(stmt.Cond)
+		for _, s := range stmt.Block {
+			nr.ResolveStatement(s)
+		}
+	case *ast.ReadStmt:
+		nr.ResolveExpression(stmt.Lval)
+	default:
+		return
+	}
+}
+
+func (nr *NameResolver) ResolveVarDecls(varDecls []*ast.VarDecl, global *SymbolTable[*VariableTableEntry], scope VariableScope) {
+	for _, decl := range varDecls {
+		ty := ResolveVarDeclType(decl, nr.Errors)
+		for _, id := range decl.Ids {
+			entry := NewVariableTableEntry(decl.Token, id, ty, scope)
+			global.Insert(id, entry)
+		}
+	}
+}
+
+func (nr *NameResolver) ResolveFieldDecls(fieldDecl []*ast.FieldDecl, global *SymbolTable[*VariableTableEntry], scope VariableScope) []*VariableTableEntry {
+	var entries []*VariableTableEntry
+	for _, decl := range fieldDecl {
+		ty := ResolveFieldDeclType(decl, nr.Errors)
+		entry := NewVariableTableEntry(decl.Token, decl.Id, ty, scope)
+		entries = append(entries, entry)
+	}
+	return entries
+}
+
+func (nr *NameResolver) ResolveAST(program *ast.Program) {
+
+	globals := nr.Tables.global
+	funcs := nr.Tables.functions
+	types := nr.Tables.types
+
+	for _, decl := range program.Typedecls {
+		str := decl.Id
+		ty := StringToType(&str)
+		entry := NewTypeTableEntry(decl.Token, str, ty)
+		types.Insert(str, entry)
+	}
+	nr.ResolveVarDecls(program.Vardecls, globals, GLOBAL)
+
+	for _, decl := range program.Funcdecls {
+		local_st := NewSymbolTable(globals)
+		nr.ResolveVarDecls(decl.Vardecls, local_st, LOCAL)
+		funcs.Insert(decl.Id, NewFunctionTableEntry(decl.Token, decl.Id, decl.RetType, nr.ResolveFieldDecls(decl.Params, local_st, LOCAL), local_st))
+		for _, stmt := range decl.Stmts {
+			nr.ResolveStatement(stmt)
+		}
 	}
 }
