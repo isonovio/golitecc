@@ -20,7 +20,7 @@ type VariableTableEntry struct {
 	occurrences int
 }
 
-func NewSymbolTableEntry(token *token.Token, name string, ty Type, scope VariableScope) *VariableTableEntry {
+func NewVariableTableEntry(token *token.Token, name string, ty Type, scope VariableScope) *VariableTableEntry {
 	return &VariableTableEntry{token, name, ty, scope, 0}
 }
 

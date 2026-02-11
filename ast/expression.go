@@ -19,7 +19,7 @@ type LValue interface {
 
 type InvocExpr struct {
 	*token.Token
-	fn   string
+	Fn   string
 	args []Expression
 }
 
@@ -27,9 +27,10 @@ func NewInvocExpr(tok *token.Token, fn string, args []Expression) *InvocExpr {
 	return &InvocExpr{tok, fn, args}
 }
 func (*InvocExpr) isExpression() {}
+
 func (i *InvocExpr) String() string {
 	var out bytes.Buffer
-	out.WriteString(i.fn + "(")
+	out.WriteString(i.Fn + "(")
 	for idx, arg := range i.args {
 		if idx > 0 {
 			out.WriteString(", ")
@@ -62,7 +63,7 @@ func (f *FieldExpr) String() string {
 
 type NewptrExpr struct {
 	*token.Token
-	ty string
+	Ty string
 }
 
 func NewNewptrExpr(tok *token.Token, ty string) *NewptrExpr {
@@ -70,14 +71,14 @@ func NewNewptrExpr(tok *token.Token, ty string) *NewptrExpr {
 }
 func (*NewptrExpr) isExpression() {}
 func (n *NewptrExpr) String() string {
-	return "(new " + n.ty + ")"
+	return "(new " + n.Ty + ")"
 }
 
 // ------------ VarExpr ------------
 
 type VarExpr struct {
 	*token.Token
-	id string
+	Id string
 }
 
 func NewVarExpr(tok *token.Token, id string) *VarExpr {
@@ -86,7 +87,7 @@ func NewVarExpr(tok *token.Token, id string) *VarExpr {
 func (*VarExpr) isExpression() {}
 func (*VarExpr) isLValue()     {}
 func (v *VarExpr) String() string {
-	return v.id
+	return v.Id
 }
 
 // ------------ BinaryExpr ------------
@@ -94,8 +95,8 @@ func (v *VarExpr) String() string {
 type BinaryExpr struct {
 	*token.Token
 	op  BinOp
-	lhs Expression
-	rhs Expression
+	Lhs Expression
+	Rhs Expression
 }
 
 func NewBinaryExpr(tok *token.Token, op BinOp, lhs, rhs Expression) *BinaryExpr {
@@ -103,7 +104,7 @@ func NewBinaryExpr(tok *token.Token, op BinOp, lhs, rhs Expression) *BinaryExpr 
 }
 func (*BinaryExpr) isExpression() {}
 func (b *BinaryExpr) String() string {
-	return "(" + b.lhs.String() + " " + BinOpString(b.op) + " " + b.rhs.String() + ")"
+	return "(" + b.Lhs.String() + " " + BinOpString(b.op) + " " + b.Rhs.String() + ")"
 }
 
 // ------------ UnaryExpr ------------
@@ -111,7 +112,7 @@ func (b *BinaryExpr) String() string {
 type UnaryExpr struct {
 	*token.Token
 	op   UnOp
-	expr Expression
+	Expr Expression
 }
 
 func NewUnaryExpr(tok *token.Token, op UnOp, expr Expression) *UnaryExpr {
@@ -119,5 +120,5 @@ func NewUnaryExpr(tok *token.Token, op UnOp, expr Expression) *UnaryExpr {
 }
 func (*UnaryExpr) isExpression() {}
 func (u *UnaryExpr) String() string {
-	return "(" + UnOpString(u.op) + u.expr.String() + ")"
+	return "(" + UnOpString(u.op) + u.Expr.String() + ")"
 }

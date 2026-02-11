@@ -1,7 +1,7 @@
 # thanks to https://www.alexedwards.net/blog/a-time-saving-makefile-for-your-go-projects
 
 # Change these variables as necessary.
-main_package_path = ./golitecc
+main_package_path = golite/golite.go
 binary_name = golitecc
 
 # ==================================================================================== #
@@ -121,7 +121,8 @@ tidy:
 .PHONY: build
 build:
 	# Include additional build steps, like TypeScript, SCSS or Tailwind compilation here...
-	go build -o=/tmp/bin/${binary_name} ${main_package_path}
+#	go build -o golitecc golite/golite.go
+	go build -o=golitecc ${main_package_path}
 
 ## run: run the  application
 .PHONY: run

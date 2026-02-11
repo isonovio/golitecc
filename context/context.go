@@ -9,6 +9,7 @@ type CompilerPhase int
 const (
 	LEXER CompilerPhase = iota
 	PARSER
+	SEMANTIC_ANALYSIS
 )
 
 func compilerPhaseString(phase CompilerPhase) string {

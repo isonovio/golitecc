@@ -13,8 +13,8 @@ type Statement interface {
 // ------------ AssignStmt ------------
 type AssignStmt struct {
 	*token.Token
-	lval LValue
-	rval Expression
+	Lval LValue
+	Rval Expression
 }
 
 func NewAssignStmt(tok *token.Token, lval LValue, rval Expression) *AssignStmt {
@@ -22,14 +22,14 @@ func NewAssignStmt(tok *token.Token, lval LValue, rval Expression) *AssignStmt {
 }
 func (*AssignStmt) isStatement() {}
 func (a *AssignStmt) String() string {
-	return a.lval.String() + " = " + a.rval.String() + ";"
+	return a.Lval.String() + " = " + a.Rval.String() + ";"
 }
 
 // ------------ PrintStmt ------------
 type PrintStmt struct {
 	tok    *token.Token
 	fmtStr string
-	exprs  []Expression
+	Exprs  []Expression
 }
 
 func NewPrintStmt(tok *token.Token, fmtStr string, exprs []Expression) *PrintStmt {
@@ -39,7 +39,7 @@ func (*PrintStmt) isStatement() {}
 func (p *PrintStmt) String() string {
 	var out bytes.Buffer
 	out.WriteString("printf(\"" + p.fmtStr + "\"")
-	for _, expr := range p.exprs {
+	for _, expr := range p.Exprs {
 		out.WriteString(", " + expr.String())
 	}
 	out.WriteString(");")
@@ -77,9 +77,9 @@ func (d *DeleteStmt) String() string {
 // ------------ CondStmt ------------
 type CondStmt struct {
 	tok        *token.Token
-	cond       Expression
-	trueBlock  []Statement
-	falseBlock []Statement
+	Cond       Expression
+	TrueBlock  []Statement
+	FalseBlock []Statement
 }
 
 func NewCondStmt(tok *token.Token, cond Expression, trueBlock, falseBlock []Statement) *CondStmt {
@@ -88,13 +88,13 @@ func NewCondStmt(tok *token.Token, cond Expression, trueBlock, falseBlock []Stat
 func (*CondStmt) isStatement() {}
 func (c *CondStmt) String() string {
 	var out bytes.Buffer
-	out.WriteString("if (" + c.cond.String() + ") {\n")
-	for _, stmt := range c.trueBlock {
+	out.WriteString("if (" + c.Cond.String() + ") {\n")
+	for _, stmt := range c.TrueBlock {
 		out.WriteString(stmt.String() + "\n")
 	}
-	if len(c.falseBlock) > 0 {
+	if len(c.FalseBlock) > 0 {
 		out.WriteString("} else {\n")
-		for _, stmt := range c.falseBlock {
+		for _, stmt := range c.FalseBlock {
 			out.WriteString(stmt.String() + "\n")
 		}
 	}
@@ -126,7 +126,7 @@ func (l *LoopStmt) String() string {
 // ------------ ReturnStmt ------------
 type ReturnStmt struct {
 	*token.Token
-	expr Expression
+	Expr Expression
 }
 
 func NewReturnStmt(tok *token.Token, expr Expression) *ReturnStmt {
@@ -134,10 +134,10 @@ func NewReturnStmt(tok *token.Token, expr Expression) *ReturnStmt {
 }
 func (*ReturnStmt) isStatement() {}
 func (r *ReturnStmt) String() string {
-	if r.expr == nil {
+	if r.Expr == nil {
 		return "return;"
 	}
-	return "return " + r.expr.String() + ";"
+	return "return " + r.Expr.String() + ";"
 }
 
 // ------------ InvocStmt ------------
