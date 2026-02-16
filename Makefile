@@ -44,8 +44,22 @@ test:
 ## test/cover: run all tests and display coverage
 .PHONY: test/cover
 test/cover:
-	@mkdir -p ./test
-	go test -v -race -buildvcs -coverprofile=./test/coverage.out ./test/.
+	@mkdir -p ./test-runs
+	go test -v -race -buildvcs -coverprofile=./test-runs/coverage.out ./test/.
+
+## test/bench/cover: run tests, benchmarks, and coverage report
+.PHONY: test/bench/cover
+test/bench/cover:
+	@mkdir -p ./test-runs
+	@echo "Running tests with coverage..."
+	go test -v -race -buildvcs -coverprofile=./test-runs/coverage.out ./...
+	@echo "\nRunning benchmarks..."
+	go test -bench=. -benchmem -benchtime=3s ./...
+	@echo "\nGenerating coverage report..."
+	go tool cover -html=./test-runs/coverage.out -o=./test-runs/coverage.html
+	@echo "Coverage report generated: ./test-runs/coverage.html"
+	@echo "\nCoverage summary:"
+	go tool cover -func=./test-runs/coverage.out | tail -1
 
 ## upgradeable: list direct dependencies that have upgrades available
 .PHONY: upgradeable

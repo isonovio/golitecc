@@ -8,6 +8,7 @@ const (
 	SYMBOL_RESOLVER
 	NAME_RESOLVER
 	TYPE_CHECK
+	LLVM
 	NONE
 )
 
@@ -23,6 +24,8 @@ func CompilerPhaseString(phase CompilerPhase) string {
 		return "name_resolver"
 	case TYPE_CHECK:
 		return "type_check"
+	case LLVM:
+		return "llvm"
 	case NONE:
 		return "none"
 	default:
