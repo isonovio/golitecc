@@ -1,5 +1,9 @@
 package ast
 
+import (
+	"fmt"
+)
+
 type Node interface {
-	String() string
+	fmt.Stringer
 }

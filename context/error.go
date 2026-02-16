@@ -1,35 +1,6 @@
 package context
 
-import (
-	"fmt"
-)
-
-type CompilerPhase int
-
-const (
-	LEXER CompilerPhase = iota
-	PARSER
-	NAME_CHECK
-	TYPE_CHECK
-	NONE
-)
-
-func CompilerPhaseString(phase CompilerPhase) string {
-	switch phase {
-	case LEXER:
-		return "lexer"
-	case PARSER:
-		return "parser"
-	case NAME_CHECK:
-		return "name_check"
-	case TYPE_CHECK:
-		return "type_check"
-	case NONE:
-		return "none"
-	default:
-		panic("Invalid phase found")
-	}
-}
+import "fmt"
 
 type CompilerError struct {
 	Line   int           // The line where the error occurred
