@@ -11,27 +11,28 @@ func main() {
 	compiler.Exec(args)
 }
 
+const usage = "[-l] [-ast] [-names] <input-file>"
+
 func parseArgs(osArgs []string) *compiler.Args {
-	var inputSourcePath string
-	var showTokens, showAST, showNameResolution bool
+	args := compiler.Args{InputSourcePath: "", ShowTokens: false, ShowAST: false, ShowNames: false}
 
 	for _, arg := range osArgs {
 		switch arg {
 		case "-l":
-			showTokens = true
-		case "-p":
-			showAST = true
-		case "--name-resolve":
-			showNameResolution = true
+			args.ShowTokens = true
+		case "-ast":
+			args.ShowAST = true
+		case "-names":
+			args.ShowNames = true
 		default:
-			inputSourcePath = arg
+			args.InputSourcePath = arg
 		}
 	}
 
-	if inputSourcePath == "" {
-		fmt.Printf("%s: [-l] <input-file>\n", os.Args[0])
+	if args.InputSourcePath == "" {
+		fmt.Printf("usage: %s: %s\n", os.Args[0], usage)
 		os.Exit(1)
 	}
 
-	return compiler.NewArgs(inputSourcePath, showTokens, showAST, showNameResolution)
+	return &args
 }

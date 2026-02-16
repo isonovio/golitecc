@@ -1,10 +1,14 @@
 package ast
 
-import "golite/token"
+import (
+	"golite/internal"
+	"golite/token"
+)
 
 type Type interface {
 	Node
 	isType()
+	GetType() internal.Type
 }
 
 // ------------ Types ------------
@@ -17,6 +21,9 @@ func NewIntType(tok *token.Token) *IntType {
 	return &IntType{tok}
 }
 func (i *IntType) isType() {}
+func (i *IntType) GetType() internal.Type {
+	return internal.INT
+}
 func (i *IntType) String() string {
 	return "int"
 }
@@ -29,7 +36,9 @@ func NewBoolType(tok *token.Token) *BoolType {
 	return &BoolType{tok}
 }
 func (b *BoolType) isType() {}
-
+func (b *BoolType) GetType() internal.Type {
+	return internal.BOOL
+}
 func (b *BoolType) String() string {
 	return "bool"
 }
@@ -43,6 +52,9 @@ func NewStructPtrType(tok *token.Token, id string) *StructPtrType {
 	return &StructPtrType{tok, id}
 }
 func (s *StructPtrType) isType() {}
+func (s *StructPtrType) GetType() internal.Type {
+	return internal.GetStructType(s.id)
+}
 func (s *StructPtrType) String() string {
 	return "*" + s.id
 }

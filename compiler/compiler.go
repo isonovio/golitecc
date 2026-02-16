@@ -9,19 +9,10 @@ import (
 )
 
 type Args struct {
-	InputSourcePath    string
-	ShowTokens         bool
-	ShowAST            bool
-	ShowNameResolution bool
-}
-
-func NewArgs(src string, token bool, ast bool, nameResolver bool) *Args {
-	return &Args{
-		InputSourcePath:    src,
-		ShowTokens:         token,
-		ShowAST:            ast,
-		ShowNameResolution: nameResolver,
-	}
+	InputSourcePath string
+	ShowTokens      bool
+	ShowAST         bool
+	ShowNames       bool
 }
 
 func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
@@ -42,22 +33,27 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 		return context.PARSER, PARSER.GetErrors()
 	}
 
-	st := sa.NewSymbolTables()
-	nr := sa.NewNameResolver(PARSER.GetErrors(), st)
-	nr.ResolveAST(ast)
-	if args.ShowNameResolution {
-		fmt.Println(st.GetTypes())
-		fmt.Println(st.GetGlobal())
-		fmt.Println(st.GetFunc())
-
-		if len(nr.GetErrors()) > 0 {
-			for _, err := range nr.Errors {
-				fmt.Println(err)
-			}
-			return context.NAME_CHECK, nr.GetErrors()
+	SYMBOL_RESOLVER := sa.NewSymbolResolver(PARSER.GetErrors())
+	st := SYMBOL_RESOLVER.Exec(ast)
+	if args.ShowNames && st != nil {
+		fmt.Println(st)
+	}
+	if errs := SYMBOL_RESOLVER.GetErrors(); len(errs) > 0 {
+		for _, err := range errs {
+			fmt.Println(err)
 		}
+		return context.SYMBOL_RESOLVER, errs
 	}
 
-	return context.NAME_CHECK, nil
-}
+	return context.SYMBOL_RESOLVER, nil
 
+	// 	if len(nr.GetErrors()) > 0 {
+	// 		for _, err := range nr.Errors {
+	// 			fmt.Println(err)
+	// 		}
+	// 		return context.NAME_CHECK, nr.GetErrors()
+	// 	}
+	// }
+
+	// return context.NAME_CHECK, nil
+}
