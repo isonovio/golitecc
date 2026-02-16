@@ -67,7 +67,7 @@ type FuncDecl struct {
 	Id       string
 	Params   []*FieldDecl
 	RetType  Type
-	Vardecls []*VarDecl
+	VarDecls []*VarDecl
 	Stmts    []Statement
 }
 
@@ -77,7 +77,7 @@ func NewFuncDecl(tok *token.Token, id string, params []*FieldDecl, retType Type,
 		Id:       id,
 		Params:   params,
 		RetType:  retType,
-		Vardecls: vardecls,
+		VarDecls: vardecls,
 		Stmts:    stmts,
 	}
 }
@@ -96,7 +96,7 @@ func (f *FuncDecl) String() string {
 	} else {
 		out.WriteString(") {\n")
 	}
-	for _, decl := range f.Vardecls {
+	for _, decl := range f.VarDecls {
 		out.WriteString(decl.String() + "\n")
 	}
 	for _, stmt := range f.Stmts {

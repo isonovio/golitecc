@@ -76,10 +76,10 @@ func (d *DeleteStmt) String() string {
 
 // ------------ CondStmt ------------
 type CondStmt struct {
-	tok        *token.Token
-	Cond       Expression
-	TrueBlock  []Statement
-	FalseBlock []Statement
+	tok  *token.Token
+	Cond Expression
+	Then []Statement
+	Else []Statement
 }
 
 func NewCondStmt(tok *token.Token, cond Expression, trueBlock, falseBlock []Statement) *CondStmt {
@@ -89,12 +89,12 @@ func (*CondStmt) isStatement() {}
 func (c *CondStmt) String() string {
 	var out bytes.Buffer
 	out.WriteString("if (" + c.Cond.String() + ") {\n")
-	for _, stmt := range c.TrueBlock {
+	for _, stmt := range c.Then {
 		out.WriteString(stmt.String() + "\n")
 	}
-	if len(c.FalseBlock) > 0 {
+	if len(c.Else) > 0 {
 		out.WriteString("} else {\n")
-		for _, stmt := range c.FalseBlock {
+		for _, stmt := range c.Else {
 			out.WriteString(stmt.String() + "\n")
 		}
 	}
@@ -104,9 +104,9 @@ func (c *CondStmt) String() string {
 
 // ------------ LoopStmt ------------
 type LoopStmt struct {
-	tok   *token.Token
-	Cond  Expression
-	Block []Statement
+	tok  *token.Token
+	Cond Expression
+	Body []Statement
 }
 
 func NewLoopStmt(tok *token.Token, cond Expression, block []Statement) *LoopStmt {
@@ -116,7 +116,7 @@ func (*LoopStmt) isStatement() {}
 func (l *LoopStmt) String() string {
 	var out bytes.Buffer
 	out.WriteString("for (" + l.Cond.String() + ") {\n")
-	for _, stmt := range l.Block {
+	for _, stmt := range l.Body {
 		out.WriteString(stmt.String() + "\n")
 	}
 	out.WriteString("}")

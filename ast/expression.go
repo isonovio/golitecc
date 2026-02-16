@@ -20,7 +20,7 @@ type LValue interface {
 type InvocExpr struct {
 	*token.Token
 	Fn   string
-	args []Expression
+	Args []Expression
 }
 
 func NewInvocExpr(tok *token.Token, fn string, args []Expression) *InvocExpr {
@@ -31,7 +31,7 @@ func (*InvocExpr) isExpression() {}
 func (i *InvocExpr) String() string {
 	var out bytes.Buffer
 	out.WriteString(i.Fn + "(")
-	for idx, arg := range i.args {
+	for idx, arg := range i.Args {
 		if idx > 0 {
 			out.WriteString(", ")
 		}
@@ -45,8 +45,8 @@ func (i *InvocExpr) String() string {
 
 type FieldExpr struct {
 	*token.Token
-	expr  Expression
-	field string
+	Expr  Expression
+	Field string
 }
 
 func NewFieldExpr(tok *token.Token, expr Expression, field string) *FieldExpr {
@@ -55,7 +55,7 @@ func NewFieldExpr(tok *token.Token, expr Expression, field string) *FieldExpr {
 func (*FieldExpr) isExpression() {}
 func (*FieldExpr) isLValue()     {}
 func (f *FieldExpr) String() string {
-	return f.expr.String() + "." + f.field
+	return f.Expr.String() + "." + f.Field
 
 }
 
