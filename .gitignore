@@ -18,3 +18,4 @@ gen/
 
 # Development environment
 .idea/
+test-runs/coverage.html
