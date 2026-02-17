@@ -8,10 +8,10 @@ func TestAllocaInstruction_String(t *testing.T) {
 	point2D := &StructDecl{
 		StructEntry:   nil,
 		formattedName: "%struct.Point2D",
-		Types:         []string{},
+		Types:         []LLVMAccessor{},
 	}
 	type fields struct {
-		destReg LLVMAccessor
+		destReg Memory
 		destTy  LLVMAccessor
 	}
 	tests := []struct {
@@ -56,7 +56,7 @@ func TestAllocaInstruction_String(t *testing.T) {
 
 func TestAllocaInstruction_isInstruction(t *testing.T) {
 	type fields struct {
-		destReg LLVMAccessor
+		destReg Memory
 		destTy  LLVMAccessor
 	}
 	tests := []struct {
@@ -85,10 +85,10 @@ func TestAllocaInstruction_isInstruction(t *testing.T) {
 func TestArithmeticInstruction_String(t *testing.T) {
 	type fields struct {
 		operand Operand
-		destReg LLVMAccessor
+		destReg Memory
 		ty      LLVMAccessor
-		op1     LLVMAccessor
-		op2     LLVMAccessor
+		op1     Memory
+		op2     Memory
 	}
 	tests := []struct {
 		name   string
@@ -97,111 +97,111 @@ func TestArithmeticInstruction_String(t *testing.T) {
 	}{
 		{
 			"Add operand", fields{
-			destReg: &Register{
-				reg: "%a",
-				ty:  I64,
-			},
-			op1: &Literal{
-				lit: "5",
-				ty:  I64,
-			},
-			op2: &Register{
-				reg: "%z",
-				ty:  I64,
-			},
-			ty:      I64,
-			operand: Add,
-		}, "%a = add i64 5, i64 %z",
+				destReg: &Register{
+					reg: "%a",
+					ty:  I64,
+				},
+				op1: &Literal{
+					lit: "5",
+					ty:  I64,
+				},
+				op2: &Register{
+					reg: "%z",
+					ty:  I64,
+				},
+				ty:      I64,
+				operand: Add,
+			}, "%a = add i64 5, i64 %z",
 		},
 		{
 			"Sub operand", fields{
-			destReg: &Register{
-				reg: "%a",
-				ty:  I64,
-			},
-			op1: &Literal{
-				lit: "5",
-				ty:  I64,
-			},
-			op2: &Register{
-				reg: "%z",
-				ty:  I64,
-			},
-			ty:      I64,
-			operand: Sub,
-		}, "%a = sub i64 5, i64 %z",
+				destReg: &Register{
+					reg: "%a",
+					ty:  I64,
+				},
+				op1: &Literal{
+					lit: "5",
+					ty:  I64,
+				},
+				op2: &Register{
+					reg: "%z",
+					ty:  I64,
+				},
+				ty:      I64,
+				operand: Sub,
+			}, "%a = sub i64 5, i64 %z",
 		},
 		{
 			"Mul operand", fields{
-			destReg: &Register{
-				reg: "%a",
-				ty:  I64,
-			},
-			op1: &Literal{
-				lit: "5",
-				ty:  I64,
-			},
-			op2: &Register{
-				reg: "%z",
-				ty:  I64,
-			},
-			ty:      I64,
-			operand: Mul,
-		}, "%a = mul i64 5, i64 %z",
+				destReg: &Register{
+					reg: "%a",
+					ty:  I64,
+				},
+				op1: &Literal{
+					lit: "5",
+					ty:  I64,
+				},
+				op2: &Register{
+					reg: "%z",
+					ty:  I64,
+				},
+				ty:      I64,
+				operand: Mul,
+			}, "%a = mul i64 5, i64 %z",
 		},
 		{
 			"Div operand", fields{
-			destReg: &Register{
-				reg: "%a",
-				ty:  I64,
-			},
-			op1: &Literal{
-				lit: "5",
-				ty:  I64,
-			},
-			op2: &Register{
-				reg: "%z",
-				ty:  I64,
-			},
-			ty:      I64,
-			operand: Div,
-		}, "%a = div i64 5, i64 %z",
+				destReg: &Register{
+					reg: "%a",
+					ty:  I64,
+				},
+				op1: &Literal{
+					lit: "5",
+					ty:  I64,
+				},
+				op2: &Register{
+					reg: "%z",
+					ty:  I64,
+				},
+				ty:      I64,
+				operand: Div,
+			}, "%a = div i64 5, i64 %z",
 		},
 		{
 			"Div Just Ints", fields{
-			destReg: &Register{
-				reg: "%a",
-				ty:  I64,
-			},
-			op1: &Literal{
-				lit: "5",
-				ty:  I64,
-			},
-			op2: &Literal{
-				lit: "10",
-				ty:  I64,
-			},
-			ty:      I64,
-			operand: Div,
-		}, "%a = div i64 5, i64 10",
+				destReg: &Register{
+					reg: "%a",
+					ty:  I64,
+				},
+				op1: &Literal{
+					lit: "5",
+					ty:  I64,
+				},
+				op2: &Literal{
+					lit: "10",
+					ty:  I64,
+				},
+				ty:      I64,
+				operand: Div,
+			}, "%a = div i64 5, i64 10",
 		},
 		{
 			"Div Just Regs", fields{
-			destReg: &Register{
-				reg: "%a",
-				ty:  I64,
-			},
-			op1: &Register{
-				reg: "%l",
-				ty:  I64,
-			},
-			op2: &Register{
-				reg: "%z",
-				ty:  I64,
-			},
-			ty:      I64,
-			operand: Div,
-		}, "%a = div i64 %l, i64 %z",
+				destReg: &Register{
+					reg: "%a",
+					ty:  I64,
+				},
+				op1: &Register{
+					reg: "%l",
+					ty:  I64,
+				},
+				op2: &Register{
+					reg: "%z",
+					ty:  I64,
+				},
+				ty:      I64,
+				operand: Div,
+			}, "%a = div i64 %l, i64 %z",
 		},
 	}
 	for _, tt := range tests {
@@ -223,10 +223,10 @@ func TestArithmeticInstruction_String(t *testing.T) {
 func TestArithmeticInstruction_isInstruction(t *testing.T) {
 	type fields struct {
 		operand Operand
-		destReg LLVMAccessor
+		destReg Memory
 		ty      LLVMAccessor
-		op1     LLVMAccessor
-		op2     LLVMAccessor
+		op1     Memory
+		op2     Memory
 	}
 	tests := []struct {
 		name   string
@@ -234,12 +234,12 @@ func TestArithmeticInstruction_isInstruction(t *testing.T) {
 	}{
 		{
 			"Div operand", fields{
-			destReg: nil,
-			op1:     nil,
-			op2:     nil,
-			ty:      I64,
-			operand: Div,
-		},
+				destReg: nil,
+				op1:     nil,
+				op2:     nil,
+				ty:      I64,
+				operand: Div,
+			},
 		},
 	}
 	for _, tt := range tests {
@@ -258,9 +258,9 @@ func TestArithmeticInstruction_isInstruction(t *testing.T) {
 
 func TestBitcastInstruction_String(t *testing.T) {
 	type fields struct {
-		destReg     LLVMAccessor
+		destReg     Memory
 		sourceTy    LLVMAccessor
-		sourceValue LLVMAccessor
+		sourceValue Memory
 		destTy      LLVMAccessor
 	}
 	tests := []struct {
@@ -318,9 +318,9 @@ func TestBitcastInstruction_String(t *testing.T) {
 
 func TestBitcastInstruction_isInstruction(t *testing.T) {
 	type fields struct {
-		destReg     LLVMAccessor
+		destReg     Memory
 		sourceTy    LLVMAccessor
-		sourceValue LLVMAccessor
+		sourceValue Memory
 		destTy      LLVMAccessor
 	}
 	tests := []struct {
@@ -358,7 +358,7 @@ func TestBitcastInstruction_isInstruction(t *testing.T) {
 
 func TestCallInstruction_String(t *testing.T) {
 	type fields struct {
-		destReg  LLVMAccessor
+		destReg  Memory
 		function *FunctionDeclaration
 		args     []*FunctionArgumentInstruction
 	}
@@ -374,7 +374,7 @@ func TestCallInstruction_String(t *testing.T) {
 					reg: "%reslt",
 				},
 				function: &FunctionDeclaration{
-					retTy:      I1.LLVMInvocation(),
+					retTy:      I1,
 					funcName:   "Voltaire",
 					parameters: nil,
 					block:      nil,
@@ -390,9 +390,9 @@ func TestCallInstruction_String(t *testing.T) {
 					reg: "%reslt",
 				},
 				function: &FunctionDeclaration{
-					retTy:      I1.LLVMInvocation(),
+					retTy:      I1,
 					funcName:   "Voltaire",
-					parameters: make([]string, 0),
+					parameters: make([]LLVMAccessor, 0),
 					block:      nil,
 				},
 				args: make([]*FunctionArgumentInstruction, 0),
@@ -406,9 +406,9 @@ func TestCallInstruction_String(t *testing.T) {
 					reg: "%reslt",
 				},
 				function: &FunctionDeclaration{
-					retTy:      I1.LLVMInvocation(),
+					retTy:      I1,
 					funcName:   "Voltaire",
-					parameters: append(make([]string, 0), I64.LLVMInvocation()),
+					parameters: append(make([]LLVMAccessor, 0), I64),
 					block:      nil,
 				},
 				args: append(make([]*FunctionArgumentInstruction, 0), &FunctionArgumentInstruction{
@@ -428,9 +428,9 @@ func TestCallInstruction_String(t *testing.T) {
 					reg: "%reslt",
 				},
 				function: &FunctionDeclaration{
-					retTy:      I1.LLVMInvocation(),
+					retTy:      I1,
 					funcName:   "Voltaire",
-					parameters: append(make([]string, 0), I64.LLVMInvocation(), I16.LLVMInvocation()),
+					parameters: append(make([]LLVMAccessor, 0), I64, I16),
 					block:      nil,
 				},
 				args: append(make([]*FunctionArgumentInstruction, 0), &FunctionArgumentInstruction{
@@ -466,7 +466,7 @@ func TestCallInstruction_String(t *testing.T) {
 
 func TestCallInstruction_isInstruction(t *testing.T) {
 	type fields struct {
-		destReg  LLVMAccessor
+		destReg  Memory
 		function *FunctionDeclaration
 		args     []*FunctionArgumentInstruction
 	}
@@ -481,9 +481,9 @@ func TestCallInstruction_isInstruction(t *testing.T) {
 					reg: "%reslt",
 				},
 				function: &FunctionDeclaration{
-					retTy:      I1.LLVMInvocation(),
+					retTy:      I1,
 					funcName:   "Voltaire",
-					parameters: make([]string, 0),
+					parameters: make([]LLVMAccessor, 0),
 					block:      nil,
 				},
 				args: make([]*FunctionArgumentInstruction, 0),
@@ -505,7 +505,7 @@ func TestCallInstruction_isInstruction(t *testing.T) {
 func TestFunctionArgumentInstruction_String(t *testing.T) {
 	type fields struct {
 		ty    LLVMAccessor
-		value LLVMAccessor
+		value Memory
 	}
 	tests := []struct {
 		name   string
@@ -540,7 +540,7 @@ func TestFunctionArgumentInstruction_String(t *testing.T) {
 func TestFunctionArgumentInstruction_isInstruction(t *testing.T) {
 	type fields struct {
 		ty    LLVMAccessor
-		value LLVMAccessor
+		value Memory
 	}
 	tests := []struct {
 		name   string
@@ -563,13 +563,13 @@ func TestLoadInstruction_String(t *testing.T) {
 	point2D := &StructDecl{
 		StructEntry:   nil,
 		formattedName: "%struct.Point2D",
-		Types:         []string{},
+		Types:         []LLVMAccessor{},
 	}
 	type fields struct {
-		targetReg LLVMAccessor
+		targetReg Memory
 		targetTy  LLVMAccessor
 		sourceTy  LLVMAccessor
-		sourceReg LLVMAccessor
+		sourceReg Memory
 	}
 	tests := []struct {
 		name   string
@@ -626,10 +626,10 @@ func TestLoadInstruction_String(t *testing.T) {
 
 func TestLoadInstruction_isInstruction(t *testing.T) {
 	type fields struct {
-		targetReg LLVMAccessor
+		targetReg Memory
 		targetTy  LLVMAccessor
 		sourceTy  LLVMAccessor
-		sourceReg LLVMAccessor
+		sourceReg Memory
 	}
 	tests := []struct {
 		name   string
@@ -666,7 +666,7 @@ func TestLoadInstruction_isInstruction(t *testing.T) {
 
 func TestReturnInstruction_String(t *testing.T) {
 	type fields struct {
-		returnValue LLVMAccessor
+		returnValue Memory
 		returnType  LLVMAccessor
 	}
 	tests := []struct {
@@ -709,7 +709,7 @@ func TestReturnInstruction_String(t *testing.T) {
 
 func TestReturnInstruction_isInstruction(t *testing.T) {
 	type fields struct {
-		returnValue LLVMAccessor
+		returnValue Memory
 		returnType  LLVMAccessor
 	}
 	tests := []struct {
@@ -749,12 +749,12 @@ func TestStoreInstruction_String(t *testing.T) {
 	point2D := &StructDecl{
 		StructEntry:   nil,
 		formattedName: "%struct.Point2D",
-		Types:         []string{},
+		Types:         []LLVMAccessor{},
 	}
 	type fields struct {
 		sourceTy    LLVMAccessor
-		sourceValue LLVMAccessor
-		destReg     LLVMAccessor
+		sourceValue Memory
+		destReg     Memory
 	}
 	tests := []struct {
 		name   string
@@ -824,8 +824,8 @@ func TestStoreInstruction_String(t *testing.T) {
 func TestStoreInstruction_isInstruction(t *testing.T) {
 	type fields struct {
 		sourceTy    LLVMAccessor
-		sourceValue LLVMAccessor
-		destReg     LLVMAccessor
+		sourceValue Memory
+		destReg     Memory
 	}
 	tests := []struct {
 		name   string
@@ -854,6 +854,89 @@ func TestStoreInstruction_isInstruction(t *testing.T) {
 				destReg:     tt.fields.destReg,
 			}
 			i.isInstruction()
+		})
+	}
+}
+
+func TestGetElementPointerInstruction_String(t *testing.T) {
+	point2D := &StructDecl{
+		StructEntry:   nil,
+		formattedName: "%struct.Point2D",
+		Types:         []LLVMAccessor{},
+	}
+	type fields struct {
+		destReg   Memory
+		ty        *StructDecl
+		ptrSource Memory
+		offset    int
+	}
+	tests := []struct {
+		name   string
+		fields fields
+		want   string
+	}{
+		{
+			name: "Get Field Value from Struct",
+			fields: fields{
+				destReg: &Register{
+					reg: "%r2",
+					ty:  I64,
+				},
+				ty: point2D,
+				ptrSource: &Register{
+					reg: "%r3",
+					ty:  point2D,
+				},
+				offset: 1,
+			},
+			want: "%r2 = getelementptr %struct.Point2D, %struct.Point2D* %r3, i32 0, i32 1",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			i := GetElementPointerInstruction{
+				destReg:   tt.fields.destReg,
+				ty:        tt.fields.ty,
+				ptrSource: tt.fields.ptrSource,
+				offset:    tt.fields.offset,
+			}
+			if got := i.String(); got != tt.want {
+				t.Errorf("String() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCallScanfInstruction_String(t *testing.T) {
+	type fields struct {
+		destReg Memory
+	}
+	tests := []struct {
+		name   string
+		fields fields
+		want   string
+	}{
+		{
+			name: "Call Scanf, Oh boy...",
+			fields: fields{
+				destReg: &GlobalVariable{
+					nil,
+					"@globalInit",
+					I64,
+					"0",
+				},
+			},
+			want: "call i32 (i8*, ...) @scanf(i8* getelementptr inbounds ([4 x i8], [4 x i8]* @.read, i32 0, i32 0), i64* @globalInit)",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			i := CallScanfInstruction{
+				destReg: tt.fields.destReg,
+			}
+			if got := i.String(); got != tt.want {
+				t.Errorf("String() = %v, want %v", got, tt.want)
+			}
 		})
 	}
 }

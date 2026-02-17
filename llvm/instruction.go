@@ -27,10 +27,10 @@ type Instruction interface {
 }
 
 type LoadInstruction struct {
-	targetReg LLVMAccessor
+	targetReg Memory
 	targetTy  LLVMAccessor
 	sourceTy  LLVMAccessor
-	sourceReg LLVMAccessor
+	sourceReg Memory
 }
 
 func (i LoadInstruction) isInstruction() {}
@@ -45,8 +45,8 @@ func (i LoadInstruction) String() string {
 //	<a href="https://llvm.org/docs/LangRef.html#store-instruction">source</a>
 type StoreInstruction struct {
 	sourceTy    LLVMAccessor
-	sourceValue LLVMAccessor
-	destReg     LLVMAccessor
+	sourceValue Memory
+	destReg     Memory
 }
 
 func (i StoreInstruction) isInstruction() {}
@@ -56,7 +56,7 @@ func (i StoreInstruction) String() string {
 }
 
 type AllocaInstruction struct {
-	destReg LLVMAccessor
+	destReg Memory
 	destTy  LLVMAccessor
 }
 
@@ -67,10 +67,10 @@ func (i AllocaInstruction) String() string {
 
 type ArithmeticInstruction struct {
 	operand Operand
-	destReg LLVMAccessor
+	destReg Memory
 	ty      LLVMAccessor
-	op1     LLVMAccessor
-	op2     LLVMAccessor
+	op1     Memory
+	op2     Memory
 }
 
 func (a ArithmeticInstruction) isInstruction() {}
@@ -80,9 +80,9 @@ func (a ArithmeticInstruction) String() string {
 }
 
 type BitcastInstruction struct {
-	destReg     LLVMAccessor
+	destReg     Memory
 	sourceTy    LLVMAccessor
-	sourceValue LLVMAccessor
+	sourceValue Memory
 	destTy      LLVMAccessor
 }
 
@@ -93,7 +93,7 @@ func (i BitcastInstruction) String() string {
 }
 
 type ReturnInstruction struct {
-	returnValue LLVMAccessor
+	returnValue Memory
 	returnType  LLVMAccessor
 }
 
@@ -107,7 +107,7 @@ func (i ReturnInstruction) String() string {
 
 type FunctionArgumentInstruction struct {
 	ty    LLVMAccessor
-	value LLVMAccessor
+	value Memory
 }
 
 func (i FunctionArgumentInstruction) isInstruction() {}
@@ -116,7 +116,7 @@ func (i FunctionArgumentInstruction) String() string {
 }
 
 type CallInstruction struct {
-	destReg  LLVMAccessor
+	destReg  Memory
 	function *FunctionDeclaration
 	args     []*FunctionArgumentInstruction
 }
@@ -125,7 +125,7 @@ func (i CallInstruction) isInstruction() {}
 func (i CallInstruction) String() string {
 	sb := strings.Builder{}
 	sb.WriteString(fmt.Sprintf("%s = call %s %s(", i.destReg.LLVMDeclaration(),
-		i.function.retTy, i.function.LLVMInvocation()))
+		i.function.retTy.LLVMInvocation(), i.function.LLVMInvocation()))
 
 	if len(i.args) > 0 {
 		for j, arg := range i.args {
@@ -133,6 +133,54 @@ func (i CallInstruction) String() string {
 			if j < len(i.args)-1 {
 				sb.WriteString(", ")
 			}
+		}
+	}
+	sb.WriteString(")")
+	return sb.String()
+}
+
+type GetElementPointerInstruction struct {
+	destReg   Memory
+	ty        *StructDecl
+	ptrSource Memory
+	offset    int
+}
+
+func (i GetElementPointerInstruction) isInstruction() {}
+func (i GetElementPointerInstruction) String() string {
+	return fmt.Sprintf("%s = getelementptr %s, %s %s, %s 0, %s %d",
+		i.destReg.LLVMDeclaration(), i.ty.LLVMInvocation()[:len(i.ty.LLVMInvocation())-1],
+		i.ty.LLVMInvocation(), i.ptrSource.LLVMInvocation(), I32.LLVMInvocation(), I32.LLVMInvocation(), i.offset)
+}
+
+type CallScanfInstruction struct {
+	destReg Memory
+}
+
+func (i CallScanfInstruction) isInstruction() {}
+func (i CallScanfInstruction) String() string {
+	return fmt.Sprintf("call %s (%s*, ...) %s(%s* getelementptr inbounds ([4 x %s], [4 x %s]* @.read, %s 0, %s 0), %s* %s)",
+		I32.LLVMInvocation(), I8.LLVMInvocation(), CSCANF.LLVMInvocation(),
+		I8.LLVMInvocation(), I8.LLVMInvocation(), I8.LLVMInvocation(), I32.LLVMInvocation(),
+		I32.LLVMInvocation(), I64.LLVMInvocation(), i.destReg.LLVMInvocation(),
+	)
+}
+
+type CallPrintfInstruction struct {
+	fmtString  *StringConstantDeclaration
+	paramaters []Memory
+}
+
+func (i CallPrintfInstruction) isInstruction() {}
+func (i CallPrintfInstruction) String() string {
+	sb := strings.Builder{}
+	sb.WriteString(fmt.Sprintf("call %s (%s*, ...) %s(%s* getelementptr inbounds ([%d x %s], [%d x %s]* %s, %s 0, %s 0)",
+		I32.LLVMInvocation(), I8.LLVMInvocation(), CPRINTF.LLVMInvocation(), I8.LLVMInvocation(), i.fmtString.allignment,
+		I32.LLVMInvocation(), i.fmtString.allignment, I32.LLVMInvocation(), i.fmtString.LLVMInvocation(),
+		I32.LLVMInvocation(), I32.LLVMInvocation()))
+	if len(i.paramaters) > 0 {
+		for _, j := range i.paramaters {
+			sb.WriteString(fmt.Sprintf(", %s %s", j.GetType().LLVMInvocation(), j.LLVMInvocation()))
 		}
 	}
 	sb.WriteString(")")

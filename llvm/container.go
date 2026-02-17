@@ -3,7 +3,6 @@ package llvm
 import (
 	"fmt"
 	"golite/ast"
-	"golite/context"
 	"golite/internal"
 	"golite/st"
 	"strings"
@@ -22,13 +21,24 @@ func NextAvalibleRegister() int {
 	return currentRegister
 }
 
-func ResolveInternalTypeInvocationName(name string) string {
-	return fmt.Sprintf("%%struct.%s*", name)
+func ResolveInternalTypeInvocationName(name string, typeDecls map[string]LLVMAccessor) LLVMAccessor {
+	obj, ok := typeDecls[name]
+	if !ok {
+		return obj
+	}
+	panic("")
 }
 
 type LLVMAccessor interface {
 	LLVMDeclaration() string //What you call to write type
 	LLVMInvocation() string  //What you call to write type
+}
+
+type Memory interface {
+	IsMemory()
+	LLVMDeclaration() string //What you call to write type
+	LLVMInvocation() string  //What you call to write type
+	GetType() LLVMAccessor
 }
 
 type Register struct {
@@ -44,29 +54,23 @@ type Literal struct {
 func NewRegister(register string, ty LLVMAccessor) *Register {
 	return &Register{reg: register, ty: ty}
 }
-
-func (r *Register) LLVMDeclaration() string {
-	return r.reg
-}
-func (r *Register) LLVMInvocation() string {
-	return r.reg
-}
+func (r *Register) LLVMDeclaration() string { return r.reg }
+func (r *Register) LLVMInvocation() string  { return r.reg }
+func (r *Register) IsMemory()               {}
+func (r *Register) GetType() LLVMAccessor   { return r.ty }
 
 func NewLiteral(literal string, ty LLVMAccessor) *Literal {
 	return &Literal{lit: literal, ty: ty}
 }
-
-func (r *Literal) LLVMDeclaration() string {
-	return r.lit
-}
-func (r *Literal) LLVMInvocation() string {
-	return r.lit
-}
+func (r *Literal) LLVMDeclaration() string { return r.lit }
+func (r *Literal) LLVMInvocation() string  { return r.lit }
+func (r *Literal) IsMemory()               {}
+func (r *Literal) GetType() LLVMAccessor   { return r.ty }
 
 type StructDecl struct {
 	StructEntry   *st.StructEntry
 	formattedName string
-	Types         []string
+	Types         []LLVMAccessor
 }
 
 type BuiltInDecl struct {
@@ -77,93 +81,93 @@ var I64 = &BuiltInDecl{"i64"}
 var I32 = &BuiltInDecl{"i32"}
 var I16 = &BuiltInDecl{"i16"}
 var I8 = &BuiltInDecl{"i8"}
+var I8Star = &BuiltInDecl{"i8*"}
 var I1 = &BuiltInDecl{"i1"}
 var VOID = &BuiltInDecl{"void"}
 
 func (d *BuiltInDecl) LLVMDeclaration() string {
 	return d.llvmName
 }
-
 func (d *BuiltInDecl) LLVMInvocation() string {
 	return d.llvmName
 }
 
-func (d *StructDecl) LLVMDeclaration() string {
-	return fmt.Sprintf("%s = type {%s}", d.formattedName, RecursiveTypeDeclaration(d.Types))
+func NewStructDecl(structEntry *st.StructEntry, typeDecl map[string]LLVMAccessor) *StructDecl {
+	return &StructDecl{structEntry, fmt.Sprintf("%%struct.%s", structEntry.Name),
+		ResolveTypesDeclLLVMFromSt(structEntry.Fields, typeDecl)}
 }
-
+func (d *StructDecl) LLVMDeclaration() string {
+	sb := strings.Builder{}
+	sb.WriteString(fmt.Sprintf("%s = type {", d.formattedName))
+	for k, j := range d.Types {
+		sb.WriteString(fmt.Sprintf("%s", j.LLVMInvocation()))
+		if k < len(d.Types)-1 {
+			sb.WriteString(", ")
+		}
+	}
+	sb.WriteString("}")
+	return sb.String()
+}
 func (d *StructDecl) LLVMInvocation() string {
 	return fmt.Sprintf("%s*", d.formattedName)
-}
-
-func NewStructDecl(structEntry *st.StructEntry) *StructDecl {
-	return &StructDecl{structEntry, fmt.Sprintf("%%struct.%s", structEntry.Name),
-		ResolveTypesDeclLLVMFromSt(structEntry.Fields)}
-}
-
-func RecursiveTypeDeclaration(types []string) string {
-	var result string
-	for _, t := range types {
-		result += t + ", "
-	}
-	if len(types) > 0 {
-		result += "\b\b"
-	}
-	return result
-}
-
-func ResolveTypeDeclLLVMFromSt(value internal.Type) string {
-	switch value.String() {
-	case internal.BOOL.String():
-		return I64.LLVMInvocation()
-	case internal.INT.String():
-		return I64.LLVMInvocation()
-	default:
-		return ResolveInternalTypeInvocationName(value.String()[1:])
-	}
-}
-
-func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type) []string {
-	var resolved []string
-	for _, value := range i {
-		resolved = append(resolved, ResolveTypeDeclLLVMFromSt(value))
-	}
-	return resolved
 }
 
 type GlobalVariable struct {
 	variableEntry *st.VarEntry
 	formattedName string
-	ty            string
+	ty            LLVMAccessor
 	value         string
 }
 
 func (v *GlobalVariable) LLVMDeclaration() string {
 	return fmt.Sprintf("%s = common global %s %s", v.formattedName, v.ty, v.value)
 }
-
 func (v *GlobalVariable) LLVMInvocation() string {
 	return v.formattedName
 }
-
-func NewGlobalVariable(variableEntry *st.VarEntry, value string) *GlobalVariable {
+func (v *GlobalVariable) IsMemory()             {}
+func (v *GlobalVariable) GetType() LLVMAccessor { return v.ty }
+func NewGlobalVariable(variableEntry *st.VarEntry, value string, typeDecl map[string]LLVMAccessor) *GlobalVariable {
 	return &GlobalVariable{variableEntry, fmt.Sprintf("@%s", variableEntry.Name),
-		ResolveTypeDeclLLVMFromSt(variableEntry.Ty), value}
+		ResolveTypeDeclLLVMFromSt(variableEntry.Ty, typeDecl), value}
+}
+
+func ResolveTypeDeclLLVMFromSt(value internal.Type, typeDecl map[string]LLVMAccessor) LLVMAccessor {
+	switch value.String() {
+	case internal.BOOL.String():
+		return I64
+	case internal.INT.String():
+		return I64
+	case "":
+		return VOID
+	case "VOID":
+		return VOID
+	default:
+		return ResolveInternalTypeInvocationName(value.String()[1:], typeDecl)
+	}
+}
+
+func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type, typeDecl map[string]LLVMAccessor) []LLVMAccessor {
+	var resolved []LLVMAccessor
+	for _, value := range i {
+		resolved = append(resolved, ResolveTypeDeclLLVMFromSt(value, typeDecl))
+	}
+	return resolved
 }
 
 type FunctionDeclaration struct {
-	retTy      string
+	retTy      LLVMAccessor
 	funcName   string
-	parameters []string
+	parameters []LLVMAccessor
 	block      Block
 }
 
 func (fd *FunctionDeclaration) LLVMDeclaration() string {
 	var decl string
-	decl += fmt.Sprintf("define %s @%s(", fd.retTy, fd.funcName)
+	decl += fmt.Sprintf("define %s @%s(", fd.retTy.LLVMInvocation(), fd.funcName)
 	if fd.parameters != nil && len(fd.parameters) > 0 {
 		for _, parameter := range fd.parameters {
-			decl += fmt.Sprintf("%s, ", parameter)
+			decl += fmt.Sprintf("%s, ", parameter.LLVMInvocation())
 		}
 		decl = decl[:len(decl)-2]
 	}
@@ -201,16 +205,40 @@ func (ld *LabelDeclaration) LLVMInvocation() string {
 	return fmt.Sprintf("br label %%%s\n", ld.block.GetLabel())
 }
 
+type StringConstantDeclaration struct {
+	cstring    string
+	allignment int
+	name       string
+}
+
+func NewStringConstantDeclaration(cstring string, name string) *StringConstantDeclaration {
+	return &StringConstantDeclaration{reformatCString(cstring), len(cstring), name}
+}
+func reformatCString(cstring string) string {
+	cstring = strings.Replace(cstring, "\n", "\\0A", -1)
+	cstring = strings.Replace(cstring, "%d", "%ld", -1)
+	cstring += "\\00"
+	return cstring
+}
+func (ld *StringConstantDeclaration) LLVMDeclaration() string {
+	return fmt.Sprintf("@.%s = private unnamed_addr constant [%d x %s] c\"%s\", align 1",
+		ld.name, ld.allignment, I8.LLVMInvocation(), ld.cstring)
+}
+func (ld *StringConstantDeclaration) LLVMInvocation() string {
+	return fmt.Sprintf("@.%s", ld.cstring)
+}
+func (ld *StringConstantDeclaration) IsMemory() {}
+
 func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
-	labelDecls map[string]*LabelDeclaration) *FunctionDeclaration {
-	var retTy string
-	if stDecl.ReturnType == nil {
-		retTy = "void"
+	labelDecls map[string]*LabelDeclaration, typeDecl map[string]LLVMAccessor) *FunctionDeclaration {
+	var retTy LLVMAccessor
+	if stDecl.ReturnType == nil || stDecl.ReturnType.String() == "void" {
+		retTy = VOID
 	} else {
-		retTy = ResolveTypeDeclLLVMFromSt(stDecl.ReturnType)
+		retTy = ResolveTypeDeclLLVMFromSt(stDecl.ReturnType, typeDecl)
 	}
 	funcDecl := &FunctionDeclaration{retTy, stDecl.Name,
-		ResolveTypesDeclLLVMFromSt(stDecl.Params), NewBasicBlock(stDecl.Name, NextAvalibleRegister())}
+		ResolveTypesDeclLLVMFromSt(stDecl.Params, typeDecl), NewBasicBlock(stDecl.Name, NextAvalibleRegister())}
 	ProcessAstStatements(astDecl.Stmts, funcDecl.block, labelDecls)
 	return funcDecl
 }
@@ -245,86 +273,17 @@ func ProcessAstStatements(statements []ast.Statement, block Block, labelDecls ma
 	}
 }
 
-var CMALLOC FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation() + "*", "malloc",
-	append(make([]string, 0), I32.LLVMInvocation()), nil}
-var CFREE FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "free",
-	append(make([]string, 0), I8.LLVMInvocation()+"*"), nil}
-var CPRINTF FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "printf",
-	append(make([]string, 0), I8.LLVMInvocation(), "..."), nil}
-var CSCANF FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "scanf",
-	append(make([]string, 0), I8.LLVMInvocation(), "..."), nil}
-
-type Program struct {
-	SourceFilename string
-	TargetTriplet  string
-
-	TypeDeclarations     map[string]LLVMAccessor
-	VariableDeclarations map[string]LLVMAccessor
-	FunctionDeclarations map[string]*FunctionDeclaration
-	LabelDeclarations    map[string]*LabelDeclaration
-	CFuncDeclarations    map[string]*FunctionDeclaration
-
-	errors []*context.CompilerError
-}
-
-func NewControlFlowGraph(errors []*context.CompilerError, sourceFilename string, targetTriplet string) *Program {
-	return &Program{SourceFilename: sourceFilename,
-		TargetTriplet:        targetTriplet,
-		TypeDeclarations:     make(map[string]LLVMAccessor),
-		VariableDeclarations: make(map[string]LLVMAccessor),
-		FunctionDeclarations: make(map[string]*FunctionDeclaration),
-		LabelDeclarations:    make(map[string]*LabelDeclaration),
-		CFuncDeclarations:    make(map[string]*FunctionDeclaration),
-		errors:               errors}
-}
-
-func (graph *Program) GetErrors() []*context.CompilerError {
-	return graph.errors
-}
-
-func (graph *Program) Exec(program *ast.Program, symbolTable st.SymbolTable) {
-	for _, typeDecl := range program.TypeDecls {
-		graph.TypeDeclarations[typeDecl.Id] = NewStructDecl(symbolTable.GetStruct(typeDecl.Id))
-	}
-	for _, varDecl := range program.VarDecls {
-		for _, id := range varDecl.Ids {
-			graph.VariableDeclarations[id] = NewGlobalVariable(symbolTable.GetVar(id), "0")
-		}
-	}
-	for _, funcDecl := range program.FuncDecls {
-		graph.FunctionDeclarations[funcDecl.Id] = NewFunctionDeclaration(funcDecl, symbolTable.GetFunc(funcDecl.Id),
-			graph.LabelDeclarations)
-	}
-	graph.CFuncDeclarations[CMALLOC.funcName] = &CMALLOC
-	graph.CFuncDeclarations[CFREE.funcName] = &CFREE
-	graph.CFuncDeclarations[CPRINTF.funcName] = &CPRINTF
-	graph.CFuncDeclarations[CSCANF.funcName] = &CSCANF
-}
-
-func (graph *Program) String() string {
-	var sb strings.Builder
-	sb.WriteString("// Code generated by llvm; DO NOT EDIT.\n\n")
-	sb.WriteString(graph.SourceFilename + "\n")
-	sb.WriteString(graph.TargetTriplet + "\n")
-	for _, td := range graph.TypeDeclarations {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
-	}
-	for _, td := range graph.VariableDeclarations {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
-	}
-	for _, td := range graph.FunctionDeclarations {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
-	}
-	for _, td := range graph.LabelDeclarations {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
-	}
-	for _, td := range graph.CFuncDeclarations {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
-	}
-	return sb.String()
-}
+var CMALLOC FunctionDeclaration = FunctionDeclaration{I8Star, "malloc",
+	append(make([]LLVMAccessor, 0), I32), nil}
+var CFREE FunctionDeclaration = FunctionDeclaration{VOID, "free",
+	append(make([]LLVMAccessor, 0), I8Star), nil}
+var CPRINTF FunctionDeclaration = FunctionDeclaration{I32, "printf",
+	append(make([]LLVMAccessor, 0), I8Star, &Literal{
+		lit: "...",
+		ty:  nil,
+	}), nil}
+var CSCANF FunctionDeclaration = FunctionDeclaration{I32, "scanf",
+	append(make([]LLVMAccessor, 0), I8Star, &Literal{
+		lit: "...",
+		ty:  nil,
+	}), nil}
