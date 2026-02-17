@@ -20,12 +20,15 @@ type IntType struct {
 func NewIntType(tok *token.Token) *IntType {
 	return &IntType{tok}
 }
+func (i *IntType) String() string {
+	return "int"
+}
+func (i *IntType) GetToken() *token.Token {
+	return i.Token
+}
 func (i *IntType) isType() {}
 func (i *IntType) GetType() internal.Type {
 	return internal.INT
-}
-func (i *IntType) String() string {
-	return "int"
 }
 
 type BoolType struct {
@@ -35,12 +38,15 @@ type BoolType struct {
 func NewBoolType(tok *token.Token) *BoolType {
 	return &BoolType{tok}
 }
+func (b *BoolType) String() string {
+	return "bool"
+}
+func (b *BoolType) GetToken() *token.Token {
+	return b.Token
+}
 func (b *BoolType) isType() {}
 func (b *BoolType) GetType() internal.Type {
 	return internal.BOOL
-}
-func (b *BoolType) String() string {
-	return "bool"
 }
 
 type StructPtrType struct {
@@ -51,12 +57,15 @@ type StructPtrType struct {
 func NewStructPtrType(tok *token.Token, id string) *StructPtrType {
 	return &StructPtrType{tok, id}
 }
-func (s *StructPtrType) isType() {}
-func (s *StructPtrType) GetType() internal.Type {
-	return internal.GetStructType(s.id)
-}
 func (s *StructPtrType) String() string {
 	return "*" + s.id
+}
+func (s *StructPtrType) GetToken() *token.Token {
+	return s.Token
+}
+func (s *StructPtrType) isType() {}
+func (s *StructPtrType) GetType() internal.Type {
+	return internal.GetStructPtrType(s.id)
 }
 
 // ------------ TypeDecl ------------
@@ -70,6 +79,9 @@ type FieldDecl struct {
 func NewFieldDecl(tok *token.Token, id string, ty Type) *FieldDecl {
 	return &FieldDecl{tok, id, ty}
 }
-func (t *FieldDecl) String() string {
-	return t.Id + " " + t.Ty.String()
+func (n *FieldDecl) String() string {
+	return n.Id + " " + n.Ty.String()
+}
+func (n *FieldDecl) GetToken() *token.Token {
+	return n.Token
 }

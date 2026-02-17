@@ -7,7 +7,8 @@ const (
 	PARSER
 	SYMBOL_RESOLVER
 	NAME_RESOLVER
-	TYPE_CHECK
+	TYPE_RESOLVER
+	RETURN_RESOLVER
 	LLVM
 	NONE
 )
@@ -22,8 +23,10 @@ func CompilerPhaseString(phase CompilerPhase) string {
 		return "symbol_resolver"
 	case NAME_RESOLVER:
 		return "name_resolver"
-	case TYPE_CHECK:
-		return "type_check"
+	case TYPE_RESOLVER:
+		return "type_resolver"
+	case RETURN_RESOLVER:
+		return "return_resolver"
 	case LLVM:
 		return "llvm"
 	case NONE:

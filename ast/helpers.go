@@ -2,6 +2,7 @@ package ast
 
 import (
 	"bytes"
+	"golite/internal"
 	"golite/token"
 )
 
@@ -27,17 +28,23 @@ func (b *Block) String() string {
 	out.WriteString("}")
 	return out.String()
 }
+func (b *Block) GetToken() *token.Token {
+	return b.Token
+}
 
 // ------------ BinOpNode ------------
 
 type BinOpNode struct {
 	*token.Token
-	Op BinOp
+	Op internal.BinOp
 }
 
-func NewBinOpNode(tok *token.Token, op BinOp) *BinOpNode {
+func NewBinOpNode(tok *token.Token, op internal.BinOp) *BinOpNode {
 	return &BinOpNode{tok, op}
 }
 func (b *BinOpNode) String() string {
-	return BinOpString(b.Op)
+	return internal.BinOpString(b.Op)
+}
+func (b *BinOpNode) GetToken() *token.Token {
+	return b.Token
 }

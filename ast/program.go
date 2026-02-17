@@ -32,3 +32,6 @@ func (p *Program) String() string {
 	}
 	return out.String()
 }
+func (p *Program) GetToken() *token.Token {
+	return p.Token
+}
