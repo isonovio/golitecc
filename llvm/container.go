@@ -31,6 +31,38 @@ type LLVMAccessor interface {
 	LLVMInvocation() string  //What you call to write type
 }
 
+type Register struct {
+	reg string
+	ty  LLVMAccessor
+}
+
+type Literal struct {
+	lit string
+	ty  LLVMAccessor
+}
+
+func NewRegister(register string, ty LLVMAccessor) *Register {
+	return &Register{reg: register, ty: ty}
+}
+
+func (r *Register) LLVMDeclaration() string {
+	return r.reg
+}
+func (r *Register) LLVMInvocation() string {
+	return r.reg
+}
+
+func NewLiteral(literal string, ty LLVMAccessor) *Literal {
+	return &Literal{lit: literal, ty: ty}
+}
+
+func (r *Literal) LLVMDeclaration() string {
+	return r.lit
+}
+func (r *Literal) LLVMInvocation() string {
+	return r.lit
+}
+
 type StructDecl struct {
 	StructEntry   *st.StructEntry
 	formattedName string
@@ -60,7 +92,7 @@ func (d *StructDecl) LLVMDeclaration() string {
 }
 
 func (d *StructDecl) LLVMInvocation() string {
-	return fmt.Sprintf("%s = type {%s}", d.formattedName, RecursiveTypeDeclaration(d.Types))
+	return fmt.Sprintf("%s", d.formattedName)
 }
 
 func NewStructDecl(structEntry *st.StructEntry) *StructDecl {

@@ -22,9 +22,9 @@ type Block interface {
 }
 
 type BasicBlock struct {
-	children   []Block
-	parents    []Block
-	statements []ast.Statement
+	children     []Block
+	parents      []Block
+	statements   []ast.Statement
 	instructions []Instruction
 
 	label                 string
@@ -58,13 +58,13 @@ func (b *BasicBlock) Statements() []ast.Statement {
 
 func NewBasicBlock(label string, nextRegister int) *BasicBlock {
 	return &BasicBlock{make([]Block, 0), make([]Block, 0), make([]ast.Statement, 0),
-		label, nextRegister}
+		nil, label, nextRegister}
 }
 
 func (b *BasicBlock) String() string {
 	sb := strings.Builder{}
 	for _, stmt := range b.statements {
-		sb.WriteString(stmt.ResolveLLVM(b) + "\n")
+		sb.WriteString(stmt.String() + "\n")
 	}
 	return sb.String()
 }
