@@ -63,53 +63,67 @@
 				
 				<option value="file3">golite/ast/literal.go (0.0%)</option>
 				
-				<option value="file4">golite/ast/operator.go (0.0%)</option>
+				<option value="file4">golite/ast/program.go (0.0%)</option>
 				
-				<option value="file5">golite/ast/program.go (0.0%)</option>
+				<option value="file5">golite/ast/resolve_names.go (0.0%)</option>
 				
-				<option value="file6">golite/ast/resolve_symbols.go (0.0%)</option>
+				<option value="file6">golite/ast/resolve_returns.go (0.0%)</option>
 				
-				<option value="file7">golite/ast/statement.go (0.0%)</option>
+				<option value="file7">golite/ast/resolve_symbols.go (0.0%)</option>
 				
-				<option value="file8">golite/ast/type.go (0.0%)</option>
+				<option value="file8">golite/ast/resolve_types.go (0.0%)</option>
 				
-				<option value="file9">golite/compiler/compiler.go (0.0%)</option>
+				<option value="file9">golite/ast/statement.go (0.0%)</option>
 				
-				<option value="file10">golite/context/error.go (0.0%)</option>
+				<option value="file10">golite/ast/type.go (0.0%)</option>
 				
-				<option value="file11">golite/context/local_error.go (0.0%)</option>
+				<option value="file11">golite/compiler/compiler.go (73.5%)</option>
 				
-				<option value="file12">golite/context/phase.go (0.0%)</option>
+				<option value="file12">golite/context/error.go (0.0%)</option>
 				
-				<option value="file13">golite/golite/golite.go (0.0%)</option>
+				<option value="file13">golite/context/local_error.go (0.0%)</option>
 				
-				<option value="file14">golite/internal/func.go (0.0%)</option>
+				<option value="file14">golite/context/phase.go (0.0%)</option>
 				
-				<option value="file15">golite/internal/type.go (0.0%)</option>
+				<option value="file15">golite/golite/golite.go (0.0%)</option>
 				
-				<option value="file16">golite/lexer/golite_lexer.go (0.0%)</option>
+				<option value="file16">golite/internal/func.go (0.0%)</option>
 				
-				<option value="file17">golite/lexer/lexer.go (0.0%)</option>
+				<option value="file17">golite/internal/operator.go (0.0%)</option>
 				
-				<option value="file18">golite/llvm/container.go (100.0%)</option>
+				<option value="file18">golite/internal/type.go (0.0%)</option>
 				
-				<option value="file19">golite/parser/ast_listener.go (0.0%)</option>
+				<option value="file19">golite/lexer/golite_lexer.go (0.0%)</option>
 				
-				<option value="file20">golite/parser/golite_parser.go (0.0%)</option>
+				<option value="file20">golite/lexer/lexer.go (0.0%)</option>
 				
-				<option value="file21">golite/parser/goliteparser_base_listener.go (0.0%)</option>
+				<option value="file21">golite/llvm/container.go (52.1%)</option>
 				
-				<option value="file22">golite/parser/parser.go (0.0%)</option>
+				<option value="file22">golite/llvm/graph.go (0.0%)</option>
 				
-				<option value="file23">golite/sa/symboltable.go (0.0%)</option>
+				<option value="file23">golite/parser/ast_listener.go (0.0%)</option>
 				
-				<option value="file24">golite/st/entry.go (0.0%)</option>
+				<option value="file24">golite/parser/golite_parser.go (0.0%)</option>
 				
-				<option value="file25">golite/st/table.go (0.0%)</option>
+				<option value="file25">golite/parser/goliteparser_base_listener.go (0.0%)</option>
 				
-				<option value="file26">golite/test/utilities.go (62.5%)</option>
+				<option value="file26">golite/parser/parser.go (0.0%)</option>
 				
-				<option value="file27">golite/token/token.go (0.0%)</option>
+				<option value="file27">golite/sa/name_resolution.go (0.0%)</option>
+				
+				<option value="file28">golite/sa/return_checking.go (0.0%)</option>
+				
+				<option value="file29">golite/sa/symbol_table.go (0.0%)</option>
+				
+				<option value="file30">golite/sa/type_checking.go (0.0%)</option>
+				
+				<option value="file31">golite/st/entry.go (0.0%)</option>
+				
+				<option value="file32">golite/st/table.go (0.0%)</option>
+				
+				<option value="file33">golite/test/utilities.go (12.5%)</option>
+				
+				<option value="file34">golite/token/token.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -154,7 +168,6 @@ func NewTypeDecl(tok *token.Token, id string, fields []*FieldDecl) *TypeDecl <sp
                 Fields: fields,
         }
 }</span>
-func (s *TypeDecl) isDeclaration() {<span class="cov0" title="0">}</span>
 func (s *TypeDecl) String() string <span class="cov0" title="0">{
         var out bytes.Buffer
         out.WriteString("type " + s.Id + " struct {\n")
@@ -164,6 +177,10 @@ func (s *TypeDecl) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">out.WriteString("}")
         return out.String()</span>
 }
+func (s *TypeDecl) GetToken() *token.Token <span class="cov0" title="0">{
+        return s.Token
+}</span>
+func (s *TypeDecl) isDeclaration() {<span class="cov0" title="0">}</span>
 
 // ------------ VarDecl ------------
 
@@ -180,7 +197,6 @@ func NewVarDecl(tok *token.Token, ids []string, ty Type) *VarDecl <span class="c
                 Ty:    ty,
         }
 }</span>
-func (v *VarDecl) isDeclaration() {<span class="cov0" title="0">}</span>
 func (v *VarDecl) String() string <span class="cov0" title="0">{
         var out bytes.Buffer
         out.WriteString("var ")
@@ -193,6 +209,10 @@ func (v *VarDecl) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">out.WriteString(" " + v.Ty.String() + ";")
         return out.String()</span>
 }
+func (v *VarDecl) GetToken() *token.Token <span class="cov0" title="0">{
+        return v.Token
+}</span>
+func (v *VarDecl) isDeclaration() {<span class="cov0" title="0">}</span>
 
 // ------------ FuncDecl ------------
 
@@ -201,7 +221,7 @@ type FuncDecl struct {
         Id       string
         Params   []*FieldDecl
         RetType  Type
-        Vardecls []*VarDecl
+        VarDecls []*VarDecl
         Stmts    []Statement
 }
 
@@ -211,11 +231,10 @@ func NewFuncDecl(tok *token.Token, id string, params []*FieldDecl, retType Type,
                 Id:       id,
                 Params:   params,
                 RetType:  retType,
-                Vardecls: vardecls,
+                VarDecls: vardecls,
                 Stmts:    stmts,
         }
 }</span>
-func (f *FuncDecl) isDeclaration() {<span class="cov0" title="0">}</span>
 func (f *FuncDecl) String() string <span class="cov0" title="0">{
         var out bytes.Buffer
         out.WriteString("func " + f.Id + "(")
@@ -230,7 +249,7 @@ func (f *FuncDecl) String() string <span class="cov0" title="0">{
         }</span> else<span class="cov0" title="0"> {
                 out.WriteString(") {\n")
         }</span>
-        <span class="cov0" title="0">for _, decl := range f.Vardecls </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, decl := range f.VarDecls </span><span class="cov0" title="0">{
                 out.WriteString(decl.String() + "\n")
         }</span>
         <span class="cov0" title="0">for _, stmt := range f.Stmts </span><span class="cov0" title="0">{
@@ -239,18 +258,24 @@ func (f *FuncDecl) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">out.WriteString("}")
         return out.String()</span>
 }
+func (f *FuncDecl) GetToken() *token.Token <span class="cov0" title="0">{
+        return f.Token
+}</span>
+func (f *FuncDecl) isDeclaration() {<span class="cov0" title="0">}</span>
 </pre>
 		
 		<pre class="file" id="file1" style="display: none">package ast
 
 import (
         "bytes"
+        "golite/internal"
         "golite/token"
 )
 
 type Expression interface {
         Node
         isExpression()
+        GetType() internal.Type
 }
 
 type LValue interface {
@@ -263,18 +288,17 @@ type LValue interface {
 type InvocExpr struct {
         *token.Token
         Fn   string
-        args []Expression
+        Args []Expression
+        Type internal.Type
 }
 
 func NewInvocExpr(tok *token.Token, fn string, args []Expression) *InvocExpr <span class="cov0" title="0">{
-        return &amp;InvocExpr{tok, fn, args}
+        return &amp;InvocExpr{tok, fn, args, nil}
 }</span>
-func (*InvocExpr) isExpression() {<span class="cov0" title="0">}</span>
-
 func (i *InvocExpr) String() string <span class="cov0" title="0">{
         var out bytes.Buffer
         out.WriteString(i.Fn + "(")
-        for idx, arg := range i.args </span><span class="cov0" title="0">{
+        for idx, arg := range i.Args </span><span class="cov0" title="0">{
                 if idx &gt; 0 </span><span class="cov0" title="0">{
                         out.WriteString(", ")
                 }</span>
@@ -283,87 +307,128 @@ func (i *InvocExpr) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">out.WriteString(")")
         return out.String()</span>
 }
+func (i *InvocExpr) GetToken() *token.Token <span class="cov0" title="0">{
+        return i.Token
+}</span>
+func (*InvocExpr) isExpression() {<span class="cov0" title="0">}</span>
+func (i *InvocExpr) GetType() internal.Type <span class="cov0" title="0">{
+        return i.Type
+}</span>
 
 // ------------ FieldExpr ------------
 
 type FieldExpr struct {
         *token.Token
-        expr  Expression
-        field string
+        Expr  Expression
+        Field string
+        Type  internal.Type
 }
 
 func NewFieldExpr(tok *token.Token, expr Expression, field string) *FieldExpr <span class="cov0" title="0">{
-        return &amp;FieldExpr{tok, expr, field}
+        return &amp;FieldExpr{tok, expr, field, nil}
+}</span>
+func (f *FieldExpr) String() string <span class="cov0" title="0">{
+        return f.Expr.String() + "." + f.Field
+}</span>
+func (f *FieldExpr) GetToken() *token.Token <span class="cov0" title="0">{
+        return f.Token
 }</span>
 func (*FieldExpr) isExpression() {<span class="cov0" title="0">}</span>
-func (*FieldExpr) isLValue()     {<span class="cov0" title="0">}</span>
-func (f *FieldExpr) String() string <span class="cov0" title="0">{
-        return f.expr.String() + "." + f.field
-
+func (f *FieldExpr) GetType() internal.Type <span class="cov0" title="0">{
+        return f.Type
 }</span>
+func (*FieldExpr) isLValue() {<span class="cov0" title="0">}</span>
 
 // ------------ NewptrExpr ------------
 
 type NewptrExpr struct {
         *token.Token
-        Ty string
+        Ty   string
+        Type internal.Type
 }
 
 func NewNewptrExpr(tok *token.Token, ty string) *NewptrExpr <span class="cov0" title="0">{
-        return &amp;NewptrExpr{tok, ty}
+        return &amp;NewptrExpr{tok, ty, nil}
 }</span>
-func (*NewptrExpr) isExpression() {<span class="cov0" title="0">}</span>
 func (n *NewptrExpr) String() string <span class="cov0" title="0">{
         return "(new " + n.Ty + ")"
+}</span>
+func (n *NewptrExpr) GetToken() *token.Token <span class="cov0" title="0">{
+        return n.Token
+}</span>
+func (*NewptrExpr) isExpression() {<span class="cov0" title="0">}</span>
+func (n *NewptrExpr) GetType() internal.Type <span class="cov0" title="0">{
+        return n.Type
 }</span>
 
 // ------------ VarExpr ------------
 
 type VarExpr struct {
         *token.Token
-        Id string
+        Id   string
+        Type internal.Type
 }
 
 func NewVarExpr(tok *token.Token, id string) *VarExpr <span class="cov0" title="0">{
-        return &amp;VarExpr{tok, id}
+        return &amp;VarExpr{tok, id, nil}
 }</span>
-func (*VarExpr) isExpression() {<span class="cov0" title="0">}</span>
-func (*VarExpr) isLValue()     {<span class="cov0" title="0">}</span>
 func (v *VarExpr) String() string <span class="cov0" title="0">{
         return v.Id
 }</span>
+func (v *VarExpr) GetToken() *token.Token <span class="cov0" title="0">{
+        return v.Token
+}</span>
+func (*VarExpr) isExpression() {<span class="cov0" title="0">}</span>
+func (v *VarExpr) GetType() internal.Type <span class="cov0" title="0">{
+        return v.Type
+}</span>
+func (*VarExpr) isLValue() {<span class="cov0" title="0">}</span>
 
 // ------------ BinaryExpr ------------
 
 type BinaryExpr struct {
         *token.Token
-        op  BinOp
-        Lhs Expression
-        Rhs Expression
+        op   internal.BinOp
+        Lhs  Expression
+        Rhs  Expression
+        Type internal.Type
 }
 
-func NewBinaryExpr(tok *token.Token, op BinOp, lhs, rhs Expression) *BinaryExpr <span class="cov0" title="0">{
-        return &amp;BinaryExpr{tok, op, lhs, rhs}
+func NewBinaryExpr(tok *token.Token, op internal.BinOp, lhs, rhs Expression) *BinaryExpr <span class="cov0" title="0">{
+        return &amp;BinaryExpr{tok, op, lhs, rhs, nil}
+}</span>
+func (b *BinaryExpr) String() string <span class="cov0" title="0">{
+        return "(" + b.Lhs.String() + " " + internal.BinOpString(b.op) + " " + b.Rhs.String() + ")"
+}</span>
+func (b *BinaryExpr) GetToken() *token.Token <span class="cov0" title="0">{
+        return b.Token
 }</span>
 func (*BinaryExpr) isExpression() {<span class="cov0" title="0">}</span>
-func (b *BinaryExpr) String() string <span class="cov0" title="0">{
-        return "(" + b.Lhs.String() + " " + BinOpString(b.op) + " " + b.Rhs.String() + ")"
+func (b *BinaryExpr) GetType() internal.Type <span class="cov0" title="0">{
+        return b.Type
 }</span>
 
 // ------------ UnaryExpr ------------
 
 type UnaryExpr struct {
         *token.Token
-        op   UnOp
+        op   internal.UnOp
         Expr Expression
+        Type internal.Type
 }
 
-func NewUnaryExpr(tok *token.Token, op UnOp, expr Expression) *UnaryExpr <span class="cov0" title="0">{
-        return &amp;UnaryExpr{tok, op, expr}
+func NewUnaryExpr(tok *token.Token, op internal.UnOp, expr Expression) *UnaryExpr <span class="cov0" title="0">{
+        return &amp;UnaryExpr{tok, op, expr, nil}
+}</span>
+func (u *UnaryExpr) String() string <span class="cov0" title="0">{
+        return "(" + internal.UnOpString(u.op) + u.Expr.String() + ")"
+}</span>
+func (u *UnaryExpr) GetToken() *token.Token <span class="cov0" title="0">{
+        return u.Token
 }</span>
 func (*UnaryExpr) isExpression() {<span class="cov0" title="0">}</span>
-func (u *UnaryExpr) String() string <span class="cov0" title="0">{
-        return "(" + UnOpString(u.op) + u.Expr.String() + ")"
+func (u *UnaryExpr) GetType() internal.Type <span class="cov0" title="0">{
+        return u.Type
 }</span>
 </pre>
 		
@@ -371,6 +436,7 @@ func (u *UnaryExpr) String() string <span class="cov0" title="0">{
 
 import (
         "bytes"
+        "golite/internal"
         "golite/token"
 )
 
@@ -396,25 +462,32 @@ func (b *Block) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">out.WriteString("}")
         return out.String()</span>
 }
+func (b *Block) GetToken() *token.Token <span class="cov0" title="0">{
+        return b.Token
+}</span>
 
 // ------------ BinOpNode ------------
 
 type BinOpNode struct {
         *token.Token
-        Op BinOp
+        Op internal.BinOp
 }
 
-func NewBinOpNode(tok *token.Token, op BinOp) *BinOpNode <span class="cov0" title="0">{
+func NewBinOpNode(tok *token.Token, op internal.BinOp) *BinOpNode <span class="cov0" title="0">{
         return &amp;BinOpNode{tok, op}
 }</span>
 func (b *BinOpNode) String() string <span class="cov0" title="0">{
-        return BinOpString(b.Op)
+        return internal.BinOpString(b.Op)
+}</span>
+func (b *BinOpNode) GetToken() *token.Token <span class="cov0" title="0">{
+        return b.Token
 }</span>
 </pre>
 		
 		<pre class="file" id="file3" style="display: none">package ast
 
 import (
+        "golite/internal"
         "golite/token"
         "strconv"
 )
@@ -425,51 +498,1320 @@ type Literal interface {
 }
 
 // ------------ IntLit ------------
+
 type IntLit struct {
         *token.Token
         val int
 }
 
-func (*IntLit) isExpression() {<span class="cov0" title="0">}</span>
-func (*IntLit) isLiteral()    {<span class="cov0" title="0">}</span>
-func (i *IntLit) String() string <span class="cov0" title="0">{
-        return strconv.Itoa(i.val)
-}</span>
 func NewIntLit(tok *token.Token, val int) *IntLit <span class="cov0" title="0">{
         return &amp;IntLit{tok, val}
 }</span>
+func (i *IntLit) String() string <span class="cov0" title="0">{
+        return strconv.Itoa(i.val)
+}</span>
+func (i *IntLit) GetToken() *token.Token <span class="cov0" title="0">{
+        return i.Token
+}</span>
+func (*IntLit) isExpression() {<span class="cov0" title="0">}</span>
+func (*IntLit) GetType() internal.Type <span class="cov0" title="0">{
+        return internal.INT
+}</span>
+func (*IntLit) isLiteral() {<span class="cov0" title="0">}</span>
 
 // ------------ BoolLit ------------
+
 type BoolLit struct {
         *token.Token
         val bool
 }
 
-func (*BoolLit) isExpression() {<span class="cov0" title="0">}</span>
-func (*BoolLit) isLiteral()    {<span class="cov0" title="0">}</span>
-func (b *BoolLit) String() string <span class="cov0" title="0">{
-        return strconv.FormatBool(b.val)
-}</span>
 func NewBoolLit(tok *token.Token, val bool) *BoolLit <span class="cov0" title="0">{
         return &amp;BoolLit{tok, val}
 }</span>
+func (b *BoolLit) String() string <span class="cov0" title="0">{
+        return strconv.FormatBool(b.val)
+}</span>
+func (b *BoolLit) GetToken() *token.Token <span class="cov0" title="0">{
+        return b.Token
+}</span>
+func (*BoolLit) isExpression() {<span class="cov0" title="0">}</span>
+func (*BoolLit) GetType() internal.Type <span class="cov0" title="0">{
+        return internal.BOOL
+}</span>
+func (*BoolLit) isLiteral() {<span class="cov0" title="0">}</span>
 
 // ------------ NilLit ------------
+
 type NilLit struct {
         *token.Token
 }
 
-func (*NilLit) isExpression() {<span class="cov0" title="0">}</span>
-func (*NilLit) isLiteral()    {<span class="cov0" title="0">}</span>
-func (n *NilLit) String() string <span class="cov0" title="0">{
-        return "nil"
-}</span>
 func NewNilLit(tok *token.Token) *NilLit <span class="cov0" title="0">{
         return &amp;NilLit{tok}
 }</span>
+func (n *NilLit) String() string <span class="cov0" title="0">{
+        return "nil"
+}</span>
+func (n *NilLit) GetToken() *token.Token <span class="cov0" title="0">{
+        return n.Token
+}</span>
+func (*NilLit) isExpression() {<span class="cov0" title="0">}</span>
+func (*NilLit) GetType() internal.Type <span class="cov0" title="0">{
+        return internal.NIL
+}</span>
+func (*NilLit) isLiteral() {<span class="cov0" title="0">}</span>
 </pre>
 		
 		<pre class="file" id="file4" style="display: none">package ast
+
+import (
+        "bytes"
+        "golite/token"
+)
+
+type Program struct {
+        *token.Token
+        TypeDecls []*TypeDecl
+        VarDecls  []*VarDecl
+        FuncDecls []*FuncDecl
+}
+
+func NewProgram(tok *token.Token, typedecls []*TypeDecl, vardecls []*VarDecl, funcdecls []*FuncDecl) *Program <span class="cov0" title="0">{
+        return &amp;Program{tok, typedecls, vardecls, funcdecls}
+}</span>
+func (p *Program) String() string <span class="cov0" title="0">{
+        var out bytes.Buffer
+
+        out.WriteString("// Type Definition: \n")
+        for _, decl := range p.TypeDecls </span><span class="cov0" title="0">{
+                out.WriteString(decl.String() + "\n\n")
+        }</span>
+        <span class="cov0" title="0">out.WriteString("// Variable Declarations: \n")
+        for _, decl := range p.VarDecls </span><span class="cov0" title="0">{
+                out.WriteString(decl.String() + "\n\n")
+        }</span>
+        <span class="cov0" title="0">out.WriteString("// Function Definitions: \n")
+        for _, decl := range p.FuncDecls </span><span class="cov0" title="0">{
+                out.WriteString(decl.String() + "\n\n")
+        }</span>
+        <span class="cov0" title="0">return out.String()</span>
+}
+func (p *Program) GetToken() *token.Token <span class="cov0" title="0">{
+        return p.Token
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package ast
+
+import (
+        "golite/context"
+        "golite/st"
+)
+
+// ------------ Program ------------
+
+func (p *Program) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, decl := range p.TypeDecls </span><span class="cov0" title="0">{
+                errors = decl.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">for _, decl := range p.VarDecls </span><span class="cov0" title="0">{
+                errors = decl.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">for _, decl := range p.FuncDecls </span><span class="cov0" title="0">{
+                errors = decl.ResolveNames(st, errors)
+        }</span>
+
+        <span class="cov0" title="0">if entry := st.GetFunc("main"); entry == nil </span><span class="cov0" title="0">{
+                msg := "main function not found"
+                errors = append(errors, context.NewLocalError(p.Token, msg))
+        }</span>
+
+        <span class="cov0" title="0">return errors</span>
+}
+
+// ------------ Declarations ------------
+
+func (d *TypeDecl) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, field := range d.Fields </span><span class="cov0" title="0">{
+                errors = field.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (d *VarDecl) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = d.Ty.ResolveNames(st, errors)
+        return errors
+}</span>
+
+func (d *FuncDecl) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        if d.Id == "main" </span><span class="cov0" title="0">{
+                if len(d.Params) != 0 </span><span class="cov0" title="0">{
+                        msg := "main function cannot have parameters"
+                        errors = append(errors, context.NewLocalError(d.Params[0].GetToken(), msg))
+                }</span>
+                <span class="cov0" title="0">if d.RetType != nil </span><span class="cov0" title="0">{
+                        msg := "main function cannot have return type"
+                        errors = append(errors, context.NewLocalError(d.RetType.GetToken(), msg))
+                }</span>
+        }
+
+        <span class="cov0" title="0">for _, param := range d.Params </span><span class="cov0" title="0">{
+                errors = param.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">if d.RetType != nil </span><span class="cov0" title="0">{
+                errors = d.RetType.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">for _, decl := range d.VarDecls </span><span class="cov0" title="0">{
+                errors = decl.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">localTable := st.GetFunc(d.Id).LocalTable
+        for _, stmt := range d.Stmts </span><span class="cov0" title="0">{
+                errors = stmt.ResolveNames(localTable, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+// ------------ Type ------------
+
+func (t *IntType) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+func (t *BoolType) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+func (s *StructPtrType) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        if entry := st.GetStruct(s.id); entry == nil </span><span class="cov0" title="0">{
+                err := context.NewLocalError(s.Token, "struct is not defined: "+s.id)
+                errors = append(errors, err)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (f *FieldDecl) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = f.Ty.ResolveNames(st, errors)
+        return errors
+}</span>
+
+// ------------ Statements ------------
+
+func (a *AssignStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = a.Lval.ResolveNames(st, errors)
+        errors = a.Rval.ResolveNames(st, errors)
+        return errors
+}</span>
+
+func (p *PrintStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, expr := range p.Exprs </span><span class="cov0" title="0">{
+                errors = expr.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (r *ReadStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = r.Lval.ResolveNames(st, errors)
+        return errors
+}</span>
+
+func (d *DeleteStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = d.Expr.ResolveNames(st, errors)
+        return errors
+}</span>
+
+func (c *CondStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = c.Cond.ResolveNames(st, errors)
+        for _, stmt := range c.Then </span><span class="cov0" title="0">{
+                errors = stmt.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">for _, stmt := range c.Else </span><span class="cov0" title="0">{
+                errors = stmt.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (l *LoopStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = l.Cond.ResolveNames(st, errors)
+        for _, stmt := range l.Body </span><span class="cov0" title="0">{
+                errors = stmt.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (r *ReturnStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        if r.Expr != nil </span><span class="cov0" title="0">{
+                errors = r.Expr.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (i *InvocStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = i.Expr.ResolveNames(st, errors)
+        return errors
+}</span>
+
+// ------------ Expressions ------------
+
+func (i *InvocExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        if entry := st.GetFunc(i.Fn); entry == nil </span><span class="cov0" title="0">{
+                errors = append(errors, context.NewLocalError(i.GetToken(), "function is not defined: "+i.Fn))
+        }</span>
+        <span class="cov0" title="0">for _, arg := range i.Args </span><span class="cov0" title="0">{
+                errors = arg.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (f *FieldExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = f.Expr.ResolveNames(st, errors)
+        return errors
+}</span>
+
+func (n *NewptrExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        if entry := st.GetStruct(n.Ty); entry == nil </span><span class="cov0" title="0">{
+                errors = append(errors, context.NewLocalError(n.GetToken(), "type is not defined: "+n.Ty))
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (v *VarExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        if entry := st.GetVar(v.Id); entry == nil </span><span class="cov0" title="0">{
+                errors = append(errors, context.NewLocalError(v.GetToken(), "variable is not declared: "+v.Id))
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (b *BinaryExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = b.Lhs.ResolveNames(st, errors)
+        errors = b.Rhs.ResolveNames(st, errors)
+        return errors
+}</span>
+
+func (u *UnaryExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = u.Expr.ResolveNames(st, errors)
+        return errors
+}</span>
+
+// ------------ Literal ------------
+
+func (*IntLit) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+func (*BoolLit) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+func (*NilLit) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+// ------------ Helpers ------------
+
+func (b *Block) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, stmt := range b.Stmts </span><span class="cov0" title="0">{
+                errors = stmt.ResolveNames(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (b *BinOpNode) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package ast
+
+import (
+        "fmt"
+        "golite/context"
+        "golite/internal"
+)
+
+// ------------ Program ------------
+
+type ReturnProvider interface {
+        ResolveReturns(errors []*context.LocalError) []*context.LocalError
+}
+
+func (n *Program) ResolveReturns(errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, decl := range n.FuncDecls </span><span class="cov0" title="0">{
+                errors = decl.ResolveReturns(errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (n *FuncDecl) ResolveReturns(errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        var returnType internal.Type
+        if n.RetType == nil </span><span class="cov0" title="0">{
+                returnType = internal.VOID
+        }</span> else<span class="cov0" title="0"> {
+                returnType = n.RetType.GetType()
+        }</span>
+
+        <span class="cov0" title="0">for _, stmt := range n.Stmts </span><span class="cov0" title="0">{
+                if stmtReturns, errors := stmt.ResolveReturns(returnType, errors); stmtReturns </span><span class="cov0" title="0">{
+                        return errors
+                }</span>
+        }
+        <span class="cov0" title="0">if returnType != internal.VOID </span><span class="cov0" title="0">{
+                msg := "function needs a return value"
+                errors = append(errors, context.NewLocalError(n.GetToken(), msg))
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+// ------------ Statements ------------
+
+func (n *AssignStmt) ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError) <span class="cov0" title="0">{
+        return false, errors
+}</span>
+
+func (n *PrintStmt) ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError) <span class="cov0" title="0">{
+        return false, errors
+}</span>
+
+func (n *ReadStmt) ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError) <span class="cov0" title="0">{
+        return false, errors
+}</span>
+
+func (n *DeleteStmt) ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError) <span class="cov0" title="0">{
+        return false, errors
+}</span>
+
+func (n *CondStmt) ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError) <span class="cov0" title="0">{
+        thenReturns := false
+        for _, stmt := range n.Then </span><span class="cov0" title="0">{
+                var stmtReturns bool
+                if stmtReturns, errors = stmt.ResolveReturns(returnType, errors); stmtReturns </span><span class="cov0" title="0">{
+                        thenReturns = true
+                }</span>
+        }
+        <span class="cov0" title="0">elseReturns := false
+        for _, stmt := range n.Else </span><span class="cov0" title="0">{
+                var stmtReturns bool
+                if stmtReturns, errors = stmt.ResolveReturns(returnType, errors); stmtReturns </span><span class="cov0" title="0">{
+                        elseReturns = true
+                }</span>
+        }
+        <span class="cov0" title="0">if thenReturns &amp;&amp; elseReturns </span><span class="cov0" title="0">{
+                return true, errors
+        }</span>
+        <span class="cov0" title="0">return false, errors</span>
+}
+
+func (n *LoopStmt) ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError) <span class="cov0" title="0">{
+        for _, stmt := range n.Body </span><span class="cov0" title="0">{
+                _, errors = stmt.ResolveReturns(returnType, errors)
+        }</span>
+        <span class="cov0" title="0">return false, errors</span>
+}
+
+func (n *ReturnStmt) ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError) <span class="cov0" title="0">{
+        if n.Expr == nil </span><span class="cov0" title="0">{
+                if returnType != internal.VOID </span><span class="cov0" title="0">{
+                        msg := fmt.Sprintf("function expects return of type %s, return statement has no return value", returnType)
+                        errors = append(errors, context.NewLocalError(n.GetToken(), msg))
+                }</span> else <span class="cov0" title="0">{
+                        // happy path: returnExpr == nil &amp;&amp; returnType == VOID
+                }</span>
+        } else<span class="cov0" title="0"> {
+                if returnType == internal.VOID </span><span class="cov0" title="0">{
+                        msg := "function expects no return value, but got return value"
+                        errors = append(errors, context.NewLocalError(n.Expr.GetToken(), msg))
+                }</span> else<span class="cov0" title="0"> {
+                        if n.Expr.GetType() != returnType </span><span class="cov0" title="0">{
+                                msg := fmt.Sprintf("function expects return of type %s, got %s", returnType, n.Expr.GetType())
+                                errors = append(errors, context.NewLocalError(n.Expr.GetToken(), msg))
+                        }</span> else <span class="cov0" title="0">{
+                                // happy path: returnExpr != nil &amp;&amp; returnType != VOID &amp;&amp; returnExpr.Type == returnType
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">return true, errors</span>
+}
+
+func (n *InvocStmt) ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError) <span class="cov0" title="0">{
+        return false, errors
+}</span>
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package ast
+
+import (
+        "golite/context"
+        "golite/internal"
+        "golite/st"
+)
+
+type SymbolProvider interface {
+        ResolveSymbols(table st.SymbolTable, errors []*context.LocalError) []*context.LocalError
+}
+
+func (p *Program) ResolveSymbols(table st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, decl := range p.TypeDecls </span><span class="cov0" title="0">{
+                fields := make(map[string]internal.Type)
+                for _, fieldDecl := range decl.Fields </span><span class="cov0" title="0">{
+                        if _, ok := fields[fieldDecl.Id]; ok </span><span class="cov0" title="0">{
+                                err := context.NewLocalError(fieldDecl.GetToken(), "field is already defined: "+fieldDecl.Id)
+                                errors = append(errors, err)
+                        }</span>
+                        <span class="cov0" title="0">fields[fieldDecl.Id] = fieldDecl.Ty.GetType()</span>
+                }
+                <span class="cov0" title="0">if ok := table.AddStruct(decl.Id, decl.Token, fields); !ok </span><span class="cov0" title="0">{
+                        err := context.NewLocalError(decl.GetToken(), "type is already defined: "+decl.Id)
+                        errors = append(errors, err)
+                }</span>
+        }
+        <span class="cov0" title="0">for _, decl := range p.VarDecls </span><span class="cov0" title="0">{
+                for _, id := range decl.Ids </span><span class="cov0" title="0">{
+                        if ok := table.AddVar(id, decl.Token, decl.Ty.GetType()); !ok </span><span class="cov0" title="0">{
+                                err := context.NewLocalError(decl.GetToken(), "variable is already defined: "+id)
+                                errors = append(errors, err)
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">for _, decl := range p.FuncDecls </span><span class="cov0" title="0">{
+                params := make(map[string]internal.Type)
+                paramNames := make([]string, len(decl.Params))
+                localTable := st.NewLocalTable(table)
+                for i, paramDecl := range decl.Params </span><span class="cov0" title="0">{
+                        if _, ok := params[paramDecl.Id]; ok </span><span class="cov0" title="0">{
+                                err := context.NewLocalError(paramDecl.GetToken(), "param is already defined: "+paramDecl.Id)
+                                errors = append(errors, err)
+                        }</span>
+                        <span class="cov0" title="0">params[paramDecl.Id] = paramDecl.Ty.GetType()
+                        paramNames[i] = paramDecl.Id
+                        localTable.AddVar(paramDecl.Id, paramDecl.Token, paramDecl.Ty.GetType())</span>
+                }
+
+                <span class="cov0" title="0">var returnType internal.Type
+                if decl.RetType != nil </span><span class="cov0" title="0">{
+                        returnType = decl.RetType.GetType()
+                }</span> else<span class="cov0" title="0"> {
+                        returnType = internal.VOID
+                }</span>
+
+                <span class="cov0" title="0">errors = decl.ResolveSymbols(localTable, errors)
+
+                if ok := table.AddFunc(decl.Id, decl.Token, params, paramNames, returnType, localTable); !ok </span><span class="cov0" title="0">{
+                        err := context.NewLocalError(decl.GetToken(), "function is already defined: "+decl.Id)
+                        errors = append(errors, err)
+                }</span>
+        }
+
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (d *FuncDecl) ResolveSymbols(table st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, decl := range d.VarDecls </span><span class="cov0" title="0">{
+                for _, id := range decl.Ids </span><span class="cov0" title="0">{
+                        if ok := table.AddVar(id, decl.Token, decl.Ty.GetType()); !ok </span><span class="cov0" title="0">{
+                                err := context.NewLocalError(decl.GetToken(), "variable is already defined: "+id)
+                                errors = append(errors, err)
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">return errors</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package ast
+
+import (
+        "fmt"
+        "golite/context"
+        "golite/internal"
+        "golite/st"
+        "strings"
+)
+
+// ------------ Program ------------
+
+func (p *Program) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, decl := range p.TypeDecls </span><span class="cov0" title="0">{
+                errors = decl.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">for _, decl := range p.VarDecls </span><span class="cov0" title="0">{
+                errors = decl.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">for _, decl := range p.FuncDecls </span><span class="cov0" title="0">{
+                errors = decl.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+// ------------ Declarations ------------
+
+func (d *TypeDecl) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, field := range d.Fields </span><span class="cov0" title="0">{
+                errors = field.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (d *VarDecl) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = d.Ty.ResolveTypes(st, errors)
+        return errors
+}</span>
+
+func (d *FuncDecl) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, param := range d.Params </span><span class="cov0" title="0">{
+                errors = param.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">if d.RetType != nil </span><span class="cov0" title="0">{
+                errors = d.RetType.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">for _, decl := range d.VarDecls </span><span class="cov0" title="0">{
+                errors = decl.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">localTable := st.GetFunc(d.Id).LocalTable
+        for _, stmt := range d.Stmts </span><span class="cov0" title="0">{
+                errors = stmt.ResolveTypes(localTable, errors)
+        }</span>
+
+        <span class="cov0" title="0">return errors</span>
+}
+
+// ------------ Type ------------
+
+func (t *IntType) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+func (t *BoolType) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+func (s *StructPtrType) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+func (f *FieldDecl) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = f.Ty.ResolveTypes(st, errors)
+        return errors
+}</span>
+
+// ------------ Statements ------------
+
+func (a *AssignStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = a.Lval.ResolveTypes(st, errors)
+        errors = a.Rval.ResolveTypes(st, errors)
+
+        lvalTy := a.Lval.GetType()
+        rvalTy := a.Rval.GetType()
+        if !lvalTy.SatisfiedBy(rvalTy) </span><span class="cov0" title="0">{
+                msg := fmt.Sprintf("type mismatch: %s != %s", lvalTy, rvalTy)
+                errors = append(errors, context.NewLocalError(a.Token, msg))
+        }</span>
+
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (p *PrintStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        numPlaceholders := strings.Count(p.fmtStr, "%d")
+        if numPlaceholders != len(p.Exprs) </span><span class="cov0" title="0">{
+                msg := fmt.Sprintf("number of placeholders (%d) does not match number of expressions (%d)", numPlaceholders, len(p.Exprs))
+                errors = append(errors, context.NewLocalError(p.Token, msg))
+        }</span>
+
+        <span class="cov0" title="0">for _, expr := range p.Exprs </span><span class="cov0" title="0">{
+                errors = expr.ResolveTypes(st, errors)
+                if expr.GetType() != internal.INT </span><span class="cov0" title="0">{
+                        msg := fmt.Sprintf("expression is not an int: %s", expr.GetType())
+                        errors = append(errors, context.NewLocalError(expr.GetToken(), msg))
+                }</span>
+        }
+
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (r *ReadStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = r.Lval.ResolveTypes(st, errors)
+        if r.Lval.GetType() != internal.INT </span><span class="cov0" title="0">{
+                msg := fmt.Sprintf("read expression is not an int: %s", r.Lval.GetType())
+                errors = append(errors, context.NewLocalError(r.Lval.GetToken(), msg))
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (d *DeleteStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = d.Expr.ResolveTypes(st, errors)
+        if _, ok := d.Expr.GetType().(*internal.StructPtrType); !ok </span><span class="cov0" title="0">{
+                msg := fmt.Sprintf("delete expression is not a struct pointer: %s", d.Expr.GetType())
+                errors = append(errors, context.NewLocalError(d.Expr.GetToken(), msg))
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (c *CondStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = c.Cond.ResolveTypes(st, errors)
+        if c.Cond.GetType() != internal.BOOL </span><span class="cov0" title="0">{
+                msg := fmt.Sprintf("if condition is not bool: %s", c.Cond.GetType())
+                errors = append(errors, context.NewLocalError(c.Cond.GetToken(), msg))
+        }</span>
+
+        <span class="cov0" title="0">for _, stmt := range c.Then </span><span class="cov0" title="0">{
+                errors = stmt.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">for _, stmt := range c.Else </span><span class="cov0" title="0">{
+                errors = stmt.ResolveTypes(st, errors)
+        }</span>
+
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (l *LoopStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = l.Cond.ResolveTypes(st, errors)
+        if l.Cond.GetType() != internal.BOOL </span><span class="cov0" title="0">{
+                msg := fmt.Sprintf("loop condition is not bool: %s", l.Cond.GetType())
+                errors = append(errors, context.NewLocalError(l.Cond.GetToken(), msg))
+        }</span>
+
+        <span class="cov0" title="0">for _, stmt := range l.Body </span><span class="cov0" title="0">{
+                errors = stmt.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (r *ReturnStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        if r.Expr != nil </span><span class="cov0" title="0">{
+                errors = r.Expr.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (i *InvocStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = i.Expr.ResolveTypes(st, errors)
+        return errors
+}</span>
+
+// ------------ Expressions ------------
+
+func (i *InvocExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        entry := st.GetFunc(i.Fn)
+        i.Type = entry.ReturnType
+
+        if len(entry.ParamNames) != len(i.Args) </span><span class="cov0" title="0">{
+                msg := fmt.Sprintf("function %s expects %d arguments, but %d were provided", i.Fn, len(entry.ParamNames), len(i.Args))
+                errors = append(errors, context.NewLocalError(i.GetToken(), msg))
+        }</span>
+        <span class="cov0" title="0">for i, arg := range i.Args </span><span class="cov0" title="0">{
+                errors = arg.ResolveTypes(st, errors)
+
+                argTy := arg.GetType()
+                paramTy := entry.Params[entry.ParamNames[i]]
+                if !paramTy.SatisfiedBy(argTy) </span><span class="cov0" title="0">{
+                        msg := fmt.Sprintf("argument %d expects type %s, got %s", i, paramTy.String(), argTy.String())
+                        errors = append(errors, context.NewLocalError(arg.GetToken(), msg))
+                }</span>
+        }
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (f *FieldExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = f.Expr.ResolveTypes(st, errors)
+        exprTy := f.Expr.GetType()
+
+        if structTy, ok := exprTy.(*internal.StructPtrType); !ok </span><span class="cov0" title="0">{
+                f.Type = internal.VOID
+                msg := fmt.Sprintf("type %s is not a struct pointer", exprTy.String())
+                errors = append(errors, context.NewLocalError(f.GetToken(), msg))
+        }</span> else<span class="cov0" title="0"> {
+                if fieldTy, ok := st.GetStruct(structTy.Id).Fields[f.Field]; !ok </span><span class="cov0" title="0">{
+                        f.Type = internal.VOID
+                        msg := fmt.Sprintf("type %s has no field %s", structTy.Id, f.Field)
+                        errors = append(errors, context.NewLocalError(f.GetToken(), msg))
+                }</span> else<span class="cov0" title="0"> {
+                        f.Type = fieldTy
+                }</span>
+        }
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (n *NewptrExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        n.Type = internal.GetStructPtrType(n.Ty)
+        return errors
+}</span>
+
+func (v *VarExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        v.Type = st.GetVar(v.Id).Ty
+        return errors
+}</span>
+
+func (b *BinaryExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = b.Lhs.ResolveTypes(st, errors)
+        errors = b.Rhs.ResolveTypes(st, errors)
+        lhsTy := b.Lhs.GetType()
+        rhsTy := b.Rhs.GetType()
+
+        if !lhsTy.SatisfiedBy(lhsTy) &amp;&amp; !rhsTy.SatisfiedBy(rhsTy) </span><span class="cov0" title="0">{
+                b.Type = internal.VOID
+                err_msg := "binary operator operants type mismatch: " + lhsTy.String() + " != " + rhsTy.String()
+                errors = append(errors, context.NewLocalError(b.GetToken(), err_msg))
+        }</span> else<span class="cov0" title="0"> {
+                if resultTy, ok := internal.BinOpAllowType(b.op, lhsTy); !ok </span><span class="cov0" title="0">{
+                        b.Type = internal.VOID
+                        err_msg := "binary operator does not allow type: " + internal.BinOpString(b.op) + " " + lhsTy.String()
+                        errors = append(errors, context.NewLocalError(b.GetToken(), err_msg))
+                }</span> else<span class="cov0" title="0"> {
+                        b.Type = resultTy
+                }</span>
+        }
+
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (u *UnaryExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        errors = u.Expr.ResolveTypes(st, errors)
+        exprTy := u.Expr.GetType()
+
+        if resultTy, ok := internal.UnOpAllowType(u.op, exprTy); !ok </span><span class="cov0" title="0">{
+                u.Type = internal.VOID
+                err_msg := "unary operator does not allow type: " + internal.UnOpString(u.op) + " " + exprTy.String()
+                errors = append(errors, context.NewLocalError(u.GetToken(), err_msg))
+        }</span> else<span class="cov0" title="0"> {
+                u.Type = resultTy
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+// ------------ Literal ------------
+
+func (*IntLit) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+func (*BoolLit) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+func (*NilLit) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+
+// ------------ Helpers ------------
+
+func (b *Block) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        for _, stmt := range b.Stmts </span><span class="cov0" title="0">{
+                errors = stmt.ResolveTypes(st, errors)
+        }</span>
+        <span class="cov0" title="0">return errors</span>
+}
+
+func (b *BinOpNode) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError <span class="cov0" title="0">{
+        return errors
+}</span>
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package ast
+
+import (
+        "bytes"
+        "golite/context"
+        "golite/internal"
+        "golite/token"
+)
+
+type Statement interface {
+        Node
+        isStatement()
+
+        // resolves whether a statement returns with the correct return type on all paths
+        // returns whether the statement shortcuts the scope
+        ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError)
+}
+
+// ------------ AssignStmt ------------
+type AssignStmt struct {
+        *token.Token
+        Lval LValue
+        Rval Expression
+}
+
+func NewAssignStmt(tok *token.Token, lval LValue, rval Expression) *AssignStmt <span class="cov0" title="0">{
+        return &amp;AssignStmt{tok, lval, rval}
+}</span>
+func (a *AssignStmt) String() string <span class="cov0" title="0">{
+        return a.Lval.String() + " = " + a.Rval.String() + ";"
+}</span>
+func (a *AssignStmt) GetToken() *token.Token <span class="cov0" title="0">{
+        return a.Token
+}</span>
+func (*AssignStmt) isStatement() {<span class="cov0" title="0">}</span>
+
+// ------------ PrintStmt ------------
+type PrintStmt struct {
+        *token.Token
+        fmtStr string
+        Exprs  []Expression
+}
+
+func NewPrintStmt(tok *token.Token, fmtStr string, exprs []Expression) *PrintStmt <span class="cov0" title="0">{
+        return &amp;PrintStmt{tok, fmtStr, exprs}
+}</span>
+func (p *PrintStmt) String() string <span class="cov0" title="0">{
+        var out bytes.Buffer
+        out.WriteString("printf(\"" + p.fmtStr + "\"")
+        for _, expr := range p.Exprs </span><span class="cov0" title="0">{
+                out.WriteString(", " + expr.String())
+        }</span>
+        <span class="cov0" title="0">out.WriteString(");")
+        return out.String()</span>
+}
+func (n *PrintStmt) GetToken() *token.Token <span class="cov0" title="0">{
+        return n.Token
+}</span>
+func (*PrintStmt) isStatement() {<span class="cov0" title="0">}</span>
+
+// ------------ ReadStmt ------------
+type ReadStmt struct {
+        *token.Token
+        Lval LValue
+}
+
+func NewReadStmt(tok *token.Token, lval LValue) *ReadStmt <span class="cov0" title="0">{
+        return &amp;ReadStmt{tok, lval}
+}</span>
+func (r *ReadStmt) String() string <span class="cov0" title="0">{
+        return "scan " + r.Lval.String() + ";"
+}</span>
+func (r *ReadStmt) GetToken() *token.Token <span class="cov0" title="0">{
+        return r.Token
+}</span>
+func (*ReadStmt) isStatement() {<span class="cov0" title="0">}</span>
+
+// ------------ DeleteStmt ------------
+type DeleteStmt struct {
+        *token.Token
+        Expr Expression
+}
+
+func NewDeleteStmt(tok *token.Token, expr Expression) *DeleteStmt <span class="cov0" title="0">{
+        return &amp;DeleteStmt{tok, expr}
+}</span>
+func (d *DeleteStmt) GetToken() *token.Token <span class="cov0" title="0">{
+        return d.Token
+}</span>
+func (d *DeleteStmt) String() string <span class="cov0" title="0">{
+        return "delete " + d.Expr.String()
+}</span>
+func (*DeleteStmt) isStatement() {<span class="cov0" title="0">}</span>
+
+// ------------ CondStmt ------------
+type CondStmt struct {
+        *token.Token
+        Cond Expression
+        Then []Statement
+        Else []Statement
+}
+
+func NewCondStmt(tok *token.Token, cond Expression, trueBlock, falseBlock []Statement) *CondStmt <span class="cov0" title="0">{
+        return &amp;CondStmt{tok, cond, trueBlock, falseBlock}
+}</span>
+func (c *CondStmt) String() string <span class="cov0" title="0">{
+        var out bytes.Buffer
+        out.WriteString("if (" + c.Cond.String() + ") {\n")
+        for _, stmt := range c.Then </span><span class="cov0" title="0">{
+                out.WriteString(stmt.String() + "\n")
+        }</span>
+        <span class="cov0" title="0">if len(c.Else) &gt; 0 </span><span class="cov0" title="0">{
+                out.WriteString("} else {\n")
+                for _, stmt := range c.Else </span><span class="cov0" title="0">{
+                        out.WriteString(stmt.String() + "\n")
+                }</span>
+        }
+        <span class="cov0" title="0">out.WriteString("}")
+        return out.String()</span>
+}
+func (c *CondStmt) GetToken() *token.Token <span class="cov0" title="0">{
+        return c.Token
+}</span>
+func (c *CondStmt) isStatement() {<span class="cov0" title="0">}</span>
+
+// ------------ LoopStmt ------------
+type LoopStmt struct {
+        *token.Token
+        Cond Expression
+        Body []Statement
+}
+
+func NewLoopStmt(tok *token.Token, cond Expression, block []Statement) *LoopStmt <span class="cov0" title="0">{
+        return &amp;LoopStmt{tok, cond, block}
+}</span>
+func (l *LoopStmt) String() string <span class="cov0" title="0">{
+        var out bytes.Buffer
+        out.WriteString("for (" + l.Cond.String() + ") {\n")
+        for _, stmt := range l.Body </span><span class="cov0" title="0">{
+                out.WriteString(stmt.String() + "\n")
+        }</span>
+        <span class="cov0" title="0">out.WriteString("}")
+        return out.String()</span>
+}
+func (l *LoopStmt) GetToken() *token.Token <span class="cov0" title="0">{
+        return l.Token
+}</span>
+func (l *LoopStmt) isStatement() {<span class="cov0" title="0">}</span>
+
+// ------------ ReturnStmt ------------
+type ReturnStmt struct {
+        *token.Token
+        Expr Expression
+}
+
+func NewReturnStmt(tok *token.Token, expr Expression) *ReturnStmt <span class="cov0" title="0">{
+        return &amp;ReturnStmt{tok, expr}
+}</span>
+func (r *ReturnStmt) String() string <span class="cov0" title="0">{
+        if r.Expr == nil </span><span class="cov0" title="0">{
+                return "return;"
+        }</span>
+        <span class="cov0" title="0">return "return " + r.Expr.String() + ";"</span>
+}
+func (r *ReturnStmt) GetToken() *token.Token <span class="cov0" title="0">{
+        return r.Token
+}</span>
+func (r *ReturnStmt) isStatement() {<span class="cov0" title="0">}</span>
+
+// ------------ InvocStmt ------------
+type InvocStmt struct {
+        *token.Token
+        Expr *InvocExpr
+}
+
+func NewInvocStmt(tok *token.Token, expr *InvocExpr) *InvocStmt <span class="cov0" title="0">{
+        return &amp;InvocStmt{tok, expr}
+}</span>
+func (i *InvocStmt) String() string <span class="cov0" title="0">{
+        return i.Expr.String() + ";"
+}</span>
+func (i *InvocStmt) GetToken() *token.Token <span class="cov0" title="0">{
+        return i.Token
+}</span>
+func (i *InvocStmt) isStatement() {<span class="cov0" title="0">}</span>
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package ast
+
+import (
+        "golite/internal"
+        "golite/token"
+)
+
+type Type interface {
+        Node
+        isType()
+        GetType() internal.Type
+}
+
+// ------------ Types ------------
+
+type IntType struct {
+        *token.Token
+}
+
+func NewIntType(tok *token.Token) *IntType <span class="cov0" title="0">{
+        return &amp;IntType{tok}
+}</span>
+func (i *IntType) String() string <span class="cov0" title="0">{
+        return "int"
+}</span>
+func (i *IntType) GetToken() *token.Token <span class="cov0" title="0">{
+        return i.Token
+}</span>
+func (i *IntType) isType() {<span class="cov0" title="0">}</span>
+func (i *IntType) GetType() internal.Type <span class="cov0" title="0">{
+        return internal.INT
+}</span>
+
+type BoolType struct {
+        *token.Token
+}
+
+func NewBoolType(tok *token.Token) *BoolType <span class="cov0" title="0">{
+        return &amp;BoolType{tok}
+}</span>
+func (b *BoolType) String() string <span class="cov0" title="0">{
+        return "bool"
+}</span>
+func (b *BoolType) GetToken() *token.Token <span class="cov0" title="0">{
+        return b.Token
+}</span>
+func (b *BoolType) isType() {<span class="cov0" title="0">}</span>
+func (b *BoolType) GetType() internal.Type <span class="cov0" title="0">{
+        return internal.BOOL
+}</span>
+
+type StructPtrType struct {
+        *token.Token
+        id string
+}
+
+func NewStructPtrType(tok *token.Token, id string) *StructPtrType <span class="cov0" title="0">{
+        return &amp;StructPtrType{tok, id}
+}</span>
+func (s *StructPtrType) String() string <span class="cov0" title="0">{
+        return "*" + s.id
+}</span>
+func (s *StructPtrType) GetToken() *token.Token <span class="cov0" title="0">{
+        return s.Token
+}</span>
+func (s *StructPtrType) isType() {<span class="cov0" title="0">}</span>
+func (s *StructPtrType) GetType() internal.Type <span class="cov0" title="0">{
+        return internal.GetStructPtrType(s.id)
+}</span>
+
+// ------------ TypeDecl ------------
+
+type FieldDecl struct {
+        *token.Token
+        Id string
+        Ty Type
+}
+
+func NewFieldDecl(tok *token.Token, id string, ty Type) *FieldDecl <span class="cov0" title="0">{
+        return &amp;FieldDecl{tok, id, ty}
+}</span>
+func (n *FieldDecl) String() string <span class="cov0" title="0">{
+        return n.Id + " " + n.Ty.String()
+}</span>
+func (n *FieldDecl) GetToken() *token.Token <span class="cov0" title="0">{
+        return n.Token
+}</span>
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package compiler
+
+import (
+        "fmt"
+        "golite/context"
+        "golite/lexer"
+        "golite/llvm"
+        "golite/parser"
+        "golite/sa"
+)
+
+type Args struct {
+        InputSourcePath string
+        ShowTokens      bool
+        ShowAST         bool
+        ShowNames       bool
+        TargetTriplet   string
+}
+
+func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) <span class="cov10" title="15">{
+        LEXER := lexer.NewLexer(args.InputSourcePath)
+        if args.ShowTokens </span><span class="cov1" title="1">{
+                LEXER.ShowTokens()
+        }</span>
+        <span class="cov10" title="15">if len(LEXER.GetErrors()) &gt; 0 </span><span class="cov0" title="0">{
+                return context.LEXER, LEXER.GetErrors()
+        }</span>
+
+        <span class="cov10" title="15">PARSER := parser.NewParser(LEXER)
+        ast := PARSER.Parse()
+        if args.ShowAST &amp;&amp; ast != nil </span><span class="cov1" title="1">{
+                fmt.Println(ast)
+        }</span>
+        <span class="cov10" title="15">if len(PARSER.GetErrors()) &gt; 0 </span><span class="cov3" title="2">{
+                return context.PARSER, PARSER.GetErrors()
+        }</span>
+
+        <span class="cov9" title="13">SYMBOL_RESOLVER := sa.NewSymbolResolver(PARSER.GetErrors())
+        st := SYMBOL_RESOLVER.Exec(ast)
+        if args.ShowNames &amp;&amp; st != nil </span><span class="cov1" title="1">{
+                fmt.Println(st)
+        }</span>
+        <span class="cov9" title="13">if errs := SYMBOL_RESOLVER.GetErrors(); len(errs) &gt; 0 </span><span class="cov0" title="0">{
+                for _, err := range errs </span><span class="cov0" title="0">{
+                        fmt.Println(err)
+                }</span>
+                <span class="cov0" title="0">return context.SYMBOL_RESOLVER, errs</span>
+        }
+
+        <span class="cov9" title="13">NAME_RESOLVER := sa.NewNameResolver(SYMBOL_RESOLVER.GetErrors(), st)
+        NAME_RESOLVER.Exec(ast)
+        if errs := NAME_RESOLVER.GetErrors(); len(errs) &gt; 0 </span><span class="cov1" title="1">{
+                for _, err := range errs </span><span class="cov1" title="1">{
+                        fmt.Println(err)
+                }</span>
+                <span class="cov1" title="1">return context.NAME_RESOLVER, errs</span>
+        }
+
+        <span class="cov9" title="12">TYPE_RESOLVER := sa.NewTypeResolver(NAME_RESOLVER.GetErrors(), st)
+        TYPE_RESOLVER.Exec(ast)
+        if errs := TYPE_RESOLVER.GetErrors(); len(errs) &gt; 0 </span><span class="cov0" title="0">{
+                for _, err := range errs </span><span class="cov0" title="0">{
+                        fmt.Println(err)
+                }</span>
+                <span class="cov0" title="0">return context.TYPE_RESOLVER, errs</span>
+        }
+
+        <span class="cov9" title="12">RETURN_RESOLVER := sa.NewReturnResolver(TYPE_RESOLVER.GetErrors())
+        RETURN_RESOLVER.Exec(ast)
+        if errs := RETURN_RESOLVER.GetErrors(); len(errs) &gt; 0 </span><span class="cov0" title="0">{
+                for _, err := range errs </span><span class="cov0" title="0">{
+                        fmt.Println(err)
+                }</span>
+                <span class="cov0" title="0">return context.RETURN_RESOLVER, errs</span>
+        }
+
+        <span class="cov9" title="12">var TARGET_TRIPLET string
+        if args.TargetTriplet == "" </span><span class="cov8" title="9">{
+                TARGET_TRIPLET = "x86_64-linux-gnu"
+        }</span> else<span class="cov4" title="3"> {
+                TARGET_TRIPLET = args.TargetTriplet
+        }</span>
+        <span class="cov9" title="12">LLVM := llvm.NewControlFlowGraph(RETURN_RESOLVER.GetErrors(), args.InputSourcePath, TARGET_TRIPLET)
+        LLVM.Exec(ast, st)
+        if errs := LLVM.GetErrors(); len(errs) &gt; 0 </span><span class="cov0" title="0">{
+                for _, err := range errs </span><span class="cov0" title="0">{
+                        fmt.Println(err)
+                }</span>
+                <span class="cov0" title="0">return context.LLVM, errs</span>
+        }
+        <span class="cov9" title="12">println(LLVM.String())
+
+        return context.LLVM, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package context
+
+import "fmt"
+
+type CompilerError struct {
+        Line   int           // The line where the error occurred
+        Column int           // The column where the error occurred
+        Msg    string        // A user friendly message to display
+        Phase  CompilerPhase // The phase of the compiler were the error was generated
+}
+
+func (err *CompilerError) String() string <span class="cov0" title="0">{
+        return fmt.Sprintf("&lt;%4d,%4d&gt; %s error: %s", err.Line, err.Column, CompilerPhaseString(err.Phase), err.Msg)
+
+}</span>
+func HasErrors(errs []*CompilerError) bool <span class="cov0" title="0">{
+        if len(errs) &gt; 0 </span><span class="cov0" title="0">{
+                for _, e := range errs </span><span class="cov0" title="0">{
+                        fmt.Println(e)
+                }</span>
+                <span class="cov0" title="0">return true</span>
+        }
+        <span class="cov0" title="0">return false</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package context
+
+import "golite/token"
+
+type LocalError struct {
+        Tok *token.Token
+        Msg string
+}
+
+func NewLocalError(tok *token.Token, msg string) *LocalError <span class="cov0" title="0">{
+        return &amp;LocalError{tok, msg}
+}</span>
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package context
+
+type CompilerPhase int
+
+const (
+        LEXER CompilerPhase = iota
+        PARSER
+        SYMBOL_RESOLVER
+        NAME_RESOLVER
+        TYPE_RESOLVER
+        RETURN_RESOLVER
+        LLVM
+        NONE
+)
+
+func CompilerPhaseString(phase CompilerPhase) string <span class="cov0" title="0">{
+        switch phase </span>{
+        case LEXER:<span class="cov0" title="0">
+                return "lexer"</span>
+        case PARSER:<span class="cov0" title="0">
+                return "parser"</span>
+        case SYMBOL_RESOLVER:<span class="cov0" title="0">
+                return "symbol_resolver"</span>
+        case NAME_RESOLVER:<span class="cov0" title="0">
+                return "name_resolver"</span>
+        case TYPE_RESOLVER:<span class="cov0" title="0">
+                return "type_resolver"</span>
+        case RETURN_RESOLVER:<span class="cov0" title="0">
+                return "return_resolver"</span>
+        case LLVM:<span class="cov0" title="0">
+                return "llvm"</span>
+        case NONE:<span class="cov0" title="0">
+                return "none"</span>
+        default:<span class="cov0" title="0">
+                panic("Invalid phase found")</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package main
+
+import (
+        "fmt"
+        "golite/compiler"
+        "os"
+)
+
+func main() <span class="cov0" title="0">{
+        args := parseArgs(os.Args[1:])
+        compiler.Exec(args)
+}</span>
+
+const usage = "[-l] [-ast] [-names] &lt;input-file&gt;"
+
+func parseArgs(osArgs []string) *compiler.Args <span class="cov0" title="0">{
+        args := compiler.Args{InputSourcePath: "", ShowTokens: false, ShowAST: false, ShowNames: false}
+
+        for _, arg := range osArgs </span><span class="cov0" title="0">{
+                switch arg </span>{
+                case "-l":<span class="cov0" title="0">
+                        args.ShowTokens = true</span>
+                case "-ast":<span class="cov0" title="0">
+                        args.ShowAST = true</span>
+                case "-names":<span class="cov0" title="0">
+                        args.ShowNames = true</span>
+                default:<span class="cov0" title="0">
+                        args.InputSourcePath = arg</span>
+                }
+        }
+
+        <span class="cov0" title="0">if args.InputSourcePath == "" </span><span class="cov0" title="0">{
+                fmt.Printf("usage: %s: %s\n", os.Args[0], usage)
+                os.Exit(1)
+        }</span>
+
+        <span class="cov0" title="0">return &amp;args</span>
+}
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package internal
+
+type Func struct {
+        Id string
+}
+
+func NewFunc(id string) *Func <span class="cov0" title="0">{
+        return &amp;Func{
+                Id: id,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">package internal
+
+// ------------ binary ------------
 
 type BinOp int
 
@@ -550,6 +1892,47 @@ func BinOpString(op BinOp) string <span class="cov0" title="0">{
         }
 }
 
+// returns return type of the expression
+// and whether the expression is valid
+func BinOpAllowType(op BinOp, ty Type) (Type, bool) <span class="cov0" title="0">{
+        switch op </span>{
+        case OR, AND:<span class="cov0" title="0">
+                switch ty.(type) </span>{
+                case *BoolType:<span class="cov0" title="0">
+                        return BOOL, true</span>
+                default:<span class="cov0" title="0">
+                        return VOID, false</span>
+                }
+        case EQ, NEQ:<span class="cov0" title="0">
+                switch ty.(type) </span>{
+                case *IntType:<span class="cov0" title="0">
+                        return BOOL, true</span>
+                case *StructPtrType:<span class="cov0" title="0">
+                        return BOOL, true</span>
+                default:<span class="cov0" title="0">
+                        return VOID, false</span>
+                }
+        case GT, LT, GE, LE:<span class="cov0" title="0">
+                switch ty.(type) </span>{
+                case *IntType:<span class="cov0" title="0">
+                        return BOOL, true</span>
+                default:<span class="cov0" title="0">
+                        return VOID, false</span>
+                }
+        case PLUS, MINUS, MUL, DIV:<span class="cov0" title="0">
+                switch ty.(type) </span>{
+                case *IntType:<span class="cov0" title="0">
+                        return INT, true</span>
+                default:<span class="cov0" title="0">
+                        return VOID, false</span>
+                }
+        default:<span class="cov0" title="0">
+                panic("invalid binary operator")</span>
+        }
+}
+
+// ------------ unary ------------
+
 type UnOp int
 
 const (
@@ -578,582 +1961,116 @@ func UnOpString(op UnOp) string <span class="cov0" title="0">{
                 panic("invalid unary operator")</span>
         }
 }
-</pre>
-		
-		<pre class="file" id="file5" style="display: none">package ast
 
-import (
-        "bytes"
-        "golite/token"
-)
-
-type Program struct {
-        *token.Token
-        TypeDecls []*TypeDecl
-        Vardecls  []*VarDecl
-        FuncDecls []*FuncDecl
-}
-
-func NewProgram(tok *token.Token, typedecls []*TypeDecl, vardecls []*VarDecl, funcdecls []*FuncDecl) *Program <span class="cov0" title="0">{
-        return &amp;Program{tok, typedecls, vardecls, funcdecls}
-}</span>
-func (p *Program) String() string <span class="cov0" title="0">{
-        var out bytes.Buffer
-
-        out.WriteString("Type Declaration: \n")
-        for _, decl := range p.TypeDecls </span><span class="cov0" title="0">{
-                out.WriteString(decl.String() + "\n\n")
-        }</span>
-        <span class="cov0" title="0">out.WriteString("Variable Declaration: \n")
-        for _, decl := range p.Vardecls </span><span class="cov0" title="0">{
-                out.WriteString(decl.String() + "\n\n")
-        }</span>
-        <span class="cov0" title="0">out.WriteString("Function Declaration: \n")
-        for _, decl := range p.FuncDecls </span><span class="cov0" title="0">{
-                out.WriteString(decl.String() + "\n\n")
-        }</span>
-        <span class="cov0" title="0">return out.String()</span>
-}
-</pre>
-		
-		<pre class="file" id="file6" style="display: none">package ast
-
-import (
-        "golite/context"
-        "golite/internal"
-        "golite/st"
-)
-
-func (p *Program) ResolveSymbols(table st.SymbolTable) *context.LocalError <span class="cov0" title="0">{
-        for _, decl := range p.TypeDecls </span><span class="cov0" title="0">{
-                fields := make(map[string]internal.Type)
-                for _, fieldDecl := range decl.Fields </span><span class="cov0" title="0">{
-                        if _, ok := fields[fieldDecl.Id]; ok </span><span class="cov0" title="0">{
-                                return context.NewLocalError(*fieldDecl.Token, "field is already defined: "+fieldDecl.Id)
-                        }</span>
-                        <span class="cov0" title="0">fields[fieldDecl.Id] = fieldDecl.Ty.GetType()</span>
-                }
-                <span class="cov0" title="0">if ok := table.AddStruct(decl.Id, decl.Token, fields); !ok </span><span class="cov0" title="0">{
-                        return context.NewLocalError(*decl.Token, "type is already defined: "+decl.Id)
-                }</span>
-        }
-        <span class="cov0" title="0">for _, decl := range p.Vardecls </span><span class="cov0" title="0">{
-                for _, id := range decl.Ids </span><span class="cov0" title="0">{
-                        if ok := table.AddVar(id, decl.Token, decl.Ty.GetType()); !ok </span><span class="cov0" title="0">{
-                                return context.NewLocalError(*decl.Token, "variable already defined: "+id)
-                        }</span>
-                }
-        }
-        <span class="cov0" title="0">for _, decl := range p.FuncDecls </span><span class="cov0" title="0">{
-                params := make(map[string]internal.Type)
-                localTable := st.NewLocalTable(table)
-                for _, paramDecl := range decl.Params </span><span class="cov0" title="0">{
-                        if _, ok := params[paramDecl.Id]; ok </span><span class="cov0" title="0">{
-                                return context.NewLocalError(*paramDecl.Token, "param is already defined: "+paramDecl.Id)
-                        }</span>
-                        <span class="cov0" title="0">params[paramDecl.Id] = paramDecl.Ty.GetType()
-                        localTable.AddVar(paramDecl.Id, paramDecl.Token, paramDecl.Ty.GetType())</span>
-                }
-
-                <span class="cov0" title="0">var returnType internal.Type
-                if decl.RetType != nil </span><span class="cov0" title="0">{
-                        returnType = decl.RetType.GetType()
-                }</span> else<span class="cov0" title="0"> {
-                        returnType = nil
-                }</span>
-
-                <span class="cov0" title="0">if err := decl.ResolveSymbols(localTable); err != nil </span><span class="cov0" title="0">{
-                        return err
-                }</span>
-
-                <span class="cov0" title="0">if ok := table.AddFunc(decl.Id, decl.Token, params, returnType, localTable); !ok </span><span class="cov0" title="0">{
-                        return context.NewLocalError(*decl.Token, "function is already defined: "+decl.Id)
-                }</span>
-        }
-        <span class="cov0" title="0">return nil</span>
-}
-
-func (d *FuncDecl) ResolveSymbols(table st.SymbolTable) *context.LocalError <span class="cov0" title="0">{
-        for _, decl := range d.Vardecls </span><span class="cov0" title="0">{
-                for _, id := range decl.Ids </span><span class="cov0" title="0">{
-                        if ok := table.AddVar(id, decl.Token, decl.Ty.GetType()); !ok </span><span class="cov0" title="0">{
-                                return context.NewLocalError(*decl.Token, "variable already defined: "+id)
-                        }</span>
-                }
-        }
-        <span class="cov0" title="0">return nil</span>
-}
-</pre>
-		
-		<pre class="file" id="file7" style="display: none">package ast
-
-import (
-        "bytes"
-        "golite/token"
-)
-
-type Statement interface {
-        Node
-        isStatement()
-}
-
-// ------------ AssignStmt ------------
-type AssignStmt struct {
-        *token.Token
-        Lval LValue
-        Rval Expression
-}
-
-func NewAssignStmt(tok *token.Token, lval LValue, rval Expression) *AssignStmt <span class="cov0" title="0">{
-        return &amp;AssignStmt{tok, lval, rval}
-}</span>
-func (*AssignStmt) isStatement() {<span class="cov0" title="0">}</span>
-func (a *AssignStmt) String() string <span class="cov0" title="0">{
-        return a.Lval.String() + " = " + a.Rval.String() + ";"
-}</span>
-
-// ------------ PrintStmt ------------
-type PrintStmt struct {
-        tok    *token.Token
-        fmtStr string
-        Exprs  []Expression
-}
-
-func NewPrintStmt(tok *token.Token, fmtStr string, exprs []Expression) *PrintStmt <span class="cov0" title="0">{
-        return &amp;PrintStmt{tok, fmtStr, exprs}
-}</span>
-func (*PrintStmt) isStatement() {<span class="cov0" title="0">}</span>
-func (p *PrintStmt) String() string <span class="cov0" title="0">{
-        var out bytes.Buffer
-        out.WriteString("printf(\"" + p.fmtStr + "\"")
-        for _, expr := range p.Exprs </span><span class="cov0" title="0">{
-                out.WriteString(", " + expr.String())
-        }</span>
-        <span class="cov0" title="0">out.WriteString(");")
-        return out.String()</span>
-}
-
-// ------------ ReadStmt ------------
-type ReadStmt struct {
-        *token.Token
-        Lval LValue
-}
-
-func NewReadStmt(tok *token.Token, lval LValue) *ReadStmt <span class="cov0" title="0">{
-        return &amp;ReadStmt{tok, lval}
-}</span>
-func (*ReadStmt) isStatement() {<span class="cov0" title="0">}</span>
-func (r *ReadStmt) String() string <span class="cov0" title="0">{
-        return "scan " + r.Lval.String() + ";"
-}</span>
-
-// ------------ DeleteStmt ------------
-type DeleteStmt struct {
-        *token.Token
-        Expr Expression
-}
-
-func NewDeleteStmt(tok *token.Token, expr Expression) *DeleteStmt <span class="cov0" title="0">{
-        return &amp;DeleteStmt{tok, expr}
-}</span>
-func (*DeleteStmt) isStatement() {<span class="cov0" title="0">}</span>
-func (d *DeleteStmt) String() string <span class="cov0" title="0">{
-        return "delete " + d.Expr.String()
-}</span>
-
-// ------------ CondStmt ------------
-type CondStmt struct {
-        tok        *token.Token
-        Cond       Expression
-        TrueBlock  []Statement
-        FalseBlock []Statement
-}
-
-func NewCondStmt(tok *token.Token, cond Expression, trueBlock, falseBlock []Statement) *CondStmt <span class="cov0" title="0">{
-        return &amp;CondStmt{tok, cond, trueBlock, falseBlock}
-}</span>
-func (*CondStmt) isStatement() {<span class="cov0" title="0">}</span>
-func (c *CondStmt) String() string <span class="cov0" title="0">{
-        var out bytes.Buffer
-        out.WriteString("if (" + c.Cond.String() + ") {\n")
-        for _, stmt := range c.TrueBlock </span><span class="cov0" title="0">{
-                out.WriteString(stmt.String() + "\n")
-        }</span>
-        <span class="cov0" title="0">if len(c.FalseBlock) &gt; 0 </span><span class="cov0" title="0">{
-                out.WriteString("} else {\n")
-                for _, stmt := range c.FalseBlock </span><span class="cov0" title="0">{
-                        out.WriteString(stmt.String() + "\n")
-                }</span>
-        }
-        <span class="cov0" title="0">out.WriteString("}")
-        return out.String()</span>
-}
-
-// ------------ LoopStmt ------------
-type LoopStmt struct {
-        tok   *token.Token
-        Cond  Expression
-        Block []Statement
-}
-
-func NewLoopStmt(tok *token.Token, cond Expression, block []Statement) *LoopStmt <span class="cov0" title="0">{
-        return &amp;LoopStmt{tok, cond, block}
-}</span>
-func (*LoopStmt) isStatement() {<span class="cov0" title="0">}</span>
-func (l *LoopStmt) String() string <span class="cov0" title="0">{
-        var out bytes.Buffer
-        out.WriteString("for (" + l.Cond.String() + ") {\n")
-        for _, stmt := range l.Block </span><span class="cov0" title="0">{
-                out.WriteString(stmt.String() + "\n")
-        }</span>
-        <span class="cov0" title="0">out.WriteString("}")
-        return out.String()</span>
-}
-
-// ------------ ReturnStmt ------------
-type ReturnStmt struct {
-        *token.Token
-        Expr Expression
-}
-
-func NewReturnStmt(tok *token.Token, expr Expression) *ReturnStmt <span class="cov0" title="0">{
-        return &amp;ReturnStmt{tok, expr}
-}</span>
-func (*ReturnStmt) isStatement() {<span class="cov0" title="0">}</span>
-func (r *ReturnStmt) String() string <span class="cov0" title="0">{
-        if r.Expr == nil </span><span class="cov0" title="0">{
-                return "return;"
-        }</span>
-        <span class="cov0" title="0">return "return " + r.Expr.String() + ";"</span>
-}
-
-// ------------ InvocStmt ------------
-type InvocStmt struct {
-        *token.Token
-        Expr *InvocExpr
-}
-
-func NewInvocStmt(tok *token.Token, expr *InvocExpr) *InvocStmt <span class="cov0" title="0">{
-        return &amp;InvocStmt{tok, expr}
-}</span>
-func (*InvocStmt) isStatement() {<span class="cov0" title="0">}</span>
-func (i *InvocStmt) String() string <span class="cov0" title="0">{
-        return i.Expr.String() + ";"
-}</span>
-</pre>
-		
-		<pre class="file" id="file8" style="display: none">package ast
-
-import (
-        "golite/internal"
-        "golite/token"
-)
-
-type Type interface {
-        Node
-        isType()
-        GetType() internal.Type
-}
-
-// ------------ Types ------------
-
-type IntType struct {
-        *token.Token
-}
-
-func NewIntType(tok *token.Token) *IntType <span class="cov0" title="0">{
-        return &amp;IntType{tok}
-}</span>
-func (i *IntType) isType() {<span class="cov0" title="0">}</span>
-func (i *IntType) GetType() internal.Type <span class="cov0" title="0">{
-        return internal.INT
-}</span>
-func (i *IntType) String() string <span class="cov0" title="0">{
-        return "int"
-}</span>
-
-type BoolType struct {
-        *token.Token
-}
-
-func NewBoolType(tok *token.Token) *BoolType <span class="cov0" title="0">{
-        return &amp;BoolType{tok}
-}</span>
-func (b *BoolType) isType() {<span class="cov0" title="0">}</span>
-func (b *BoolType) GetType() internal.Type <span class="cov0" title="0">{
-        return internal.BOOL
-}</span>
-func (b *BoolType) String() string <span class="cov0" title="0">{
-        return "bool"
-}</span>
-
-type StructPtrType struct {
-        *token.Token
-        id string
-}
-
-func NewStructPtrType(tok *token.Token, id string) *StructPtrType <span class="cov0" title="0">{
-        return &amp;StructPtrType{tok, id}
-}</span>
-func (s *StructPtrType) isType() {<span class="cov0" title="0">}</span>
-func (s *StructPtrType) GetType() internal.Type <span class="cov0" title="0">{
-        return internal.GetStructType(s.id)
-}</span>
-func (s *StructPtrType) String() string <span class="cov0" title="0">{
-        return "*" + s.id
-}</span>
-
-// ------------ TypeDecl ------------
-
-type FieldDecl struct {
-        *token.Token
-        Id string
-        Ty Type
-}
-
-func NewFieldDecl(tok *token.Token, id string, ty Type) *FieldDecl <span class="cov0" title="0">{
-        return &amp;FieldDecl{tok, id, ty}
-}</span>
-func (t *FieldDecl) String() string <span class="cov0" title="0">{
-        return t.Id + " " + t.Ty.String()
-}</span>
-</pre>
-		
-		<pre class="file" id="file9" style="display: none">package compiler
-
-import (
-        "fmt"
-        "golite/context"
-        "golite/lexer"
-        "golite/parser"
-        "golite/sa"
-)
-
-type Args struct {
-        InputSourcePath string
-        ShowTokens      bool
-        ShowAST         bool
-        ShowNames       bool
-}
-
-func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) <span class="cov0" title="0">{
-        LEXER := lexer.NewLexer(args.InputSourcePath)
-        if args.ShowTokens </span><span class="cov0" title="0">{
-                LEXER.ShowTokens()
-        }</span>
-        <span class="cov0" title="0">if len(LEXER.GetErrors()) &gt; 0 </span><span class="cov0" title="0">{
-                return context.LEXER, LEXER.GetErrors()
-        }</span>
-
-        <span class="cov0" title="0">PARSER := parser.NewParser(LEXER)
-        ast := PARSER.Parse()
-        if args.ShowAST &amp;&amp; ast != nil </span><span class="cov0" title="0">{
-                fmt.Println(ast)
-        }</span>
-        <span class="cov0" title="0">if len(PARSER.GetErrors()) &gt; 0 </span><span class="cov0" title="0">{
-                return context.PARSER, PARSER.GetErrors()
-        }</span>
-
-        <span class="cov0" title="0">SYMBOL_RESOLVER := sa.NewSymbolResolver(PARSER.GetErrors())
-        st := SYMBOL_RESOLVER.Exec(ast)
-        if args.ShowNames &amp;&amp; st != nil </span><span class="cov0" title="0">{
-                fmt.Println(st)
-        }</span>
-        <span class="cov0" title="0">if errs := SYMBOL_RESOLVER.GetErrors(); len(errs) &gt; 0 </span><span class="cov0" title="0">{
-                for _, err := range errs </span><span class="cov0" title="0">{
-                        fmt.Println(err)
-                }</span>
-                <span class="cov0" title="0">return context.SYMBOL_RESOLVER, errs</span>
-        }
-
-        <span class="cov0" title="0">return context.SYMBOL_RESOLVER, nil</span>
-
-        //         if len(nr.GetErrors()) &gt; 0 {
-        //                 for _, err := range nr.Errors {
-        //                         fmt.Println(err)
-        //                 }
-        //                 return context.NAME_CHECK, nr.GetErrors()
-        //         }
-        // }
-
-        // return context.NAME_CHECK, nil
-}
-</pre>
-		
-		<pre class="file" id="file10" style="display: none">package context
-
-import "fmt"
-
-type CompilerError struct {
-        Line   int           // The line where the error occurred
-        Column int           // The column where the error occurred
-        Msg    string        // A user friendly message to display
-        Phase  CompilerPhase // The phase of the compiler were the error was generated
-}
-
-func (err *CompilerError) String() string <span class="cov0" title="0">{
-        return fmt.Sprintf("&lt;%4d,%4d&gt; %s error: %s", err.Line, err.Column, CompilerPhaseString(err.Phase), err.Msg)
-
-}</span>
-func HasErrors(errs []*CompilerError) bool <span class="cov0" title="0">{
-        if len(errs) &gt; 0 </span><span class="cov0" title="0">{
-                for _, e := range errs </span><span class="cov0" title="0">{
-                        fmt.Println(e)
-                }</span>
-                <span class="cov0" title="0">return true</span>
-        }
-        <span class="cov0" title="0">return false</span>
-}
-</pre>
-		
-		<pre class="file" id="file11" style="display: none">package context
-
-import "golite/token"
-
-type LocalError struct {
-        Tok token.Token
-        Msg string
-}
-
-func NewLocalError(tok token.Token, msg string) *LocalError <span class="cov0" title="0">{
-        return &amp;LocalError{tok, msg}
-}</span>
-</pre>
-		
-		<pre class="file" id="file12" style="display: none">package context
-
-type CompilerPhase int
-
-const (
-        LEXER CompilerPhase = iota
-        PARSER
-        SYMBOL_RESOLVER
-        NAME_RESOLVER
-        TYPE_CHECK
-        LLVM
-        NONE
-)
-
-func CompilerPhaseString(phase CompilerPhase) string <span class="cov0" title="0">{
-        switch phase </span>{
-        case LEXER:<span class="cov0" title="0">
-                return "lexer"</span>
-        case PARSER:<span class="cov0" title="0">
-                return "parser"</span>
-        case SYMBOL_RESOLVER:<span class="cov0" title="0">
-                return "symbol_resolver"</span>
-        case NAME_RESOLVER:<span class="cov0" title="0">
-                return "name_resolver"</span>
-        case TYPE_CHECK:<span class="cov0" title="0">
-                return "type_check"</span>
-        case LLVM:<span class="cov0" title="0">
-                return "llvm"</span>
-        case NONE:<span class="cov0" title="0">
-                return "none"</span>
-        default:<span class="cov0" title="0">
-                panic("Invalid phase found")</span>
-        }
-}
-</pre>
-		
-		<pre class="file" id="file13" style="display: none">package main
-
-import (
-        "fmt"
-        "golite/compiler"
-        "os"
-)
-
-func main() <span class="cov0" title="0">{
-        args := parseArgs(os.Args[1:])
-        compiler.Exec(args)
-}</span>
-
-const usage = "[-l] [-ast] [-names] &lt;input-file&gt;"
-
-func parseArgs(osArgs []string) *compiler.Args <span class="cov0" title="0">{
-        args := compiler.Args{InputSourcePath: "", ShowTokens: false, ShowAST: false, ShowNames: false}
-
-        for _, arg := range osArgs </span><span class="cov0" title="0">{
-                switch arg </span>{
-                case "-l":<span class="cov0" title="0">
-                        args.ShowTokens = true</span>
-                case "-ast":<span class="cov0" title="0">
-                        args.ShowAST = true</span>
-                case "-names":<span class="cov0" title="0">
-                        args.ShowNames = true</span>
+// returns return type of the expression
+// and whether the expression is valid
+func UnOpAllowType(op UnOp, ty Type) (Type, bool) <span class="cov0" title="0">{
+        switch op </span>{
+        case NOT:<span class="cov0" title="0">
+                switch ty.(type) </span>{
+                case *BoolType:<span class="cov0" title="0">
+                        return BOOL, true</span>
                 default:<span class="cov0" title="0">
-                        args.InputSourcePath = arg</span>
+                        return VOID, false</span>
                 }
+        case NEG:<span class="cov0" title="0">
+                switch ty.(type) </span>{
+                case *IntType:<span class="cov0" title="0">
+                        return INT, true</span>
+                default:<span class="cov0" title="0">
+                        return VOID, false</span>
+                }
+        default:<span class="cov0" title="0">
+                panic("invalid unary operator")</span>
         }
-
-        <span class="cov0" title="0">if args.InputSourcePath == "" </span><span class="cov0" title="0">{
-                fmt.Printf("usage: %s: %s\n", os.Args[0], usage)
-                os.Exit(1)
-        }</span>
-
-        <span class="cov0" title="0">return &amp;args</span>
 }
 </pre>
 		
-		<pre class="file" id="file14" style="display: none">package internal
-
-type Func struct {
-        Id string
-}
-
-func NewFunc(id string) *Func <span class="cov0" title="0">{
-        return &amp;Func{
-                Id: id,
-        }
-}</span>
-</pre>
-		
-		<pre class="file" id="file15" style="display: none">package internal
+		<pre class="file" id="file18" style="display: none">package internal
 
 import (
         "fmt"
 )
-
-const _INT_TYPE_STR string = "int"
-const _BOOL_TYPE_STR string = "bool"
 
 type Type interface {
         fmt.Stringer
         isType()
+        SatisfiedBy(rval Type) bool
 }
+
+// ------------ bool ------------
+
+const _BOOL_TYPE_STR string = "bool"
+
+type BoolType struct{}
+
+var BOOL = &amp;BoolType{}
 
 func (boolType *BoolType) String() string <span class="cov0" title="0">{
         return _BOOL_TYPE_STR
 }</span>
 func (ty *BoolType) isType() {<span class="cov0" title="0">}</span>
+func (ty *BoolType) SatisfiedBy(rval Type) bool <span class="cov0" title="0">{
+        return ty == rval
+}</span>
+
+// ------------ int ------------
+
+const _INT_TYPE_STR string = "int"
 
 type IntType struct{}
+
+var INT = &amp;IntType{}
 
 func (intType *IntType) String() string <span class="cov0" title="0">{
         return _INT_TYPE_STR
 }</span>
 func (ty *IntType) isType() {<span class="cov0" title="0">}</span>
+func (ty *IntType) SatisfiedBy(rval Type) bool <span class="cov0" title="0">{
+        return ty == rval
+}</span>
 
-type StructType struct {
+// ------------ void ------------
+
+const _VOID_TYPE_STR string = "void"
+
+type VoidType struct{}
+
+var VOID = &amp;VoidType{}
+
+func (voidType *VoidType) String() string <span class="cov0" title="0">{
+        return _VOID_TYPE_STR
+}</span>
+func (ty *VoidType) isType() {<span class="cov0" title="0">}</span>
+func (ty *VoidType) SatisfiedBy(rval Type) bool <span class="cov0" title="0">{
+        return false
+}</span>
+
+// ------------ nil ptr ------------
+
+const _NIL_PTR_STR string = "nil"
+
+type NilPtrType struct{}
+
+var NIL = &amp;NilPtrType{}
+
+func (ty *NilPtrType) String() string <span class="cov0" title="0">{
+        return _NIL_PTR_STR
+}</span>
+func (ty *NilPtrType) isType() {<span class="cov0" title="0">}</span>
+func (ty *NilPtrType) SatisfiedBy(rval Type) bool <span class="cov0" title="0">{
+        return false
+}</span>
+
+// ------------ struct ptr ------------
+
+type StructPtrType struct {
         Id string
 }
 
-func NewStructType(id string) *StructType <span class="cov0" title="0">{
-        return &amp;StructType{id}
-}</span>
-func (structType *StructType) String() string <span class="cov0" title="0">{
-        return "*" + structType.Id
-}</span>
-func (ty *StructType) isType() {<span class="cov0" title="0">}</span>
+var StructDecls = make(map[string]*StructPtrType)
 
-type BoolType struct{}
-
-var INT = &amp;IntType{}
-var BOOL = &amp;BoolType{}
-var StructDecls = make(map[string]*StructType)
-
-func GetStructType(id string) *StructType <span class="cov0" title="0">{
+func GetStructPtrType(id string) *StructPtrType <span class="cov0" title="0">{
         if ty, ok := StructDecls[id]; ok </span><span class="cov0" title="0">{
                 return ty
         }</span>
@@ -1162,49 +2079,19 @@ func GetStructType(id string) *StructType <span class="cov0" title="0">{
         return ty</span>
 }
 
-// func StringToType(str *string) Type {
-//         switch *str {
-//         case _INT_TYPE_STR:
-//                 return intTypeSingelton
-//         case _BOOL_TYPE_STR:
-//                 return boolTypeSingelton
-//         default:
-//                 obj, ok := typeDeclarations[*str]
-//                 if ok {
-//                         return obj
-//                 }
-//                 typeDeclarations[*str] = &amp;UserType{*str}
-//                 return typeDeclarations[*str]
-//         }
-// }
-
-// func ResolveVarDeclType(decl *ast.VarDecl, errors []*context.CompilerError) Type {
-//         return resolveDeclType(decl.Ty.String(), errors, decl.Token)
-// }
-
-// func ResolveFieldDeclType(decl *ast.FieldDecl, errors []*context.CompilerError) Type {
-//         return resolveDeclType(decl.Ty.String(), errors, decl.Token)
-// }
-
-// func resolveDeclType(ty string, errors []*context.CompilerError, to *token.Token) Type {
-//         switch ty {
-//         case _INT_TYPE_STR:
-//                 return intTypeSingelton
-//         case _BOOL_TYPE_STR:
-//                 return boolTypeSingelton
-//         default:
-//                 obj, ok := typeDeclarations[ty]
-//                 if ok {
-//                         return obj
-//                 }
-//                 msg := fmt.Sprintf("type '%s' has not been declared", ty)
-//                 errors = append(errors, &amp;context.CompilerError{to.Line, to.Col, msg, context.NAME_CHECK})
-//                 return nil
-//         }
-// }
+func NewStructType(id string) *StructPtrType <span class="cov0" title="0">{
+        return &amp;StructPtrType{id}
+}</span>
+func (structType *StructPtrType) String() string <span class="cov0" title="0">{
+        return "*" + structType.Id
+}</span>
+func (ty *StructPtrType) isType() {<span class="cov0" title="0">}</span>
+func (ty *StructPtrType) SatisfiedBy(rval Type) bool <span class="cov0" title="0">{
+        return ty == rval || rval == NIL
+}</span>
 </pre>
 		
-		<pre class="file" id="file16" style="display: none">// Code generated from java-escape by ANTLR 4.11.1. DO NOT EDIT.
+		<pre class="file" id="file19" style="display: none">// Code generated from java-escape by ANTLR 4.11.1. DO NOT EDIT.
 
 package lexer
 
@@ -1481,7 +2368,7 @@ const (
 )
 </pre>
 		
-		<pre class="file" id="file17" style="display: none">package lexer
+		<pre class="file" id="file20" style="display: none">package lexer
 
 import (
         "fmt"
@@ -1549,84 +2436,264 @@ func NewLexer(inputSourcePath string) Lexer <span class="cov0" title="0">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file18" style="display: none">package llvm
+		<pre class="file" id="file21" style="display: none">package llvm
 
 import (
         "fmt"
+        "golite/ast"
+        "golite/context"
         "golite/internal"
         "golite/st"
         "strings"
 )
 
-func ResolveInternalTypeInvocationName(name string) string <span class="cov9" title="20">{
-        return fmt.Sprintf("%%struct.%s*", strings.ToLower(name))
+func ResolveInternalTypeInvocationName(name string) string <span class="cov6" title="9">{
+        return fmt.Sprintf("%%struct.%s*", name)
 }</span>
 
-type LlvmString interface {
-        LLVMString() string
+type LLVMAccessor interface {
+        LLVMDeclaration() string //What you call to write type
+        LLVMInvocation() string  //What you call to write type
 }
 
-type TypeDeclLLVM struct {
-        Name           string
-        LLVMInvocation string
-        Types          []string
+type StructDecl struct {
+        StructEntry   *st.StructEntry
+        formattedName string
+        Types         []string
 }
 
-func (decl *TypeDeclLLVM) LLVMString() string <span class="cov5" title="6">{
-        return fmt.Sprintf("%%%s = type {%s}", decl.Name, RecursiveTypeDeclaration(decl.Types))
+type BuiltInDecl struct {
+        llvmName string
+}
+
+var I64 = &amp;BuiltInDecl{"i64"}
+var I32 = &amp;BuiltInDecl{"i32"}
+var I16 = &amp;BuiltInDecl{"i16"}
+var I8 = &amp;BuiltInDecl{"i8"}
+var I1 = &amp;BuiltInDecl{"i1"}
+
+func (d *BuiltInDecl) LLVMDeclaration() string <span class="cov5" title="5">{
+        return d.llvmName
 }</span>
 
-func RecursiveTypeDeclaration(types []string) string <span class="cov7" title="12">{
+func (d *BuiltInDecl) LLVMInvocation() string <span class="cov10" title="33">{
+        return d.llvmName
+}</span>
+
+func (d *StructDecl) LLVMDeclaration() string <span class="cov2" title="2">{
+        return fmt.Sprintf("%s = type {%s}", d.formattedName, RecursiveTypeDeclaration(d.Types))
+}</span>
+
+func (d *StructDecl) LLVMInvocation() string <span class="cov1" title="1">{
+        return fmt.Sprintf("%s = type {%s}", d.formattedName, RecursiveTypeDeclaration(d.Types))
+}</span>
+
+func NewStructDecl(structEntry *st.StructEntry) *StructDecl <span class="cov5" title="6">{
+        return &amp;StructDecl{structEntry, fmt.Sprintf("%%struct.%s", structEntry.Name),
+                ResolveTypesDeclLLVMFromSt(structEntry.Fields)}
+}</span>
+
+func RecursiveTypeDeclaration(types []string) string <span class="cov7" title="11">{
         var result string
-        for _, t := range types </span><span class="cov8" title="16">{
+        for _, t := range types </span><span class="cov8" title="17">{
                 result += t + ", "
         }</span>
-        <span class="cov7" title="12">if len(types) &gt; 0 </span><span class="cov6" title="8">{
+        <span class="cov7" title="11">if len(types) &gt; 0 </span><span class="cov6" title="9">{
                 result += "\b\b"
         }</span>
-        <span class="cov7" title="12">return result</span>
+        <span class="cov7" title="11">return result</span>
 }
 
-var I64 = &amp;TypeDeclLLVM{"i64", "i64", nil}
-var I32 = &amp;TypeDeclLLVM{"i32", "i32", nil}
-var I16 = &amp;TypeDeclLLVM{"i16", "i16", nil}
-var I8 = &amp;TypeDeclLLVM{"i8", "i8", nil}
-var I1 = &amp;TypeDeclLLVM{"i1", "i1", nil}
+func ResolveTypeDeclLLVMFromSt(value internal.Type) string <span class="cov9" title="25">{
+        switch value.String() </span>{
+        case internal.BOOL.String():<span class="cov4" title="4">
+                return I64.LLVMInvocation()</span>
+        case internal.INT.String():<span class="cov8" title="16">
+                return I64.LLVMInvocation()</span>
+        default:<span class="cov5" title="5">
+                return ResolveInternalTypeInvocationName(value.String()[1:])</span>
+        }
+}
 
-func NewTypeDeclLLVM(structEntry *st.StructEntry) *TypeDeclLLVM <span class="cov6" title="7">{
-        return &amp;TypeDeclLLVM{structEntry.Name, ResolveInternalTypeInvocationName(structEntry.Name),
-                ResolveTypeDeclLLVMFromSt(structEntry.Fields)}
+func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type) []string <span class="cov6" title="7">{
+        var resolved []string
+        for _, value := range i </span><span class="cov7" title="13">{
+                resolved = append(resolved, ResolveTypeDeclLLVMFromSt(value))
+        }</span>
+        <span class="cov6" title="7">return resolved</span>
+}
+
+type GlobalVariable struct {
+        variableEntry *st.VarEntry
+        formattedName string
+        ty            string
+        value         string
+}
+
+func (v *GlobalVariable) LLVMDeclaration() string <span class="cov5" title="5">{
+        return fmt.Sprintf("%s = common global %s %s", v.formattedName, v.ty, v.value)
 }</span>
 
-func ResolveTypeDeclLLVMFromSt(i map[string]internal.Type) []string <span class="cov8" title="15">{
-        var resolved []string
+func (v *GlobalVariable) LLVMInvocation() string <span class="cov4" title="4">{
+        return v.formattedName
+}</span>
 
-        for _, value := range i </span><span class="cov10" title="27">{
-                switch value.String() </span>{
-                case internal.BOOL.String():<span class="cov7" title="9">
-                        resolved = append(resolved, I64.LLVMInvocation)</span>
-                case internal.INT.String():<span class="cov8" title="13">
-                        resolved = append(resolved, I64.LLVMInvocation)</span>
-                default:<span class="cov5" title="5">
-                        resolved = append(resolved, ResolveInternalTypeInvocationName(value.String()))</span>
-                }
-        }
-        <span class="cov8" title="15">return resolved</span>
+func NewGlobalVariable(variableEntry *st.VarEntry, value string) *GlobalVariable <span class="cov5" title="6">{
+        return &amp;GlobalVariable{variableEntry, fmt.Sprintf("@%s", variableEntry.Name),
+                ResolveTypeDeclLLVMFromSt(variableEntry.Ty), value}
+}</span>
+
+type FunctionDeclaration struct {
+        retTy      string
+        funcName   string
+        parameters []string
+        block      *BasicBlock
 }
+
+func (fd *FunctionDeclaration) LLVMDeclaration() string <span class="cov0" title="0">{
+        var decl string
+        decl += fmt.Sprintf("define %s @%s(", fd.retTy, fd.funcName)
+        if fd.parameters != nil &amp;&amp; len(fd.parameters) &gt; 0 </span><span class="cov0" title="0">{
+                for _, parameter := range fd.parameters </span><span class="cov0" title="0">{
+                        decl += fmt.Sprintf("%s, ", parameter)
+                }</span>
+                <span class="cov0" title="0">decl = decl[:len(decl)-2]</span>
+        }
+        <span class="cov0" title="0">if fd.block != nil </span><span class="cov0" title="0">{
+                decl += ") {\n"
+                decl += fd.block.String()
+                decl += "}"
+        }</span> else<span class="cov0" title="0"> {
+                decl += ")"
+        }</span>
+        <span class="cov0" title="0">return decl</span>
+}
+
+func (fd *FunctionDeclaration) LLVMInvocation() string <span class="cov0" title="0">{
+        return fmt.Sprintf("@%s", fd.funcName)
+}</span>
+
+func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry) *FunctionDeclaration <span class="cov0" title="0">{
+        var retTy string
+        if stDecl.ReturnType == nil </span><span class="cov0" title="0">{
+                retTy = "void"
+        }</span> else<span class="cov0" title="0"> {
+                retTy = ResolveTypeDeclLLVMFromSt(stDecl.ReturnType)
+        }</span>
+        <span class="cov0" title="0">return &amp;FunctionDeclaration{retTy, stDecl.Name,
+                ResolveTypesDeclLLVMFromSt(stDecl.Params), NewBasicBlock()}</span>
+}
+
+var CMALLOC FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation() + "*", "malloc",
+        append(make([]string, 0), I32.LLVMInvocation()), nil}
+var CFREE FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "free",
+        append(make([]string, 0), I8.LLVMInvocation()+"*"), nil}
+var CPRINTF FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "printf",
+        append(make([]string, 0), I8.LLVMInvocation(), "..."), nil}
+var CSCANF FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "scanf",
+        append(make([]string, 0), I8.LLVMInvocation(), "..."), nil}
 
 type ControlFlowGraph struct {
         SourceFilename string
         TargetTriplet  string
 
-        TypeDeclarations map[string]*TypeDeclLLVM
+        TypeDeclarations     map[string]LLVMAccessor
+        VariableDeclarations map[string]LLVMAccessor
+        FunctionDeclarations map[string]*FunctionDeclaration
+        CFuncDeclarations    map[string]*FunctionDeclaration
+
+        errors []*context.CompilerError
+}
+
+func NewControlFlowGraph(errors []*context.CompilerError, sourceFilename string, targetTriplet string) *ControlFlowGraph <span class="cov2" title="2">{
+        return &amp;ControlFlowGraph{SourceFilename: sourceFilename,
+                TargetTriplet:        targetTriplet,
+                TypeDeclarations:     make(map[string]LLVMAccessor),
+                VariableDeclarations: make(map[string]LLVMAccessor),
+                FunctionDeclarations: make(map[string]*FunctionDeclaration),
+                CFuncDeclarations:    make(map[string]*FunctionDeclaration),
+                errors:               errors}
+}</span>
+
+func (graph *ControlFlowGraph) GetErrors() []*context.CompilerError <span class="cov0" title="0">{
+        return graph.errors
+}</span>
+
+func (graph *ControlFlowGraph) Exec(program *ast.Program, symbolTable st.SymbolTable) <span class="cov0" title="0">{
+        for _, typeDecl := range program.TypeDecls </span><span class="cov0" title="0">{
+                graph.TypeDeclarations[typeDecl.Id] = NewStructDecl(symbolTable.GetStruct(typeDecl.Id))
+        }</span>
+        <span class="cov0" title="0">for _, varDecl := range program.VarDecls </span><span class="cov0" title="0">{
+                for _, id := range varDecl.Ids </span><span class="cov0" title="0">{
+                        graph.VariableDeclarations[id] = NewGlobalVariable(symbolTable.GetVar(id), "0")
+                }</span>
+        }
+        <span class="cov0" title="0">for _, funcDecl := range program.FuncDecls </span><span class="cov0" title="0">{
+                graph.FunctionDeclarations[funcDecl.Id] = NewFunctionDeclaration(funcDecl, symbolTable.GetFunc(funcDecl.Id))
+        }</span>
+        <span class="cov0" title="0">graph.CFuncDeclarations[CMALLOC.funcName] = &amp;CMALLOC
+        graph.CFuncDeclarations[CFREE.funcName] = &amp;CFREE
+        graph.CFuncDeclarations[CPRINTF.funcName] = &amp;CPRINTF
+        graph.CFuncDeclarations[CSCANF.funcName] = &amp;CSCANF</span>
+}
+
+func (graph *ControlFlowGraph) String() string <span class="cov1" title="1">{
+        var sb strings.Builder
+        sb.WriteString("// Code generated by llvm; DO NOT EDIT.\n\n")
+        sb.WriteString(graph.SourceFilename + "\n")
+        sb.WriteString(graph.TargetTriplet + "\n")
+        for _, td := range graph.TypeDeclarations </span><span class="cov1" title="1">{
+                sb.WriteString(td.LLVMDeclaration())
+                sb.WriteString("\n")
+        }</span>
+        <span class="cov1" title="1">for _, td := range graph.VariableDeclarations </span><span class="cov1" title="1">{
+                sb.WriteString(td.LLVMDeclaration())
+                sb.WriteString("\n")
+        }</span>
+        <span class="cov1" title="1">for _, td := range graph.FunctionDeclarations </span><span class="cov0" title="0">{
+                sb.WriteString(td.LLVMDeclaration())
+                sb.WriteString("\n")
+        }</span>
+        <span class="cov1" title="1">for _, td := range graph.CFuncDeclarations </span><span class="cov0" title="0">{
+                sb.WriteString(td.LLVMDeclaration())
+                sb.WriteString("\n")
+        }</span>
+        <span class="cov1" title="1">return sb.String()</span>
 }
 </pre>
 		
-		<pre class="file" id="file19" style="display: none">package parser
+		<pre class="file" id="file22" style="display: none">package llvm
+
+type Block interface {
+        String() string
+        Parents() []Block
+        Children() []Block
+}
+
+type BasicBlock struct {
+}
+
+func NewBasicBlock() *BasicBlock <span class="cov0" title="0">{
+        return &amp;BasicBlock{}
+}</span>
+
+func (b *BasicBlock) String() string <span class="cov0" title="0">{
+        return "; Fill in with AST"
+}</span>
+func (b *BasicBlock) Parents() []Block <span class="cov0" title="0">{
+        return nil
+}</span>
+func (b *BasicBlock) Children() []Block <span class="cov0" title="0">{
+        return nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file23" style="display: none">package parser
 
 import (
         "fmt"
         "golite/ast"
+        "golite/internal"
         "golite/token"
         "strconv"
 
@@ -1884,7 +2951,7 @@ func (parser *parserWrapper) ExitExpr(ctx *ExprContext) <span class="cov0" title
         for _, rhsCtx := range termCtxs[1:] </span><span class="cov0" title="0">{
                 _, _, rhsKey := GetTokenInfo(rhsCtx)
                 rhs := parser.nodes[rhsKey].(ast.Expression)
-                lhs = ast.NewBinaryExpr(token.NewToken(line, col), ast.OR, lhs, rhs)
+                lhs = ast.NewBinaryExpr(token.NewToken(line, col), internal.OR, lhs, rhs)
         }</span>
         <span class="cov0" title="0">parser.nodes[key] = lhs</span>
 }
@@ -1898,7 +2965,7 @@ func (parser *parserWrapper) ExitAndTerm(ctx *AndTermContext) <span class="cov0"
         for _, rhsCtx := range termCtxs[1:] </span><span class="cov0" title="0">{
                 _, _, rhsKey := GetTokenInfo(rhsCtx)
                 rhs := parser.nodes[rhsKey].(ast.Expression)
-                lhs = ast.NewBinaryExpr(token.NewToken(line, col), ast.AND, lhs, rhs)
+                lhs = ast.NewBinaryExpr(token.NewToken(line, col), internal.AND, lhs, rhs)
         }</span>
         <span class="cov0" title="0">parser.nodes[key] = lhs</span>
 }
@@ -1923,11 +2990,11 @@ func (parser *parserWrapper) ExitEqTerm(ctx *EqTermContext) <span class="cov0" t
 func (parser *parserWrapper) ExitEqOp(ctx *EqOpContext) <span class="cov0" title="0">{
         line, col, key := GetTokenInfo(ctx)
 
-        var op ast.BinOp
+        var op internal.BinOp
         if ctx.EQEQ() != nil </span><span class="cov0" title="0">{
-                op = ast.EQ
+                op = internal.EQ
         }</span> else<span class="cov0" title="0"> if ctx.EXCLEQ() != nil </span><span class="cov0" title="0">{
-                op = ast.NEQ
+                op = internal.NEQ
         }</span> else<span class="cov0" title="0"> {
                 astPanic(ctx, "unexpected equality operator")
         }</span>
@@ -1955,15 +3022,15 @@ func (parser *parserWrapper) ExitRelTerm(ctx *RelTermContext) <span class="cov0"
 func (parser *parserWrapper) ExitRelOp(ctx *RelOpContext) <span class="cov0" title="0">{
         line, col, key := GetTokenInfo(ctx)
 
-        var op ast.BinOp
+        var op internal.BinOp
         if ctx.GT() != nil </span><span class="cov0" title="0">{
-                op = ast.GT
+                op = internal.GT
         }</span> else<span class="cov0" title="0"> if ctx.GTEQ() != nil </span><span class="cov0" title="0">{
-                op = ast.GE
+                op = internal.GE
         }</span> else<span class="cov0" title="0"> if ctx.LT() != nil </span><span class="cov0" title="0">{
-                op = ast.LT
+                op = internal.LT
         }</span> else<span class="cov0" title="0"> if ctx.LTEQ() != nil </span><span class="cov0" title="0">{
-                op = ast.LE
+                op = internal.LE
         }</span> else<span class="cov0" title="0"> {
                 astPanic(ctx, "unexpected relational operator")
         }</span>
@@ -1991,11 +3058,11 @@ func (parser *parserWrapper) ExitAddTerm(ctx *AddTermContext) <span class="cov0"
 func (parser *parserWrapper) ExitAddOp(ctx *AddOpContext) <span class="cov0" title="0">{
         line, col, key := GetTokenInfo(ctx)
 
-        var op ast.BinOp
+        var op internal.BinOp
         if ctx.PLUS() != nil </span><span class="cov0" title="0">{
-                op = ast.PLUS
+                op = internal.PLUS
         }</span> else<span class="cov0" title="0"> if ctx.MINUS() != nil </span><span class="cov0" title="0">{
-                op = ast.MINUS
+                op = internal.MINUS
         }</span> else<span class="cov0" title="0"> {
                 astPanic(ctx, "unexpected additive operator")
         }</span>
@@ -2023,11 +3090,11 @@ func (parser *parserWrapper) ExitMultTerm(ctx *MultTermContext) <span class="cov
 func (parser *parserWrapper) ExitMultOp(ctx *MultOpContext) <span class="cov0" title="0">{
         line, col, key := GetTokenInfo(ctx)
 
-        var op ast.BinOp
+        var op internal.BinOp
         if ctx.ASTERISK() != nil </span><span class="cov0" title="0">{
-                op = ast.MUL
+                op = internal.MUL
         }</span> else<span class="cov0" title="0"> if ctx.FSLASH() != nil </span><span class="cov0" title="0">{
-                op = ast.DIV
+                op = internal.DIV
         }</span> else<span class="cov0" title="0"> {
                 astPanic(ctx, "unexpected multiplicative operator")
         }</span>
@@ -2043,9 +3110,9 @@ func (parser *parserWrapper) ExitUnaryTerm(ctx *UnaryTermContext) <span class="c
         expr := parser.nodes[exprKey].(ast.Expression)
 
         if ctx.EXCL() != nil </span><span class="cov0" title="0">{
-                parser.nodes[key] = ast.NewUnaryExpr(token.NewToken(line, col), ast.NOT, expr)
+                parser.nodes[key] = ast.NewUnaryExpr(token.NewToken(line, col), internal.NOT, expr)
         }</span> else<span class="cov0" title="0"> if ctx.MINUS() != nil </span><span class="cov0" title="0">{
-                parser.nodes[key] = ast.NewUnaryExpr(token.NewToken(line, col), ast.NEG, expr)
+                parser.nodes[key] = ast.NewUnaryExpr(token.NewToken(line, col), internal.NEG, expr)
         }</span> else<span class="cov0" title="0"> {
                 parser.nodes[key] = expr
         }</span>
@@ -2174,7 +3241,7 @@ func astPanic(ctx antlr.ParserRuleContext, msg string) <span class="cov0" title=
 }
 </pre>
 		
-		<pre class="file" id="file20" style="display: none">// Code generated from java-escape by ANTLR 4.11.1. DO NOT EDIT.
+		<pre class="file" id="file24" style="display: none">// Code generated from java-escape by ANTLR 4.11.1. DO NOT EDIT.
 
 package parser // GoliteParser
 import (
@@ -7743,7 +8810,7 @@ func (p *GoliteParser) Lvalue() (localctx ILvalueContext) <span class="cov0" tit
 }
 </pre>
 		
-		<pre class="file" id="file21" style="display: none">// Code generated from java-escape by ANTLR 4.11.1. DO NOT EDIT.
+		<pre class="file" id="file25" style="display: none">// Code generated from java-escape by ANTLR 4.11.1. DO NOT EDIT.
 
 package parser // GoliteParser
 import "github.com/antlr/antlr4/runtime/Go/antlr/v4"
@@ -7958,7 +9025,7 @@ func (s *BaseGoliteParserListener) EnterLvalue(ctx *LvalueContext) {<span class=
 func (s *BaseGoliteParserListener) ExitLvalue(ctx *LvalueContext) {<span class="cov0" title="0">}</span>
 </pre>
 		
-		<pre class="file" id="file22" style="display: none">package parser
+		<pre class="file" id="file26" style="display: none">package parser
 
 import (
         "golite/ast"
@@ -8017,9 +9084,80 @@ func (parser *parserWrapper) Parse() *ast.Program <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file23" style="display: none">package sa
+		<pre class="file" id="file27" style="display: none">package sa
 
 import (
+        "golite/ast"
+        "golite/context"
+        "golite/st"
+)
+
+type NameResolver struct {
+        errors []*context.CompilerError
+        st     st.SymbolTable
+}
+
+func NewNameResolver(errors []*context.CompilerError, st st.SymbolTable) *NameResolver <span class="cov0" title="0">{
+        return &amp;NameResolver{errors, st}
+}</span>
+
+func (r *NameResolver) Exec(node ast.Node) <span class="cov0" title="0">{
+        errs := make([]*context.LocalError, 0)
+        errs = node.ResolveNames(r.st, errs)
+        for _, err := range errs </span><span class="cov0" title="0">{
+                err := &amp;context.CompilerError{
+                        Line:   err.Tok.Line,
+                        Column: err.Tok.Col,
+                        Phase:  context.NAME_RESOLVER,
+                        Msg:    err.Msg,
+                }
+                r.errors = append(r.errors, err)
+        }</span>
+}
+
+func (r *NameResolver) GetErrors() []*context.CompilerError <span class="cov0" title="0">{
+        return r.errors
+}</span>
+</pre>
+		
+		<pre class="file" id="file28" style="display: none">package sa
+
+import (
+        "golite/ast"
+        "golite/context"
+)
+
+type ReturnResolver struct {
+        errors []*context.CompilerError
+}
+
+func NewReturnResolver(errors []*context.CompilerError) *ReturnResolver <span class="cov0" title="0">{
+        return &amp;ReturnResolver{errors}
+}</span>
+
+func (r *ReturnResolver) Exec(node ast.ReturnProvider) <span class="cov0" title="0">{
+        errs := make([]*context.LocalError, 0)
+        errs = node.ResolveReturns(errs)
+        for _, err := range errs </span><span class="cov0" title="0">{
+                err := &amp;context.CompilerError{
+                        Line:   err.Tok.Line,
+                        Column: err.Tok.Col,
+                        Phase:  context.RETURN_RESOLVER,
+                        Msg:    err.Msg,
+                }
+                r.errors = append(r.errors, err)
+        }</span>
+}
+
+func (r *ReturnResolver) GetErrors() []*context.CompilerError <span class="cov0" title="0">{
+        return r.errors
+}</span>
+</pre>
+		
+		<pre class="file" id="file29" style="display: none">package sa
+
+import (
+        "golite/ast"
         "golite/context"
         "golite/st"
         "golite/token"
@@ -8035,15 +9173,16 @@ func NewSymbolResolver(errors []*context.CompilerError) *SymbolResolver <span cl
         }
 }</span>
 
-func (r *SymbolResolver) Exec(node SymbolProvider) st.SymbolTable <span class="cov0" title="0">{
+func (r *SymbolResolver) Exec(node ast.SymbolProvider) st.SymbolTable <span class="cov0" title="0">{
         table := st.NewGlobalTable()
-        localErr := node.ResolveSymbols(table)
-        if localErr != nil </span><span class="cov0" title="0">{
+        errs := make([]*context.LocalError, 0)
+        errs = node.ResolveSymbols(table, errs)
+        for _, err := range errs </span><span class="cov0" title="0">{
                 err := &amp;context.CompilerError{
-                        Line:   localErr.Tok.Line,
-                        Column: localErr.Tok.Col,
+                        Line:   err.Tok.Line,
+                        Column: err.Tok.Col,
                         Phase:  context.SYMBOL_RESOLVER,
-                        Msg:    localErr.Msg,
+                        Msg:    err.Msg,
                 }
 
                 r.errors = append(r.errors, err)
@@ -8064,13 +9203,45 @@ func (r *SymbolResolver) NewError(tok token.Token, msg string) <span class="cov0
         }
         r.errors = append(r.errors, err)
 }</span>
-
-type SymbolProvider interface {
-        ResolveSymbols(table st.SymbolTable) *context.LocalError
-}
 </pre>
 		
-		<pre class="file" id="file24" style="display: none">package st
+		<pre class="file" id="file30" style="display: none">package sa
+
+import (
+        "golite/ast"
+        "golite/context"
+        "golite/st"
+)
+
+type TypeResolver struct {
+        errors []*context.CompilerError
+        st     st.SymbolTable
+}
+
+func NewTypeResolver(errors []*context.CompilerError, st st.SymbolTable) *TypeResolver <span class="cov0" title="0">{
+        return &amp;TypeResolver{errors, st}
+}</span>
+
+func (r *TypeResolver) Exec(node ast.Node) <span class="cov0" title="0">{
+        errs := make([]*context.LocalError, 0)
+        errs = node.ResolveTypes(r.st, errs)
+        for _, err := range errs </span><span class="cov0" title="0">{
+                err := &amp;context.CompilerError{
+                        Line:   err.Tok.Line,
+                        Column: err.Tok.Col,
+                        Phase:  context.TYPE_RESOLVER,
+                        Msg:    err.Msg,
+                }
+                r.errors = append(r.errors, err)
+        }</span>
+}
+
+func (r *TypeResolver) GetErrors() []*context.CompilerError <span class="cov0" title="0">{
+        return r.errors
+}</span>
+</pre>
+		
+		<pre class="file" id="file31" style="display: none">package st
 
 import (
         "bytes"
@@ -8137,6 +9308,7 @@ type FuncEntry struct {
         Def        *token.Token
         Name       string
         Params     map[string]internal.Type
+        ParamNames []string
         ReturnType internal.Type
         LocalTable *LocalTable
         Scope      SymbolScope
@@ -8146,8 +9318,8 @@ type FuncEntry struct {
 func (f *FuncEntry) String() string <span class="cov0" title="0">{
         var out bytes.Buffer
         out.WriteString("func " + f.Name + "(")
-        for name, ty := range f.Params </span><span class="cov0" title="0">{
-                out.WriteString(name + " " + ty.String() + ", ")
+        for _, param := range f.ParamNames </span><span class="cov0" title="0">{
+                out.WriteString(param + " " + f.Params[param].String() + ", ")
         }</span>
         <span class="cov0" title="0">if len(f.Params) &gt; 0 </span><span class="cov0" title="0">{
                 out.WriteString("\b\b")
@@ -8160,7 +9332,7 @@ func (f *FuncEntry) String() string <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file25" style="display: none">package st
+		<pre class="file" id="file32" style="display: none">package st
 
 import (
         "bytes"
@@ -8179,7 +9351,7 @@ type SymbolTable interface {
         // return if the symbol was added successfully
         AddVar(id string, tok *token.Token, ty internal.Type) bool
         AddStruct(id string, tok *token.Token, fields map[string]internal.Type) bool
-        AddFunc(id string, tok *token.Token, params map[string]internal.Type, returnType internal.Type, localTable *LocalTable) bool
+        AddFunc(id string, tok *token.Token, params map[string]internal.Type, paramNames []string, returnType internal.Type, localTable *LocalTable) bool
 }
 
 // ------------ global table ------------
@@ -8259,7 +9431,7 @@ func (t *GlobalTable) AddStruct(id string, tok *token.Token, fields map[string]i
         t.Structs[id] = entry
         return true</span>
 }
-func (t *GlobalTable) AddFunc(id string, tok *token.Token, params map[string]internal.Type, returnType internal.Type, localTable *LocalTable) bool <span class="cov0" title="0">{
+func (t *GlobalTable) AddFunc(id string, tok *token.Token, params map[string]internal.Type, paramNames []string, returnType internal.Type, localTable *LocalTable) bool <span class="cov0" title="0">{
         if _, ok := t.Funcs[id]; ok </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -8267,6 +9439,7 @@ func (t *GlobalTable) AddFunc(id string, tok *token.Token, params map[string]int
                 Def:        tok,
                 Name:       id,
                 Params:     params,
+                ParamNames: paramNames,
                 ReturnType: returnType,
                 LocalTable: localTable,
         }
@@ -8334,53 +9507,53 @@ func (t *LocalTable) AddVar(id string, tok *token.Token, ty internal.Type) bool 
 func (t *LocalTable) AddStruct(id string, tok *token.Token, fields map[string]internal.Type) bool <span class="cov0" title="0">{
         return false
 }</span>
-func (t *LocalTable) AddFunc(id string, tok *token.Token, params map[string]internal.Type, returnType internal.Type, localTable *LocalTable) bool <span class="cov0" title="0">{
+func (t *LocalTable) AddFunc(id string, tok *token.Token, params map[string]internal.Type, paramNames []string, returnType internal.Type, localTable *LocalTable) bool <span class="cov0" title="0">{
         return false
 }</span>
 </pre>
 		
-		<pre class="file" id="file26" style="display: none">package test
+		<pre class="file" id="file33" style="display: none">package test
 
 import (
         "golite/context"
         "testing"
 )
 
-func CheckCompilerHaltPhase(t *testing.T, expectedPhase context.CompilerPhase, actualPhase context.CompilerPhase) <span class="cov10" title="6">{
+func CheckCompilerHaltPhase(t *testing.T, expectedPhase context.CompilerPhase, actualPhase context.CompilerPhase) <span class="cov8" title="1">{
         if actualPhase != expectedPhase </span><span class="cov0" title="0">{
                 t.Errorf("Compiler halted in the incorrect phase, expected %s got %s",
                         context.CompilerPhaseString(expectedPhase), context.CompilerPhaseString(actualPhase))
         }</span>
 }
 
-func CheckErrorPlacement(t *testing.T, err *context.CompilerError, expectedLine int, expectedColumn int) <span class="cov10" title="6">{
+func CheckErrorPlacement(t *testing.T, err *context.CompilerError, expectedLine int, expectedColumn int) <span class="cov0" title="0">{
         if err.Line != expectedLine &amp;&amp; err.Column != expectedColumn </span><span class="cov0" title="0">{
                 t.Errorf("Error misplaced, expected line:column %d:%d got %d:%d", expectedLine, expectedLine, err.Line, err.Column)
         }</span>
 }
 
-func CheckErrorPhase(t *testing.T, err *context.CompilerError, expectedPhase context.CompilerPhase) <span class="cov10" title="6">{
+func CheckErrorPhase(t *testing.T, err *context.CompilerError, expectedPhase context.CompilerPhase) <span class="cov0" title="0">{
         if err.Phase != expectedPhase </span><span class="cov0" title="0">{
                 t.Errorf("Error occurred in the wrong phase, expected %s got %s",
                         context.CompilerPhaseString(expectedPhase), context.CompilerPhaseString(err.Phase))
         }</span>
 }
 
-func CheckErrorPhases(t *testing.T, err []*context.CompilerError, expectedPhase context.CompilerPhase) <span class="cov6" title="3">{
-        for _, erro := range err </span><span class="cov10" title="6">{
+func CheckErrorPhases(t *testing.T, err []*context.CompilerError, expectedPhase context.CompilerPhase) <span class="cov0" title="0">{
+        for _, erro := range err </span><span class="cov0" title="0">{
                 CheckErrorPhase(t, erro, expectedPhase)
         }</span>
 }
 </pre>
 		
-		<pre class="file" id="file27" style="display: none">package token
+		<pre class="file" id="file34" style="display: none">package token
 
 type Token struct {
         Line int // The line where this token was found
         Col  int // The column where this token was found
 }
 
-func NewToken(line, col int) *Token <span class="cov0" title="0">{
+func NewToken(line, col int) *Token <span class="cov10" title="27">{
         return &amp;Token{line, col}
 }</span>
 </pre>

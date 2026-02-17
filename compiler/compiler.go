@@ -91,13 +91,4 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 	println(LLVM.String())
 
 	return context.LLVM, nil
-	// 	if len(nr.GetErrors()) > 0 {
-	// 		for _, err := range nr.Errors {
-	// 			fmt.Println(err)
-	// 		}
-	// 		return context.NAME_CHECK, nr.GetErrors()
-	// 	}
-	// }
-
-	// return context.NAME_CHECK, nil
 }

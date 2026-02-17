@@ -75,7 +75,7 @@ func TestRecursiveTypeDeclaration(t *testing.T) {
 }
 
 func TestResolveTypeDeclLLVMFromSt(t *testing.T) {
-	structType := internal.GetStructType("Node")
+	structType := internal.GetStructPtrType("Node")
 	tests := []struct {
 		name     string
 		input    internal.Type
@@ -100,7 +100,7 @@ func TestResolveTypesDeclLLVMFromSt(t *testing.T) {
 		"x":    internal.INT,
 		"y":    internal.INT,
 		"flag": internal.BOOL,
-		"node": internal.GetStructType("Node"),
+		"node": internal.GetStructPtrType("Node"),
 	}
 
 	got := ResolveTypesDeclLLVMFromSt(fields)
@@ -192,7 +192,7 @@ func TestGlobalVariableConstructor(t *testing.T) {
 		},
 		{
 			name:          "struct variable",
-			varEntry:      &st.VarEntry{Name: "node", Ty: internal.GetStructType("Node")},
+			varEntry:      &st.VarEntry{Name: "node", Ty: internal.GetStructPtrType("Node")},
 			initValue:     "null",
 			expectedName:  "@node",
 			expectedDecl:  "@node = common global %struct.Node* null",
@@ -249,7 +249,7 @@ func TestStructDeclConstructor(t *testing.T) {
 			structEntry: &st.StructEntry{
 				Name: "Container",
 				Fields: map[string]internal.Type{
-					"data": internal.GetStructType("Node"),
+					"data": internal.GetStructPtrType("Node"),
 					"id":   internal.INT,
 				},
 			},
@@ -352,7 +352,7 @@ func TestResolveTypeDeclLLVMFromStEdgeCases(t *testing.T) {
 	}{
 		{
 			name:     "pointer to struct with asterisk",
-			input:    internal.GetStructType("Node"),
+			input:    internal.GetStructPtrType("Node"),
 			expected: "%struct.Node*",
 		},
 		{
