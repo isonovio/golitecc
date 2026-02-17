@@ -1,3 +1,14 @@
+func abs() int {
+    var z int;
+    if (1 == 0) {
+        z = 1;
+    } else {
+        z = 2;
+    }
+
+    return 0;
+}
+
 func main() {
     var a int;
     a = 3 + 4 + 5;

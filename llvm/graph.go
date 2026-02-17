@@ -2,6 +2,7 @@ package llvm
 
 import (
 	"golite/ast"
+	"strings"
 )
 
 type Block interface {
@@ -24,6 +25,7 @@ type BasicBlock struct {
 	children   []Block
 	parents    []Block
 	statements []ast.Statement
+	instructions []Instruction
 
 	label                 string
 	nextAvailableRegister int
@@ -60,7 +62,11 @@ func NewBasicBlock(label string, nextRegister int) *BasicBlock {
 }
 
 func (b *BasicBlock) String() string {
-	return "; Fill in with AST"
+	sb := strings.Builder{}
+	for _, stmt := range b.statements {
+		sb.WriteString(stmt.ResolveLLVM(b) + "\n")
+	}
+	return sb.String()
 }
 func (b *BasicBlock) Parents() []Block {
 	return b.parents
