@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"golite/compiler"
 	"golite/context"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -40,7 +39,7 @@ func discoverSATestCases(baseDir string) []saTestCase {
 	var testCases []saTestCase
 
 	// Walk through all subdirectories
-	filepath.Walk(baseDir, func(path string, info os.FileInfo, err error) error {
+	_ = filepath.Walk(baseDir, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err
 		}
@@ -93,7 +92,7 @@ func findExpectedFile(dir string, baseName string) string {
 // testSingleSAFile tests a single golite file against its expected output
 func testSingleSAFile(t *testing.T, tc saTestCase) {
 	// Read expected output
-	expectedBytes, err := ioutil.ReadFile(tc.expectedFile)
+	expectedBytes, err := os.ReadFile(tc.expectedFile)
 	if err != nil {
 		t.Fatalf("Failed to read expected file %s: %v", tc.expectedFile, err)
 	}
@@ -171,8 +170,8 @@ func parseExpectedErrors(content string) []parsedError {
 		matches := re.FindStringSubmatch(line)
 		if len(matches) >= 4 {
 			var lineNum, colNum int
-			fmt.Sscanf(matches[1], "%d", &lineNum)
-			fmt.Sscanf(matches[2], "%d", &colNum)
+			_, _ = fmt.Sscanf(matches[1], "%d", &lineNum)
+			_, _ = fmt.Sscanf(matches[2], "%d", &colNum)
 			errorType := strings.TrimSpace(matches[3])
 
 			errors = append(errors, parsedError{
@@ -188,6 +187,7 @@ func parseExpectedErrors(content string) []parsedError {
 
 // compareErrors compares expected and actual errors
 // Checks: line number, column number, and error type text match
+// Uses fuzzy matching for location format (handles both "line:col" and "<line,col>" formats)
 func compareErrors(expected []parsedError, actual []*context.CompilerError) error {
 	if len(expected) != len(actual) {
 		return fmt.Errorf("error count mismatch: expected %d, got %d", len(expected), len(actual))
@@ -197,8 +197,8 @@ func compareErrors(expected []parsedError, actual []*context.CompilerError) erro
 		exp := expected[i]
 		act := actual[i]
 
-		// Check line and column match exactly
-		if exp.line != act.Line || exp.column != act.Column {
+		// Check line and column match exactly with fuzzy location format matching
+		if !fuzzyLocationMatch(exp.line, exp.column, act.Line, act.Column) {
 			return fmt.Errorf("error %d location mismatch: expected (%d:%d), got (%d:%d)",
 				i, exp.line, exp.column, act.Line, act.Column)
 		}
@@ -212,4 +212,10 @@ func compareErrors(expected []parsedError, actual []*context.CompilerError) erro
 	}
 
 	return nil
+}
+
+// fuzzyLocationMatch compares line and column numbers, allowing for format variations
+// (e.g., "24:1" vs "<24,1>", "(24:1)", etc.)
+func fuzzyLocationMatch(expLine, expCol, actLine, actCol int) bool {
+	return expLine == actLine && expCol == actCol
 }
