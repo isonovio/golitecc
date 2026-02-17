@@ -9,6 +9,19 @@ import (
 	"strings"
 )
 
+var currentRegister int = 0
+var currentLabel int = 0
+
+func NextAvailableLabel() string {
+	currentLabel++
+	return fmt.Sprintf("L%d", currentLabel)
+}
+
+func NextAvalibleRegister() int {
+	currentRegister++
+	return currentRegister
+}
+
 func ResolveInternalTypeInvocationName(name string) string {
 	return fmt.Sprintf("%%struct.%s*", name)
 }
@@ -109,7 +122,7 @@ type FunctionDeclaration struct {
 	retTy      string
 	funcName   string
 	parameters []string
-	block      *BasicBlock
+	block      Block
 }
 
 func (fd *FunctionDeclaration) LLVMDeclaration() string {
@@ -135,15 +148,68 @@ func (fd *FunctionDeclaration) LLVMInvocation() string {
 	return fmt.Sprintf("@%s", fd.funcName)
 }
 
-func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry) *FunctionDeclaration {
+type LabelDeclaration struct {
+	block Block
+}
+
+func NewLabelDeclaration(block Block) *LabelDeclaration {
+	return &LabelDeclaration{block}
+}
+
+func (ld *LabelDeclaration) LLVMDeclaration() string {
+	sb := strings.Builder{}
+	sb.WriteString(ld.block.GetLabel())
+	sb.WriteString(":\n")
+	sb.WriteString(ld.block.String())
+	return sb.String()
+}
+
+func (ld *LabelDeclaration) LLVMInvocation() string {
+	return fmt.Sprintf("br label %%%s\n", ld.block.GetLabel())
+}
+
+func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
+	labelDecls map[string]*LabelDeclaration) *FunctionDeclaration {
 	var retTy string
 	if stDecl.ReturnType == nil {
 		retTy = "void"
 	} else {
 		retTy = ResolveTypeDeclLLVMFromSt(stDecl.ReturnType)
 	}
-	return &FunctionDeclaration{retTy, stDecl.Name,
-		ResolveTypesDeclLLVMFromSt(stDecl.Params), NewBasicBlock()}
+	funcDecl := &FunctionDeclaration{retTy, stDecl.Name,
+		ResolveTypesDeclLLVMFromSt(stDecl.Params), NewBasicBlock(stDecl.Name, NextAvalibleRegister())}
+	ProcessAstStatements(astDecl.Stmts, funcDecl.block, labelDecls)
+	return funcDecl
+}
+
+func ProcessAstStatements(statements []ast.Statement, block Block, labelDecls map[string]*LabelDeclaration) {
+	for _, stmt := range statements {
+		switch stmt := stmt.(type) {
+		case *ast.CondStmt:
+			//Create Then/Else
+			then := NewBasicBlock(NextAvailableLabel(), NextAvalibleRegister())
+			otherwise := NewBasicBlock(NextAvailableLabel(), NextAvalibleRegister())
+
+			//Register these blocks with the printer - May be redundent
+			labelDecls[then.GetLabel()] = NewLabelDeclaration(then)
+			labelDecls[otherwise.GetLabel()] = NewLabelDeclaration(otherwise)
+
+			//Recursively Build on Then/Else
+			ProcessAstStatements(stmt.Then, then, labelDecls)
+			ProcessAstStatements(stmt.Else, otherwise, labelDecls)
+
+			//Add build branches to control block as child.
+			block.AddBranch(stmt, then, otherwise)
+		case *ast.LoopStmt:
+			loop := NewBasicBlock(NextAvailableLabel(), NextAvalibleRegister())
+			labelDecls[loop.GetLabel()] = NewLabelDeclaration(loop)
+			ProcessAstStatements(stmt.Body, loop, labelDecls)
+
+			block.AddLoop(stmt, loop)
+		default:
+			block.AddStatement(stmt)
+		}
+	}
 }
 
 var CMALLOC FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation() + "*", "malloc",
@@ -162,6 +228,7 @@ type ControlFlowGraph struct {
 	TypeDeclarations     map[string]LLVMAccessor
 	VariableDeclarations map[string]LLVMAccessor
 	FunctionDeclarations map[string]*FunctionDeclaration
+	LabelDeclarations    map[string]*LabelDeclaration
 	CFuncDeclarations    map[string]*FunctionDeclaration
 
 	errors []*context.CompilerError
@@ -173,6 +240,7 @@ func NewControlFlowGraph(errors []*context.CompilerError, sourceFilename string,
 		TypeDeclarations:     make(map[string]LLVMAccessor),
 		VariableDeclarations: make(map[string]LLVMAccessor),
 		FunctionDeclarations: make(map[string]*FunctionDeclaration),
+		LabelDeclarations:    make(map[string]*LabelDeclaration),
 		CFuncDeclarations:    make(map[string]*FunctionDeclaration),
 		errors:               errors}
 }
@@ -191,7 +259,8 @@ func (graph *ControlFlowGraph) Exec(program *ast.Program, symbolTable st.SymbolT
 		}
 	}
 	for _, funcDecl := range program.FuncDecls {
-		graph.FunctionDeclarations[funcDecl.Id] = NewFunctionDeclaration(funcDecl, symbolTable.GetFunc(funcDecl.Id))
+		graph.FunctionDeclarations[funcDecl.Id] = NewFunctionDeclaration(funcDecl, symbolTable.GetFunc(funcDecl.Id),
+			graph.LabelDeclarations)
 	}
 	graph.CFuncDeclarations[CMALLOC.funcName] = &CMALLOC
 	graph.CFuncDeclarations[CFREE.funcName] = &CFREE
@@ -213,6 +282,10 @@ func (graph *ControlFlowGraph) String() string {
 		sb.WriteString("\n")
 	}
 	for _, td := range graph.FunctionDeclarations {
+		sb.WriteString(td.LLVMDeclaration())
+		sb.WriteString("\n")
+	}
+	for _, td := range graph.LabelDeclarations {
 		sb.WriteString(td.LLVMDeclaration())
 		sb.WriteString("\n")
 	}
