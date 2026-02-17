@@ -1,0 +1,35 @@
+// extra return
+func main() {
+    return 1;
+}
+
+// missing return
+func f1() bool {}
+
+// missing return value
+func f2() bool {
+    return;
+}
+
+// wrong return value type
+func f3() bool {
+    return 1;
+}
+
+// not returning on all control flow paths
+func f4() bool {
+    if (true) {return false;}
+    for (true) {return false;}
+}
+
+// correct: early return
+func f5() bool {
+    return true;
+    return 1;
+}
+
+// correct: early return
+func f6() bool {
+    if (true) {return true;} else {return false;}
+    return 1;
+}

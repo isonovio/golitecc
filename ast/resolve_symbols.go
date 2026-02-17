@@ -6,6 +6,10 @@ import (
 	"golite/st"
 )
 
+type SymbolProvider interface {
+	ResolveSymbols(table st.SymbolTable, errors []*context.LocalError) []*context.LocalError
+}
+
 func (p *Program) ResolveSymbols(table st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
 	for _, decl := range p.TypeDecls {
 		fields := make(map[string]internal.Type)
@@ -47,7 +51,7 @@ func (p *Program) ResolveSymbols(table st.SymbolTable, errors []*context.LocalEr
 		if decl.RetType != nil {
 			returnType = decl.RetType.GetType()
 		} else {
-			returnType = nil
+			returnType = internal.VOID
 		}
 
 		errors = decl.ResolveSymbols(localTable, errors)

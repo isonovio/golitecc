@@ -8,6 +8,7 @@ const (
 	SYMBOL_RESOLVER
 	NAME_RESOLVER
 	TYPE_RESOLVER
+	RETURN_RESOLVER
 	NONE
 )
 
@@ -23,6 +24,8 @@ func CompilerPhaseString(phase CompilerPhase) string {
 		return "name_resolver"
 	case TYPE_RESOLVER:
 		return "type_resolver"
+	case RETURN_RESOLVER:
+		return "return_resolver"
 	case NONE:
 		return "none"
 	default:

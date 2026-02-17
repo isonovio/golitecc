@@ -61,8 +61,8 @@ func (d *FuncDecl) ResolveNames(st st.SymbolTable, errors []*context.LocalError)
 	for _, decl := range d.VarDecls {
 		errors = decl.ResolveNames(st, errors)
 	}
+	localTable := st.GetFunc(d.Id).LocalTable
 	for _, stmt := range d.Stmts {
-		localTable := st.GetFunc(d.Id).LocalTable
 		errors = stmt.ResolveNames(localTable, errors)
 	}
 	return errors
@@ -136,7 +136,9 @@ func (l *LoopStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError)
 }
 
 func (r *ReturnStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = r.Expr.ResolveNames(st, errors)
+	if r.Expr != nil {
+		errors = r.Expr.ResolveNames(st, errors)
+	}
 	return errors
 }
 

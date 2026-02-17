@@ -2,12 +2,18 @@ package ast
 
 import (
 	"bytes"
+	"golite/context"
+	"golite/internal"
 	"golite/token"
 )
 
 type Statement interface {
 	Node
 	isStatement()
+
+	// resolves whether a statement returns with the correct return type on all paths
+	// returns whether the statement shortcuts the scope
+	ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError)
 }
 
 // ------------ AssignStmt ------------

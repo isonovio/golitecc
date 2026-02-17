@@ -47,10 +47,11 @@ func (d *FuncDecl) ResolveTypes(st st.SymbolTable, errors []*context.LocalError)
 	for _, decl := range d.VarDecls {
 		errors = decl.ResolveTypes(st, errors)
 	}
+	localTable := st.GetFunc(d.Id).LocalTable
 	for _, stmt := range d.Stmts {
-		localTable := st.GetFunc(d.Id).LocalTable
 		errors = stmt.ResolveTypes(localTable, errors)
 	}
+
 	return errors
 }
 
@@ -156,7 +157,9 @@ func (l *LoopStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError)
 }
 
 func (r *ReturnStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = r.Expr.ResolveTypes(st, errors)
+	if r.Expr != nil {
+		errors = r.Expr.ResolveTypes(st, errors)
+	}
 	return errors
 }
 
@@ -192,16 +195,18 @@ func (f *FieldExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError
 	errors = f.Expr.ResolveTypes(st, errors)
 	exprTy := f.Expr.GetType()
 
-	if structTy, ok := exprTy.(*internal.StructPtrType); ok {
-		if fieldTy, ok := st.GetStruct(structTy.Id).Fields[f.Field]; ok {
-			f.Type = fieldTy
-		} else {
-			msg := fmt.Sprintf("type %s has no field %s", structTy.Id, f.Field)
-			errors = append(errors, context.NewLocalError(f.GetToken(), msg))
-		}
-	} else {
+	if structTy, ok := exprTy.(*internal.StructPtrType); !ok {
+		f.Type = internal.VOID
 		msg := fmt.Sprintf("type %s is not a struct pointer", exprTy.String())
 		errors = append(errors, context.NewLocalError(f.GetToken(), msg))
+	} else {
+		if fieldTy, ok := st.GetStruct(structTy.Id).Fields[f.Field]; !ok {
+			f.Type = internal.VOID
+			msg := fmt.Sprintf("type %s has no field %s", structTy.Id, f.Field)
+			errors = append(errors, context.NewLocalError(f.GetToken(), msg))
+		} else {
+			f.Type = fieldTy
+		}
 	}
 	return errors
 }
@@ -222,16 +227,20 @@ func (b *BinaryExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalErro
 	lhsTy := b.Lhs.GetType()
 	rhsTy := b.Rhs.GetType()
 
-	if lhsTy != rhsTy {
+	if !lhsTy.SatisfiedBy(lhsTy) && !rhsTy.SatisfiedBy(rhsTy) {
+		b.Type = internal.VOID
 		err_msg := "binary operator operants type mismatch: " + lhsTy.String() + " != " + rhsTy.String()
 		errors = append(errors, context.NewLocalError(b.GetToken(), err_msg))
-	}
-	if resultTy := internal.BinOpAllowType(b.op, lhsTy); resultTy != nil {
-		b.Type = resultTy
 	} else {
-		err_msg := "binary operator does not allow type: " + internal.BinOpString(b.op) + " " + lhsTy.String()
-		errors = append(errors, context.NewLocalError(b.GetToken(), err_msg))
+		if resultTy, ok := internal.BinOpAllowType(b.op, lhsTy); !ok {
+			b.Type = internal.VOID
+			err_msg := "binary operator does not allow type: " + internal.BinOpString(b.op) + " " + lhsTy.String()
+			errors = append(errors, context.NewLocalError(b.GetToken(), err_msg))
+		} else {
+			b.Type = resultTy
+		}
 	}
+
 	return errors
 }
 
@@ -239,11 +248,12 @@ func (u *UnaryExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError
 	errors = u.Expr.ResolveTypes(st, errors)
 	exprTy := u.Expr.GetType()
 
-	if resultTy := internal.UnOpAllowType(u.op, exprTy); resultTy != nil {
-		u.Type = resultTy
-	} else {
+	if resultTy, ok := internal.UnOpAllowType(u.op, exprTy); !ok {
+		u.Type = internal.VOID
 		err_msg := "unary operator does not allow type: " + internal.UnOpString(u.op) + " " + exprTy.String()
 		errors = append(errors, context.NewLocalError(u.GetToken(), err_msg))
+	} else {
+		u.Type = resultTy
 	}
 	return errors
 }

@@ -81,39 +81,39 @@ func BinOpString(op BinOp) string {
 	}
 }
 
-// if allows, return returnType
-// else, return nil
-func BinOpAllowType(op BinOp, ty Type) Type {
+// returns return type of the expression
+// and whether the expression is valid
+func BinOpAllowType(op BinOp, ty Type) (Type, bool) {
 	switch op {
 	case OR, AND:
 		switch ty.(type) {
 		case *BoolType:
-			return BOOL
+			return BOOL, true
 		default:
-			return nil
+			return VOID, false
 		}
 	case EQ, NEQ:
 		switch ty.(type) {
 		case *IntType:
-			return BOOL
+			return BOOL, true
 		case *StructPtrType:
-			return BOOL
+			return BOOL, true
 		default:
-			return nil
+			return VOID, false
 		}
 	case GT, LT, GE, LE:
 		switch ty.(type) {
 		case *IntType:
-			return BOOL
+			return BOOL, true
 		default:
-			return nil
+			return VOID, false
 		}
 	case PLUS, MINUS, MUL, DIV:
 		switch ty.(type) {
 		case *IntType:
-			return INT
+			return INT, true
 		default:
-			return nil
+			return VOID, false
 		}
 	default:
 		panic("invalid binary operator")
@@ -151,23 +151,23 @@ func UnOpString(op UnOp) string {
 	}
 }
 
-// if allows, return returnType
-// else, return nil
-func UnOpAllowType(op UnOp, ty Type) Type {
+// returns return type of the expression
+// and whether the expression is valid
+func UnOpAllowType(op UnOp, ty Type) (Type, bool) {
 	switch op {
 	case NOT:
 		switch ty.(type) {
 		case *BoolType:
-			return BOOL
+			return BOOL, true
 		default:
-			return nil
+			return VOID, false
 		}
 	case NEG:
 		switch ty.(type) {
 		case *IntType:
-			return INT
+			return INT, true
 		default:
-			return nil
+			return VOID, false
 		}
 	default:
 		panic("invalid unary operator")

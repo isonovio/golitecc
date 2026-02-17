@@ -42,6 +42,22 @@ func (ty *IntType) SatisfiedBy(rval Type) bool {
 	return ty == rval
 }
 
+// ------------ void ------------
+
+const _VOID_TYPE_STR string = "void"
+
+type VoidType struct{}
+
+var VOID = &VoidType{}
+
+func (voidType *VoidType) String() string {
+	return _VOID_TYPE_STR
+}
+func (ty *VoidType) isType() {}
+func (ty *VoidType) SatisfiedBy(rval Type) bool {
+	return false
+}
+
 // ------------ nil ptr ------------
 
 const _NIL_PTR_STR string = "nil"
