@@ -140,7 +140,7 @@ build:
 ## run: run the  application
 .PHONY: run
 run: build
-	./${binary_name} --name-resolve ./benchmarks/good/all.golite
+	./${binary_name} --name-resolve ./benchmarks/binarytree/binarytree.golite
 
 # ==================================================================================== #
 # OPERATIONS
