@@ -65,6 +65,7 @@ type FuncEntry struct {
 	Def        *token.Token
 	Name       string
 	Params     map[string]internal.Type
+	ParamNames []string
 	ReturnType internal.Type
 	LocalTable *LocalTable
 	Scope      SymbolScope
@@ -74,8 +75,8 @@ type FuncEntry struct {
 func (f *FuncEntry) String() string {
 	var out bytes.Buffer
 	out.WriteString("func " + f.Name + "(")
-	for name, ty := range f.Params {
-		out.WriteString(name + " " + ty.String() + ", ")
+	for _, param := range f.ParamNames {
+		out.WriteString(param + " " + f.Params[param].String() + ", ")
 	}
 	if len(f.Params) > 0 {
 		out.WriteString("\b\b")

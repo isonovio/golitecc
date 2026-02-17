@@ -1,6 +1,7 @@
 package sa
 
 import (
+	"golite/ast"
 	"golite/context"
 	"golite/st"
 	"golite/token"
@@ -16,15 +17,16 @@ func NewSymbolResolver(errors []*context.CompilerError) *SymbolResolver {
 	}
 }
 
-func (r *SymbolResolver) Exec(node SymbolProvider) st.SymbolTable {
+func (r *SymbolResolver) Exec(node ast.SymbolProvider) st.SymbolTable {
 	table := st.NewGlobalTable()
-	localErr := node.ResolveSymbols(table)
-	if localErr != nil {
+	errs := make([]*context.LocalError, 0)
+	errs = node.ResolveSymbols(table, errs)
+	for _, err := range errs {
 		err := &context.CompilerError{
-			Line:   localErr.Tok.Line,
-			Column: localErr.Tok.Col,
+			Line:   err.Tok.Line,
+			Column: err.Tok.Col,
 			Phase:  context.SYMBOL_RESOLVER,
-			Msg:    localErr.Msg,
+			Msg:    err.Msg,
 		}
 
 		r.errors = append(r.errors, err)
@@ -44,8 +46,4 @@ func (r *SymbolResolver) NewError(tok token.Token, msg string) {
 		Msg:    msg,
 	}
 	r.errors = append(r.errors, err)
-}
-
-type SymbolProvider interface {
-	ResolveSymbols(table st.SymbolTable) *context.LocalError
 }

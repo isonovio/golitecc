@@ -6,6 +6,7 @@ type vec2 struct {
 var a int;
 var b bool;
 var a int;
+
 func main(argc int, flag bool) *vec2 {
     var v *vec2;
     a = 10;

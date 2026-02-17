@@ -1,0 +1,10 @@
+type vec2 struct {
+    x int;
+    y int;
+};
+
+var x *vec3;
+
+func main(a int, b int) {
+    c = a + b;
+}

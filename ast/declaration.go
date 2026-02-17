@@ -20,7 +20,6 @@ func NewTypeDecl(tok *token.Token, id string, fields []*FieldDecl) *TypeDecl {
 		Fields: fields,
 	}
 }
-func (s *TypeDecl) isDeclaration() {}
 func (s *TypeDecl) String() string {
 	var out bytes.Buffer
 	out.WriteString("type " + s.Id + " struct {\n")
@@ -30,6 +29,10 @@ func (s *TypeDecl) String() string {
 	out.WriteString("}")
 	return out.String()
 }
+func (s *TypeDecl) GetToken() *token.Token {
+	return s.Token
+}
+func (s *TypeDecl) isDeclaration() {}
 
 // ------------ VarDecl ------------
 
@@ -46,7 +49,6 @@ func NewVarDecl(tok *token.Token, ids []string, ty Type) *VarDecl {
 		Ty:    ty,
 	}
 }
-func (v *VarDecl) isDeclaration() {}
 func (v *VarDecl) String() string {
 	var out bytes.Buffer
 	out.WriteString("var ")
@@ -59,6 +61,10 @@ func (v *VarDecl) String() string {
 	out.WriteString(" " + v.Ty.String() + ";")
 	return out.String()
 }
+func (v *VarDecl) GetToken() *token.Token {
+	return v.Token
+}
+func (v *VarDecl) isDeclaration() {}
 
 // ------------ FuncDecl ------------
 
@@ -67,7 +73,7 @@ type FuncDecl struct {
 	Id       string
 	Params   []*FieldDecl
 	RetType  Type
-	Vardecls []*VarDecl
+	VarDecls []*VarDecl
 	Stmts    []Statement
 }
 
@@ -77,11 +83,10 @@ func NewFuncDecl(tok *token.Token, id string, params []*FieldDecl, retType Type,
 		Id:       id,
 		Params:   params,
 		RetType:  retType,
-		Vardecls: vardecls,
+		VarDecls: vardecls,
 		Stmts:    stmts,
 	}
 }
-func (f *FuncDecl) isDeclaration() {}
 func (f *FuncDecl) String() string {
 	var out bytes.Buffer
 	out.WriteString("func " + f.Id + "(")
@@ -96,7 +101,7 @@ func (f *FuncDecl) String() string {
 	} else {
 		out.WriteString(") {\n")
 	}
-	for _, decl := range f.Vardecls {
+	for _, decl := range f.VarDecls {
 		out.WriteString(decl.String() + "\n")
 	}
 	for _, stmt := range f.Stmts {
@@ -105,3 +110,7 @@ func (f *FuncDecl) String() string {
 	out.WriteString("}")
 	return out.String()
 }
+func (f *FuncDecl) GetToken() *token.Token {
+	return f.Token
+}
+func (f *FuncDecl) isDeclaration() {}

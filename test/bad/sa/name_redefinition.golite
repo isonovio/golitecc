@@ -1,0 +1,19 @@
+type vec2 struct {
+    y int;
+    y int;
+};
+
+type vec2 struct {
+    x bool;
+    x bool;
+};
+
+var x int;
+var x bool;
+
+func main(a int, a int, b int) {
+    var a int;
+    var b int;
+}
+
+func main() {}
