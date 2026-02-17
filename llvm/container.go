@@ -126,7 +126,7 @@ func (fd *FunctionDeclaration) LLVMDeclaration() string {
 		decl += fd.block.String()
 		decl += "}"
 	} else {
-		decl += ")\n"
+		decl += ")"
 	}
 	return decl
 }
@@ -152,7 +152,7 @@ var CFREE FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "free",
 	append(make([]string, 0), I8.LLVMInvocation()+"*"), nil}
 var CPRINTF FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "printf",
 	append(make([]string, 0), I8.LLVMInvocation(), "..."), nil}
-var CSCANF FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "printf",
+var CSCANF FunctionDeclaration = FunctionDeclaration{I8.LLVMInvocation(), "scanf",
 	append(make([]string, 0), I8.LLVMInvocation(), "..."), nil}
 
 type ControlFlowGraph struct {
@@ -193,7 +193,10 @@ func (graph *ControlFlowGraph) Exec(program *ast.Program, symbolTable st.SymbolT
 	for _, funcDecl := range program.FuncDecls {
 		graph.FunctionDeclarations[funcDecl.Id] = NewFunctionDeclaration(funcDecl, symbolTable.GetFunc(funcDecl.Id))
 	}
-	graph.CFuncDeclarations = append(graph.CFuncDeclarations, CMALLOC, CFREE, CPRINTF, CSCANF)
+	graph.CFuncDeclarations[CMALLOC.funcName] = &CMALLOC
+	graph.CFuncDeclarations[CFREE.funcName] = &CFREE
+	graph.CFuncDeclarations[CPRINTF.funcName] = &CPRINTF
+	graph.CFuncDeclarations[CSCANF.funcName] = &CSCANF
 }
 
 func (graph *ControlFlowGraph) String() string {
@@ -210,6 +213,10 @@ func (graph *ControlFlowGraph) String() string {
 		sb.WriteString("\n")
 	}
 	for _, td := range graph.FunctionDeclarations {
+		sb.WriteString(td.LLVMDeclaration())
+		sb.WriteString("\n")
+	}
+	for _, td := range graph.CFuncDeclarations {
 		sb.WriteString(td.LLVMDeclaration())
 		sb.WriteString("\n")
 	}
