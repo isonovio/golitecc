@@ -11,33 +11,35 @@ func (p *Program) ResolveSymbols(table st.SymbolTable, errors []*context.LocalEr
 		fields := make(map[string]internal.Type)
 		for _, fieldDecl := range decl.Fields {
 			if _, ok := fields[fieldDecl.Id]; ok {
-				err := context.NewLocalError(*fieldDecl.Token, "field is already defined: "+fieldDecl.Id)
+				err := context.NewLocalError(fieldDecl.GetToken(), "field is already defined: "+fieldDecl.Id)
 				errors = append(errors, err)
 			}
 			fields[fieldDecl.Id] = fieldDecl.Ty.GetType()
 		}
 		if ok := table.AddStruct(decl.Id, decl.Token, fields); !ok {
-			err := context.NewLocalError(*decl.Token, "type is already defined: "+decl.Id)
+			err := context.NewLocalError(decl.GetToken(), "type is already defined: "+decl.Id)
 			errors = append(errors, err)
 		}
 	}
 	for _, decl := range p.VarDecls {
 		for _, id := range decl.Ids {
 			if ok := table.AddVar(id, decl.Token, decl.Ty.GetType()); !ok {
-				err := context.NewLocalError(*decl.Token, "variable ias already defined: "+id)
+				err := context.NewLocalError(decl.GetToken(), "variable is already defined: "+id)
 				errors = append(errors, err)
 			}
 		}
 	}
 	for _, decl := range p.FuncDecls {
 		params := make(map[string]internal.Type)
+		paramNames := make([]string, len(decl.Params))
 		localTable := st.NewLocalTable(table)
-		for _, paramDecl := range decl.Params {
+		for i, paramDecl := range decl.Params {
 			if _, ok := params[paramDecl.Id]; ok {
-				err := context.NewLocalError(*paramDecl.Token, "param is already defined: "+paramDecl.Id)
+				err := context.NewLocalError(paramDecl.GetToken(), "param is already defined: "+paramDecl.Id)
 				errors = append(errors, err)
 			}
 			params[paramDecl.Id] = paramDecl.Ty.GetType()
+			paramNames[i] = paramDecl.Id
 			localTable.AddVar(paramDecl.Id, paramDecl.Token, paramDecl.Ty.GetType())
 		}
 
@@ -50,8 +52,8 @@ func (p *Program) ResolveSymbols(table st.SymbolTable, errors []*context.LocalEr
 
 		errors = decl.ResolveSymbols(localTable, errors)
 
-		if ok := table.AddFunc(decl.Id, decl.Token, params, returnType, localTable); !ok {
-			err := context.NewLocalError(*decl.Token, "function is already defined: "+decl.Id)
+		if ok := table.AddFunc(decl.Id, decl.Token, params, paramNames, returnType, localTable); !ok {
+			err := context.NewLocalError(decl.GetToken(), "function is already defined: "+decl.Id)
 			errors = append(errors, err)
 		}
 	}
@@ -63,7 +65,7 @@ func (d *FuncDecl) ResolveSymbols(table st.SymbolTable, errors []*context.LocalE
 	for _, decl := range d.VarDecls {
 		for _, id := range decl.Ids {
 			if ok := table.AddVar(id, decl.Token, decl.Ty.GetType()); !ok {
-				err := context.NewLocalError(*decl.Token, "variable is already defined: "+id)
+				err := context.NewLocalError(decl.GetToken(), "variable is already defined: "+id)
 				errors = append(errors, err)
 			}
 		}

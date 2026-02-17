@@ -1,0 +1,41 @@
+type vec2 struct {
+    x int;
+    y int;
+};
+
+type vec3 struct {
+    x int;
+    y int;
+    z int;
+};
+
+func main() {}
+
+
+func test(i int, b bool, v *vec2) bool {
+    var v3 *vec3;
+    v3 = new vec2; // assignment mistach
+
+    i = b; // assignment mismatch
+    v = nil; // correct
+    printf("hello %d", b); // print type mismatch
+    printf("hello", i); // print placeholder mismatch
+    scan b; // read type mismatch
+    delete i; // delete type mismatch
+    if(i) {} // condition type is not bool
+    for(i) {} // condition type is not bool
+
+    i = i == b; // binop different types
+    i = b == b; // binop wrong type
+    i = i + i; // correct
+    i = -b; // unary op wrong type
+    b = !b; // correct
+
+    i = (new vec2).x; // correct
+    i = (new vec2).z; // field not existing
+    i = b.z; // not a struct
+
+    b = test(i, b, v); // correct
+    b = test(i, b); // wrong number of arguments
+    b = test(i, b, v3); // arg type mismtach
+}

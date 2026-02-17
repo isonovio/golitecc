@@ -1,5 +1,3 @@
-// use keywords as names
-
 type int struct {
 	int int;
 	func bool;

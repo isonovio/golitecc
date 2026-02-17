@@ -3,6 +3,7 @@ package parser
 import (
 	"fmt"
 	"golite/ast"
+	"golite/internal"
 	"golite/token"
 	"strconv"
 
@@ -260,7 +261,7 @@ func (parser *parserWrapper) ExitExpr(ctx *ExprContext) {
 	for _, rhsCtx := range termCtxs[1:] {
 		_, _, rhsKey := GetTokenInfo(rhsCtx)
 		rhs := parser.nodes[rhsKey].(ast.Expression)
-		lhs = ast.NewBinaryExpr(token.NewToken(line, col), ast.OR, lhs, rhs)
+		lhs = ast.NewBinaryExpr(token.NewToken(line, col), internal.OR, lhs, rhs)
 	}
 	parser.nodes[key] = lhs
 }
@@ -274,7 +275,7 @@ func (parser *parserWrapper) ExitAndTerm(ctx *AndTermContext) {
 	for _, rhsCtx := range termCtxs[1:] {
 		_, _, rhsKey := GetTokenInfo(rhsCtx)
 		rhs := parser.nodes[rhsKey].(ast.Expression)
-		lhs = ast.NewBinaryExpr(token.NewToken(line, col), ast.AND, lhs, rhs)
+		lhs = ast.NewBinaryExpr(token.NewToken(line, col), internal.AND, lhs, rhs)
 	}
 	parser.nodes[key] = lhs
 }
@@ -299,11 +300,11 @@ func (parser *parserWrapper) ExitEqTerm(ctx *EqTermContext) {
 func (parser *parserWrapper) ExitEqOp(ctx *EqOpContext) {
 	line, col, key := GetTokenInfo(ctx)
 
-	var op ast.BinOp
+	var op internal.BinOp
 	if ctx.EQEQ() != nil {
-		op = ast.EQ
+		op = internal.EQ
 	} else if ctx.EXCLEQ() != nil {
-		op = ast.NEQ
+		op = internal.NEQ
 	} else {
 		astPanic(ctx, "unexpected equality operator")
 	}
@@ -331,15 +332,15 @@ func (parser *parserWrapper) ExitRelTerm(ctx *RelTermContext) {
 func (parser *parserWrapper) ExitRelOp(ctx *RelOpContext) {
 	line, col, key := GetTokenInfo(ctx)
 
-	var op ast.BinOp
+	var op internal.BinOp
 	if ctx.GT() != nil {
-		op = ast.GT
+		op = internal.GT
 	} else if ctx.GTEQ() != nil {
-		op = ast.GE
+		op = internal.GE
 	} else if ctx.LT() != nil {
-		op = ast.LT
+		op = internal.LT
 	} else if ctx.LTEQ() != nil {
-		op = ast.LE
+		op = internal.LE
 	} else {
 		astPanic(ctx, "unexpected relational operator")
 	}
@@ -367,11 +368,11 @@ func (parser *parserWrapper) ExitAddTerm(ctx *AddTermContext) {
 func (parser *parserWrapper) ExitAddOp(ctx *AddOpContext) {
 	line, col, key := GetTokenInfo(ctx)
 
-	var op ast.BinOp
+	var op internal.BinOp
 	if ctx.PLUS() != nil {
-		op = ast.PLUS
+		op = internal.PLUS
 	} else if ctx.MINUS() != nil {
-		op = ast.MINUS
+		op = internal.MINUS
 	} else {
 		astPanic(ctx, "unexpected additive operator")
 	}
@@ -399,11 +400,11 @@ func (parser *parserWrapper) ExitMultTerm(ctx *MultTermContext) {
 func (parser *parserWrapper) ExitMultOp(ctx *MultOpContext) {
 	line, col, key := GetTokenInfo(ctx)
 
-	var op ast.BinOp
+	var op internal.BinOp
 	if ctx.ASTERISK() != nil {
-		op = ast.MUL
+		op = internal.MUL
 	} else if ctx.FSLASH() != nil {
-		op = ast.DIV
+		op = internal.DIV
 	} else {
 		astPanic(ctx, "unexpected multiplicative operator")
 	}
@@ -419,9 +420,9 @@ func (parser *parserWrapper) ExitUnaryTerm(ctx *UnaryTermContext) {
 	expr := parser.nodes[exprKey].(ast.Expression)
 
 	if ctx.EXCL() != nil {
-		parser.nodes[key] = ast.NewUnaryExpr(token.NewToken(line, col), ast.NOT, expr)
+		parser.nodes[key] = ast.NewUnaryExpr(token.NewToken(line, col), internal.NOT, expr)
 	} else if ctx.MINUS() != nil {
-		parser.nodes[key] = ast.NewUnaryExpr(token.NewToken(line, col), ast.NEG, expr)
+		parser.nodes[key] = ast.NewUnaryExpr(token.NewToken(line, col), internal.NEG, expr)
 	} else {
 		parser.nodes[key] = expr
 	}

@@ -17,6 +17,12 @@ func (p *Program) ResolveNames(st st.SymbolTable, errors []*context.LocalError) 
 	for _, decl := range p.FuncDecls {
 		errors = decl.ResolveNames(st, errors)
 	}
+
+	if entry := st.GetFunc("main"); entry == nil {
+		msg := "main function not found"
+		errors = append(errors, context.NewLocalError(p.Token, msg))
+	}
+
 	return errors
 }
 
@@ -35,6 +41,17 @@ func (d *VarDecl) ResolveNames(st st.SymbolTable, errors []*context.LocalError) 
 }
 
 func (d *FuncDecl) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
+	if d.Id == "main" {
+		if len(d.Params) != 0 {
+			msg := "main function cannot have parameters"
+			errors = append(errors, context.NewLocalError(d.Params[0].GetToken(), msg))
+		}
+		if d.RetType != nil {
+			msg := "main function cannot have return type"
+			errors = append(errors, context.NewLocalError(d.RetType.GetToken(), msg))
+		}
+	}
+
 	for _, param := range d.Params {
 		errors = param.ResolveNames(st, errors)
 	}
@@ -63,7 +80,7 @@ func (t *BoolType) ResolveNames(st st.SymbolTable, errors []*context.LocalError)
 
 func (s *StructPtrType) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
 	if entry := st.GetStruct(s.id); entry == nil {
-		err := context.NewLocalError(*s.Token, "struct is not defined: "+s.id)
+		err := context.NewLocalError(s.Token, "struct is not defined: "+s.id)
 		errors = append(errors, err)
 	}
 	return errors
@@ -132,7 +149,7 @@ func (i *InvocStmt) ResolveNames(st st.SymbolTable, errors []*context.LocalError
 
 func (i *InvocExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
 	if entry := st.GetFunc(i.Fn); entry == nil {
-		errors = append(errors, context.NewLocalError(*i.Token, "function is not defined: "+i.Fn))
+		errors = append(errors, context.NewLocalError(i.GetToken(), "function is not defined: "+i.Fn))
 	}
 	for _, arg := range i.Args {
 		errors = arg.ResolveNames(st, errors)
@@ -147,14 +164,14 @@ func (f *FieldExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError
 
 func (n *NewptrExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
 	if entry := st.GetStruct(n.Ty); entry == nil {
-		errors = append(errors, context.NewLocalError(*n.Token, "type is not defined: "+n.Ty))
+		errors = append(errors, context.NewLocalError(n.GetToken(), "type is not defined: "+n.Ty))
 	}
 	return errors
 }
 
 func (v *VarExpr) ResolveNames(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
 	if entry := st.GetVar(v.Id); entry == nil {
-		errors = append(errors, context.NewLocalError(*v.Token, "variable is not defined: "+v.Id))
+		errors = append(errors, context.NewLocalError(v.GetToken(), "variable is not declared: "+v.Id))
 	}
 	return errors
 }

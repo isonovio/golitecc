@@ -1,4 +1,6 @@
-package ast
+package internal
+
+// ------------ binary ------------
 
 type BinOp int
 
@@ -79,6 +81,47 @@ func BinOpString(op BinOp) string {
 	}
 }
 
+// if allows, return returnType
+// else, return nil
+func BinOpAllowType(op BinOp, ty Type) Type {
+	switch op {
+	case OR, AND:
+		switch ty.(type) {
+		case *BoolType:
+			return BOOL
+		default:
+			return nil
+		}
+	case EQ, NEQ:
+		switch ty.(type) {
+		case *IntType:
+			return BOOL
+		case *StructPtrType:
+			return BOOL
+		default:
+			return nil
+		}
+	case GT, LT, GE, LE:
+		switch ty.(type) {
+		case *IntType:
+			return BOOL
+		default:
+			return nil
+		}
+	case PLUS, MINUS, MUL, DIV:
+		switch ty.(type) {
+		case *IntType:
+			return INT
+		default:
+			return nil
+		}
+	default:
+		panic("invalid binary operator")
+	}
+}
+
+// ------------ unary ------------
+
 type UnOp int
 
 const (
@@ -103,6 +146,29 @@ func UnOpString(op UnOp) string {
 		return "!"
 	case NEG:
 		return "-"
+	default:
+		panic("invalid unary operator")
+	}
+}
+
+// if allows, return returnType
+// else, return nil
+func UnOpAllowType(op UnOp, ty Type) Type {
+	switch op {
+	case NOT:
+		switch ty.(type) {
+		case *BoolType:
+			return BOOL
+		default:
+			return nil
+		}
+	case NEG:
+		switch ty.(type) {
+		case *IntType:
+			return INT
+		default:
+			return nil
+		}
 	default:
 		panic("invalid unary operator")
 	}
