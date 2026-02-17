@@ -78,6 +78,7 @@ var I32 = &BuiltInDecl{"i32"}
 var I16 = &BuiltInDecl{"i16"}
 var I8 = &BuiltInDecl{"i8"}
 var I1 = &BuiltInDecl{"i1"}
+var VOID = &BuiltInDecl{"void"}
 
 func (d *BuiltInDecl) LLVMDeclaration() string {
 	return d.llvmName
@@ -92,7 +93,7 @@ func (d *StructDecl) LLVMDeclaration() string {
 }
 
 func (d *StructDecl) LLVMInvocation() string {
-	return fmt.Sprintf("%s", d.formattedName)
+	return fmt.Sprintf("%s*", d.formattedName)
 }
 
 func NewStructDecl(structEntry *st.StructEntry) *StructDecl {

@@ -140,7 +140,7 @@ func TestStructDeclLLVMStrings(t *testing.T) {
 		t.Fatalf("LLVMDeclaration() = %q, want %q", got, declaration)
 	}
 
-	invocation := "%struct.Point"
+	invocation := "%struct.Point*"
 	if got := decl.LLVMInvocation(); got != invocation {
 		t.Fatalf("LLVMInvocation() = %q, want %q", got, invocation)
 	}

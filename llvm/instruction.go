@@ -42,6 +42,7 @@ func (i LoadInstruction) String() string {
 // StoreInstruction
 //
 //	Take sourceTy and sourceValue (literal or reg) and store
+//	<a href="https://llvm.org/docs/LangRef.html#store-instruction">source</a>
 type StoreInstruction struct {
 	sourceTy    LLVMAccessor
 	sourceValue LLVMAccessor
@@ -61,14 +62,7 @@ type AllocaInstruction struct {
 
 func (i AllocaInstruction) isInstruction() {}
 func (i AllocaInstruction) String() string {
-	str := fmt.Sprintf("%s = alloca %s", i.destReg.LLVMInvocation(), i.destTy.LLVMInvocation())
-	switch i.destTy.(type) {
-	case *BuiltInDecl:
-		//Do nothing
-	default:
-		str += "*"
-	}
-	return str
+	return fmt.Sprintf("%s = alloca %s", i.destReg.LLVMInvocation(), i.destTy.LLVMInvocation())
 }
 
 type ArithmeticInstruction struct {
@@ -106,7 +100,7 @@ type ReturnInstruction struct {
 func (i ReturnInstruction) isInstruction() {}
 func (i ReturnInstruction) String() string {
 	if i.returnType.LLVMInvocation() == "void" {
-		return fmt.Sprintf("return %s", i.returnType.LLVMInvocation())
+		return fmt.Sprintf("ret %s", i.returnType.LLVMInvocation())
 	}
 	return fmt.Sprintf("ret %s %s", i.returnType.LLVMInvocation(), i.returnValue.LLVMInvocation())
 }

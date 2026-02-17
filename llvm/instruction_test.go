@@ -606,7 +606,7 @@ func TestLoadInstruction_String(t *testing.T) {
 					ty:  point2D,
 				},
 			},
-			want: "%reslt = load %struct.Point2D, %struct.Point2D* %r1",
+			want: "%reslt = load %struct.Point2D*, %struct.Point2D** %r1",
 		},
 	}
 	for _, tt := range tests {
@@ -674,7 +674,25 @@ func TestReturnInstruction_String(t *testing.T) {
 		fields fields
 		want   string
 	}{
-		// TODO: Add test cases.
+		{
+			name: "Return value",
+			fields: fields{
+				returnValue: &Register{
+					reg: "%pythons",
+					ty:  I64,
+				},
+				returnType: I64,
+			},
+			want: "ret i64 %pythons",
+		},
+		{
+			name: "Return Void",
+			fields: fields{
+				returnValue: nil,
+				returnType:  VOID,
+			},
+			want: "ret void",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -698,7 +716,23 @@ func TestReturnInstruction_isInstruction(t *testing.T) {
 		name   string
 		fields fields
 	}{
-		// TODO: Add test cases.
+		{
+			name: "Return value",
+			fields: fields{
+				returnValue: &Register{
+					reg: "%pythons",
+					ty:  I64,
+				},
+				returnType: I64,
+			},
+		},
+		{
+			name: "Return Void",
+			fields: fields{
+				returnValue: nil,
+				returnType:  VOID,
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -712,6 +746,11 @@ func TestReturnInstruction_isInstruction(t *testing.T) {
 }
 
 func TestStoreInstruction_String(t *testing.T) {
+	point2D := &StructDecl{
+		StructEntry:   nil,
+		formattedName: "%struct.Point2D",
+		Types:         []string{},
+	}
 	type fields struct {
 		sourceTy    LLVMAccessor
 		sourceValue LLVMAccessor
@@ -722,7 +761,51 @@ func TestStoreInstruction_String(t *testing.T) {
 		fields fields
 		want   string
 	}{
-		// TODO: Add test cases.
+		{
+			name: "Store Literal Value",
+			fields: fields{
+				sourceTy: I64,
+				sourceValue: &Literal{
+					lit: "10",
+					ty:  I64,
+				},
+				destReg: &Register{
+					reg: "%r2",
+					ty:  I64,
+				},
+			},
+			want: "store i64 10, i64* %r2",
+		},
+		{
+			name: "Store Register Value",
+			fields: fields{
+				sourceTy: I64,
+				sourceValue: &Register{
+					reg: "%r1",
+					ty:  I64,
+				},
+				destReg: &Register{
+					reg: "%r2",
+					ty:  I64,
+				},
+			},
+			want: "store i64 %r1, i64* %r2",
+		},
+		{
+			name: "Store Struct Value",
+			fields: fields{
+				sourceTy: point2D,
+				sourceValue: &Register{
+					reg: "%r2",
+					ty:  point2D,
+				},
+				destReg: &Register{
+					reg: "%r3",
+					ty:  point2D,
+				},
+			},
+			want: "store %struct.Point2D* %r2, %struct.Point2D** %r3",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -748,7 +831,20 @@ func TestStoreInstruction_isInstruction(t *testing.T) {
 		name   string
 		fields fields
 	}{
-		// TODO: Add test cases.
+		{
+			name: "Store Register Value",
+			fields: fields{
+				sourceTy: I64,
+				sourceValue: &Register{
+					reg: "%r1",
+					ty:  I64,
+				},
+				destReg: &Register{
+					reg: "%r2",
+					ty:  I64,
+				},
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
