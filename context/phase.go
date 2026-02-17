@@ -9,6 +9,7 @@ const (
 	NAME_RESOLVER
 	TYPE_RESOLVER
 	RETURN_RESOLVER
+	LLVM
 	NONE
 )
 
@@ -26,6 +27,8 @@ func CompilerPhaseString(phase CompilerPhase) string {
 		return "type_resolver"
 	case RETURN_RESOLVER:
 		return "return_resolver"
+	case LLVM:
+		return "llvm"
 	case NONE:
 		return "none"
 	default:
