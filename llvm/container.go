@@ -86,8 +86,8 @@ var I8 = &BuiltInDecl{"i8"}
 var I8Star = &BuiltInDecl{"i8*"}
 var I1 = &BuiltInDecl{"i1"}
 var VOID = &BuiltInDecl{"void"}
-var NULL = &BuiltInDecl{"NULL"}
-var NULLPTR = &Register{reg: "null", ty: NULL}
+var PTR = &BuiltInDecl{"prt"}
+var NULLPTR = &Register{reg: "null", ty: PTR}
 
 func (d *BuiltInDecl) LLVMDeclaration() string {
 	return d.llvmName
@@ -251,13 +251,19 @@ type StringConstantDeclaration struct {
 }
 
 func NewStringConstantDeclaration(cstring string, name string) *StringConstantDeclaration {
-	return &StringConstantDeclaration{reformatCString(cstring), len(cstring), name}
+	cstring, i := reformatCString(cstring)
+	return &StringConstantDeclaration{cstring, i, name}
 }
-func reformatCString(cstring string) string {
-	cstring = strings.Replace(cstring, "\n", "\\0A", -1)
+func reformatCString(cstring string) (string, int) {
+	var init int = len(cstring)
+	var delta int = 0
+	var tmp int = 0
+	cstring = strings.Replace(cstring, "\\n", "\\0A", -1)
+	tmp = len(cstring)
 	cstring = strings.Replace(cstring, "%d", "%ld", -1)
+	delta += len(cstring) - tmp
 	cstring += "\\00"
-	return cstring
+	return cstring, delta + init + 1
 }
 func (ld *StringConstantDeclaration) LLVMDeclaration() string {
 	return fmt.Sprintf("%s = private unnamed_addr constant [%d x %s] c\"%s\", align 1",
@@ -311,10 +317,14 @@ func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
 	for _, register := range funcDecl.variableDeclarations {
 		funcDecl.block.AddInstruction(NewAllocaInstruction(register))
 	}
+
+	//Block should now refer to func exit pt.
 	block := ProcessAstStatements(astDecl.Stmts, funcDecl.block, labelDecls, program, funcDecl)
-	if funcDecl.retTy == VOID {
-		block.AddInstruction(NewReturnInstruction(NULLPTR))
-	}
+
+	var retReg = NewRegister(program.NextAvailableRegister(), funcDecl.returnAddress.GetType())
+	block.AddInstruction(NewStoreInstruction(retReg, funcDecl.returnAddress))
+	block.AddInstruction(NewReturnInstruction(retReg))
+
 	return funcDecl
 }
 

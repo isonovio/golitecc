@@ -18,6 +18,7 @@ type Args struct {
 }
 
 func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
+
 	LEXER := lexer.NewLexer(args.InputSourcePath)
 	if args.ShowTokens {
 		LEXER.ShowTokens()

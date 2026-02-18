@@ -88,8 +88,13 @@ type StoreInstruction struct {
 
 func (i StoreInstruction) isInstruction() {}
 func (i StoreInstruction) String() string {
+	var pointerWrapper string = i.destReg.GetType().LLVMInvocation()
+	switch i.destReg.GetType().(type) {
+	case *StructDecl:
+		pointerWrapper = i.destReg.GetType().LLVMInvocation()
+	}
 	return fmt.Sprintf("store %s %s, %s* %s", i.sourceTy.LLVMInvocation(), i.sourceValue.LLVMInvocation(),
-		i.sourceTy.LLVMInvocation(), i.destReg.LLVMInvocation())
+		pointerWrapper, i.destReg.LLVMInvocation())
 }
 func NewStoreInstruction(targetReg Memory, sourceReg Memory) *StoreInstruction {
 	return &StoreInstruction{

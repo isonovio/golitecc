@@ -92,6 +92,8 @@ func (graph *Program) GetErrors() []*context.CompilerError {
 }
 
 func (graph *Program) Exec(program *ast.Program) {
+	var read = NewStringConstantDeclaration("%d", "@.read")
+	graph.ConstantStrings[read.name] = read
 	for _, typeDecl := range program.TypeDecls {
 		graph.TypeDeclarations[typeDecl.Id] = NewStructDecl(graph.symbolTable.GetStruct(typeDecl.Id), graph.TypeDeclarations)
 	}

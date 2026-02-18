@@ -96,11 +96,7 @@ func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName
 			destReg = funcName.variableDeclarations[st.Lval.String()]
 		}
 		memory := ResolveExpr(st.Rval, program, b, funcName)
-		b.instructions = append(b.instructions, &StoreInstruction{
-			sourceTy:    memory.GetType(),
-			sourceValue: memory,
-			destReg:     destReg,
-		})
+		b.instructions = append(b.instructions, NewStoreInstruction(destReg, memory))
 		return b
 	case *ast.ReturnStmt:
 		memory := ResolveExpr(st.Expr, program, b, funcName)
@@ -236,10 +232,7 @@ func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, functionD
 			nextTarget = nil
 		}
 	case *ast.NilLit:
-		nextTarget = &Literal{
-			lit: exp.String(),
-			ty:  NULL,
-		}
+		nextTarget = NULLPTR
 	case *ast.IntLit:
 		nextTarget = &Literal{
 			lit: exp.String(),
