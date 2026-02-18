@@ -20,6 +20,13 @@ const (
 	Not
 	Xor
 	Neg
+
+	Gt
+	Gte
+	Lt
+	Lte
+	Eq
+	Neq
 )
 
 var operandName = map[Operand]string{
@@ -34,6 +41,13 @@ var operandName = map[Operand]string{
 	Not:  "not",
 	Xor:  "xor",
 	Neg:  "neg",
+
+	Gt:  "sgt",
+	Gte: "sge",
+	Lt:  "glt",
+	Lte: "sle",
+	Eq:  "eq",
+	Neq: "neq",
 }
 
 type Instruction interface {
@@ -255,28 +269,29 @@ func (i NotInstruction) String() string {
 	return fmt.Sprintf("; To be implemented NOT inst")
 }
 
-type UnaryBooleanInstruction struct {
+type BooleanInstruction struct {
 	boOp    Operand
 	destReg Memory
 	ty      LLVMAccessor
 	op1     Memory
+	op2     Memory
 }
 
-func (i UnaryBooleanInstruction) isInstruction() {}
-func (i UnaryBooleanInstruction) String() string {
+func (i BooleanInstruction) isInstruction() {}
+func (i BooleanInstruction) String() string {
 	var str string
 	if i.boOp == Not {
 		str = fmt.Sprintf("%s = atomicrmw %s %s* %s, %s* %s 	; Yields NOT in %s. atomicrmw is returns the previous value.",
 			i.destReg.LLVMDeclaration(), operandName[i.boOp], i.ty.LLVMInvocation(), i.op1.LLVMInvocation(),
-			i.ty.LLVMInvocation(), i.op1.LLVMInvocation(), i.op1.LLVMInvocation())
+			i.ty.LLVMInvocation(), i.op2.LLVMInvocation(), i.op2.LLVMInvocation())
 	} else {
 		str = fmt.Sprintf("%s = %s %s %s, %s 1	; Yields the inverse of target",
-			i.destReg.LLVMDeclaration(), operandName[Mul], i.op1.GetType().LLVMInvocation(), i.op1.LLVMInvocation(),
-			i.op1.GetType().LLVMInvocation())
+			i.destReg.LLVMDeclaration(), operandName[Mul], i.op1.GetType().LLVMInvocation(), i.op2.LLVMInvocation(),
+			i.op2.GetType().LLVMInvocation())
 	}
 	return str
 }
-func NewUnaryBooleanInstruction(boolOp internal.UnOp, destReg Memory, op1 Memory) *UnaryBooleanInstruction {
+func NewUnaryBooleanInstruction(boolOp internal.UnOp, destReg Memory, op1 Memory) *BooleanInstruction {
 	var boOp Operand
 	switch boolOp {
 	case internal.NOT:
@@ -284,12 +299,68 @@ func NewUnaryBooleanInstruction(boolOp internal.UnOp, destReg Memory, op1 Memory
 	case internal.NEG:
 		boOp = Neg
 	default:
-		panic("Not a unary bool op")
+		panic("Not a bool op")
 	}
-	return &UnaryBooleanInstruction{
+	return &BooleanInstruction{
 		boOp:    boOp,
 		destReg: destReg,
 		ty:      destReg.GetType(),
 		op1:     op1,
+		op2:     op1,
 	}
+}
+
+type ICMPInstruction struct {
+	condition Operand
+	condLhs   Memory
+	condRhs   Memory
+	destReg   Memory
+}
+
+func (i ICMPInstruction) isInstruction() {}
+func (i ICMPInstruction) String() string {
+	return fmt.Sprintf("%s = icmp %s %s %s, %s %s",
+		i.destReg.LLVMInvocation(), operandName[i.condition], i.condLhs.GetType().LLVMInvocation(),
+		i.condLhs.LLVMInvocation(), i.condRhs.GetType().LLVMInvocation(), i.condRhs.LLVMInvocation())
+}
+func NewICMPInstruction(condition internal.BinOp, destReg Memory, lhs Memory, rhs Memory) *ICMPInstruction {
+	var cond Operand
+	switch condition {
+	case internal.NEQ:
+		cond = Neq
+	case internal.EQ:
+		cond = Eq
+	case internal.LE:
+		cond = Lte
+	case internal.GT:
+		cond = Gt
+	case internal.GE:
+		cond = Gte
+	case internal.LT:
+		cond = Lt
+	default:
+		panic("unhandled default case")
+	}
+	return &ICMPInstruction{cond, lhs, rhs, destReg}
+}
+
+type BranchInstruction struct {
+	lhs        Block
+	rhs        Block
+	comparison Memory
+}
+
+func (i BranchInstruction) isInstruction() {}
+func (i BranchInstruction) String() string {
+	if i.rhs == nil {
+		return fmt.Sprintf("br label %s", i.lhs.GetLabel())
+	}
+	return fmt.Sprintf("br %s %s, label %s, label %s",
+		I1.LLVMInvocation(), i.comparison.LLVMInvocation(), i.lhs.GetLabel(), i.rhs.GetLabel())
+}
+func NewBranchInstruction(comparison Memory, lhs Block, rhs Block) *BranchInstruction {
+	return &BranchInstruction{lhs, rhs, comparison}
+}
+func NewDirectBranchInstruction(next Block) *BranchInstruction {
+	return &BranchInstruction{next, nil, nil}
 }

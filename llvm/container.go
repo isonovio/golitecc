@@ -232,7 +232,7 @@ func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
 		ResolveFunctionVariableDeclarations(astDecl, program),
 		NewBasicBlock(stDecl.Name)}
 	for _, register := range funcDecl.variableDeclarations {
-		funcDecl.block.AddInstruction(register)
+		funcDecl.block.AddInstruction(NewAllocaInstruction(register))
 	}
 	ProcessAstStatements(astDecl.Stmts, funcDecl.block, labelDecls, program, funcDecl)
 	return funcDecl
@@ -253,31 +253,17 @@ func ResolveFunctionVariableDeclarations(funcDecl *ast.FuncDecl, program *Progra
 }
 
 func ProcessAstStatements(statements []ast.Statement, block Block, labelDecls map[string]*LabelDeclaration, program *Program, funcName *FunctionDeclaration) {
+	var currentBlock Block = block
 	for _, stmt := range statements {
 		switch stmt := stmt.(type) {
-		case *ast.CondStmt:
-			//Create Then/Else
-			then := NewBasicBlock(program.NextAvailableLabel())
-			otherwise := NewBasicBlock(program.NextAvailableLabel())
-
-			//Register these blocks with the printer - May be redundent
-			labelDecls[then.GetLabel()] = NewLabelDeclaration(then)
-			labelDecls[otherwise.GetLabel()] = NewLabelDeclaration(otherwise)
-
-			//Recursively Build on Then/Else
-			ProcessAstStatements(stmt.Then, then, labelDecls, program, funcName)
-			ProcessAstStatements(stmt.Else, otherwise, labelDecls, program, funcName)
-
-			//Add build branches to control block as child.
-			block.AddBranch(stmt, then, otherwise, program, funcName)
 		case *ast.LoopStmt:
 			loop := NewBasicBlock(program.NextAvailableLabel())
 			labelDecls[loop.GetLabel()] = NewLabelDeclaration(loop)
 			ProcessAstStatements(stmt.Body, loop, labelDecls, program, funcName)
 
-			block.AddLoop(stmt, loop, program, funcName)
+			currentBlock.AddLoop(stmt, loop, program, funcName)
 		default:
-			block.AddStatement(stmt, program, funcName)
+			currentBlock = currentBlock.AddStatement(stmt, program, funcName)
 		}
 	}
 }

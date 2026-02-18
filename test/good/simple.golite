@@ -4,6 +4,11 @@ func abs() int {
         z = 1;
     } else {
         z = 2;
+        if (z == 2) {
+            return z;
+        } else {
+            return z/100;
+        }
     }
 
     return 0;

@@ -16,8 +16,8 @@ type Block interface {
 
 	AddChild(Block)
 	AddParent(Block)
-	AddStatement(ast.Statement, *Program, *FunctionDeclaration)
-	AddInstruction(register *Register)
+	AddStatement(ast.Statement, *Program, *FunctionDeclaration) Block
+	AddInstruction(instruction Instruction)
 	AddBranch(stmt *ast.CondStmt, then Block, otherwise Block, program *Program, funcName *FunctionDeclaration)
 	AddLoop(stmt *ast.LoopStmt, loop Block, program *Program, funcName *FunctionDeclaration)
 }
@@ -76,15 +76,15 @@ func (b *BasicBlock) AddChild(child Block) {
 	child.AddParent(b)
 }
 
-func (b *BasicBlock) AddInstruction(register *Register) {
-	b.instructions = append(b.instructions, NewAllocaInstruction(register))
+func (b *BasicBlock) AddInstruction(instruction Instruction) {
+	b.instructions = append(b.instructions, instruction)
 }
 
 func (b *BasicBlock) AddParent(parent Block) {
 	b.parents = append(b.parents, parent)
 }
 
-func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName *FunctionDeclaration) {
+func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName *FunctionDeclaration) Block {
 	b.statements = append(b.statements, stmt)
 	switch st := stmt.(type) {
 	case *ast.AssignStmt:
@@ -94,11 +94,36 @@ func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName
 			sourceValue: memory,
 			destReg:     funcName.variableDeclarations[st.Lval.String()],
 		})
+		return b
 	case *ast.ReturnStmt:
 		memory := ResolveExpr(st.Expr, program, b, funcName)
 		b.instructions = append(b.instructions, NewReturnInstruction(memory))
-	}
+		return b
+	case *ast.CondStmt:
+		//Create Then/Else
+		then := NewBasicBlock(program.NextAvailableLabel())
+		otherwise := NewBasicBlock(program.NextAvailableLabel())
 
+		//Register these blocks with the printer - May be redundant
+		program.LabelDeclarations[then.GetLabel()] = NewLabelDeclaration(then)
+		program.LabelDeclarations[otherwise.GetLabel()] = NewLabelDeclaration(otherwise)
+
+		//Recursively Build on Then/Else
+		ProcessAstStatements(st.Then, then, program.LabelDeclarations, program, funcName)
+		ProcessAstStatements(st.Else, otherwise, program.LabelDeclarations, program, funcName)
+
+		exit := NewBasicBlock(program.NextAvailableLabel())
+		program.LabelDeclarations[exit.GetLabel()] = NewLabelDeclaration(exit)
+		then.AddInstruction(NewDirectBranchInstruction(exit))
+		otherwise.AddInstruction(NewDirectBranchInstruction(exit))
+
+		//Add build branches to control block as child.
+		b.AddBranch(st, then, otherwise, program, funcName)
+		memory := ResolveExpr(st.Cond, program, b, funcName)
+		b.instructions = append(b.instructions, NewBranchInstruction(memory, then, otherwise))
+		return exit
+	}
+	return b
 }
 
 // ResolveExpr
@@ -114,7 +139,14 @@ func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, name *Fun
 			reg: program.NextAvailableRegister(),
 			ty:  ResolveTypeDeclLLVMFromSt(exp.Type, program.TypeDeclarations),
 		}
-		b.instructions = append(b.instructions, NewArithmeticInstruction(exp.GetBinOp(), nextTarget, lhs, rhs))
+		var instruction Instruction
+		if exp.GetBinOp() == internal.PLUS || exp.GetBinOp() == internal.MINUS ||
+			exp.GetBinOp() == internal.MUL || exp.GetBinOp() == internal.DIV {
+			instruction = NewArithmeticInstruction(exp.GetBinOp(), nextTarget, lhs, rhs)
+		} else {
+			instruction = NewICMPInstruction(exp.GetBinOp(), nextTarget, lhs, rhs)
+		}
+		b.instructions = append(b.instructions, instruction)
 	case *ast.UnaryExpr:
 		lhs := ResolveExpr(exp.Expr, program, b, name)
 		nextTarget = &Register{
