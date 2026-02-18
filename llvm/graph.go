@@ -88,11 +88,18 @@ func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName
 	b.statements = append(b.statements, stmt)
 	switch st := stmt.(type) {
 	case *ast.AssignStmt:
+		var destReg Memory = funcName.variableDeclarations[st.Lval.String()]
+		switch st.Lval.(type) {
+		case *ast.FieldExpr:
+			destReg = ResolveExpr(st.Lval, program, b, funcName)
+		default:
+			destReg = funcName.variableDeclarations[st.Lval.String()]
+		}
 		memory := ResolveExpr(st.Rval, program, b, funcName)
 		b.instructions = append(b.instructions, &StoreInstruction{
 			sourceTy:    memory.GetType(),
 			sourceValue: memory,
-			destReg:     funcName.variableDeclarations[st.Lval.String()],
+			destReg:     destReg,
 		})
 		return b
 	case *ast.ReturnStmt:
@@ -201,6 +208,35 @@ func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, name *Fun
 			variable = name.variableDeclarations[exp.Id]
 		}
 		b.instructions = append(b.instructions, NewLoadInstruction(nextTarget, variable))
+	case *ast.NewptrExpr:
+		mallocTarget := &Register{
+			reg: program.NextAvailableRegister(),
+			ty:  I8Star,
+		}
+		b.instructions = append(b.instructions, NewCallMallocInstruction(program.TypeDeclarations[exp.Ty], mallocTarget))
+		bitcastTarget := &Register{
+			reg: program.NextAvailableRegister(),
+			ty:  ResolveTypeDeclLLVMFromSt(exp.Type, program.TypeDeclarations),
+		}
+		b.instructions = append(b.instructions, NewBitcastInstruction(bitcastTarget, mallocTarget))
+		nextTarget = bitcastTarget
+	case *ast.FieldExpr:
+		nextTarget = &Register{
+			reg: program.NextAvailableRegister(),
+			ty:  ResolveTypeDeclLLVMFromSt(exp.Type, program.TypeDeclarations),
+		}
+		var field *Register
+		obj, ok := name.parameters[exp.Field]
+		if !ok {
+			obj, ok := name.variableDeclarations[exp.Field]
+			if !ok {
+				//TODO: Build Recursive Lookup here for fields
+			}
+			field = obj
+		} else {
+			field = obj
+		}
+		nextTarget = field
 	case *ast.NilLit:
 		nextTarget = &Literal{
 			lit: exp.String(),

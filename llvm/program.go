@@ -12,7 +12,7 @@ type Program struct {
 	SourceFilename string
 	TargetTriplet  string
 
-	TypeDeclarations     map[string]LLVMAccessor
+	TypeDeclarations     map[string]*StructDecl
 	VariableDeclarations map[string]*GlobalVariable
 	FunctionDeclarations map[string]*FunctionDeclaration
 	LabelDeclarations    map[string]*LabelDeclaration
@@ -31,7 +31,7 @@ type Program struct {
 func NewProgram(errors []*context.CompilerError, sourceFilename string, targetTriplet string, symbolTable st.SymbolTable) *Program {
 	return &Program{SourceFilename: sourceFilename,
 		TargetTriplet:        targetTriplet,
-		TypeDeclarations:     make(map[string]LLVMAccessor),
+		TypeDeclarations:     make(map[string]*StructDecl),
 		VariableDeclarations: make(map[string]*GlobalVariable),
 		FunctionDeclarations: make(map[string]*FunctionDeclaration),
 		LabelDeclarations:    make(map[string]*LabelDeclaration),

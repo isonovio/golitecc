@@ -32,8 +32,7 @@ func mallocAndFree() {
     var pt1 *Point2D;
     a = 1;
     pt1 = new Point2D;
-    pt1.x = a;
-    pt1.y = pt1.x;
+
     delete pt1;
 }
 

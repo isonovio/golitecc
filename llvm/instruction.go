@@ -292,6 +292,23 @@ func NewCallFreeInstruction(destReg Memory) *CallFreeInstruction {
 	}
 }
 
+type CallMallocInstruction struct {
+	destReg Memory
+	offest  int
+}
+
+func (i CallMallocInstruction) isInstruction() {}
+func (i CallMallocInstruction) String() string {
+	return fmt.Sprintf("%s = call %s %s(%s, %d)",
+		i.destReg.LLVMInvocation(), I8Star.LLVMInvocation(), CMALLOC.LLVMInvocation(), I32.LLVMInvocation(), i.offest)
+}
+func NewCallMallocInstruction(structDecl *StructDecl, destReg Memory) *CallMallocInstruction {
+	return &CallMallocInstruction{
+		destReg: destReg,
+		offest:  len(structDecl.StructEntry.Fields) * 8,
+	}
+}
+
 type NotInstruction struct {
 	destReg Memory
 	ty      LLVMAccessor

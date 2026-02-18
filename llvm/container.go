@@ -8,9 +8,9 @@ import (
 	"strings"
 )
 
-func ResolveInternalTypeInvocationName(name string, typeDecls map[string]LLVMAccessor) LLVMAccessor {
+func ResolveInternalTypeInvocationName(name string, typeDecls map[string]*StructDecl) LLVMAccessor {
 	obj, ok := typeDecls[name]
-	if !ok {
+	if ok {
 		return obj
 	}
 	panic("")
@@ -81,7 +81,7 @@ func (d *BuiltInDecl) LLVMInvocation() string {
 	return d.llvmName
 }
 
-func NewStructDecl(structEntry *st.StructEntry, typeDecl map[string]LLVMAccessor) *StructDecl {
+func NewStructDecl(structEntry *st.StructEntry, typeDecl map[string]*StructDecl) *StructDecl {
 	var fields map[string]*Register = ResolveTypesDeclLLVMFromSt(structEntry.Fields, typeDecl)
 	var fieldShort []LLVMAccessor = make([]LLVMAccessor, 0)
 	for _, value := range fields {
@@ -121,12 +121,12 @@ func (v *GlobalVariable) LLVMInvocation() string {
 }
 func (v *GlobalVariable) IsMemory()             {}
 func (v *GlobalVariable) GetType() LLVMAccessor { return v.ty }
-func NewGlobalVariable(variableEntry *st.VarEntry, value string, typeDecl map[string]LLVMAccessor) *GlobalVariable {
+func NewGlobalVariable(variableEntry *st.VarEntry, value string, typeDecl map[string]*StructDecl) *GlobalVariable {
 	return &GlobalVariable{variableEntry, fmt.Sprintf("@%s", variableEntry.Name),
 		ResolveTypeDeclLLVMFromSt(variableEntry.Ty, typeDecl), value}
 }
 
-func ResolveTypeDeclLLVMFromSt(value internal.Type, typeDecl map[string]LLVMAccessor) LLVMAccessor {
+func ResolveTypeDeclLLVMFromSt(value internal.Type, typeDecl map[string]*StructDecl) LLVMAccessor {
 	switch value.String() {
 	case internal.BOOL.String():
 		return I64
@@ -141,7 +141,7 @@ func ResolveTypeDeclLLVMFromSt(value internal.Type, typeDecl map[string]LLVMAcce
 	}
 }
 
-func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type, typeDecl map[string]LLVMAccessor) map[string]*Register {
+func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type, typeDecl map[string]*StructDecl) map[string]*Register {
 	var resolved map[string]*Register = make(map[string]*Register)
 	for key, value := range i {
 		resolved[key] = NewRegister("%"+key, ResolveTypeDeclLLVMFromSt(value, typeDecl))
