@@ -162,7 +162,14 @@ func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, name *Fun
 			reg: program.NextAvailableRegister(),
 			ty:  ResolveTypeDeclLLVMFromSt(exp.Type, program.TypeDeclarations),
 		}
-		b.instructions = append(b.instructions, NewLoadInstruction(nextTarget, name.variableDeclarations[exp.Id]))
+		var variable *Register
+		obj, ok := name.parameters[exp.Id]
+		if ok {
+			variable = obj
+		} else {
+			variable = name.variableDeclarations[exp.Id]
+		}
+		b.instructions = append(b.instructions, NewLoadInstruction(nextTarget, variable))
 	case *ast.NilLit:
 		nextTarget = &Literal{
 			lit: exp.String(),

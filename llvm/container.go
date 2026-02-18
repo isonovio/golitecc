@@ -72,6 +72,7 @@ var I8Star = &BuiltInDecl{"i8*"}
 var I1 = &BuiltInDecl{"i1"}
 var VOID = &BuiltInDecl{"void"}
 var NULL = &BuiltInDecl{"NULL"}
+var NULLPTR = &Register{reg: "null", ty: NULL}
 
 func (d *BuiltInDecl) LLVMDeclaration() string {
 	return d.llvmName
@@ -81,8 +82,13 @@ func (d *BuiltInDecl) LLVMInvocation() string {
 }
 
 func NewStructDecl(structEntry *st.StructEntry, typeDecl map[string]LLVMAccessor) *StructDecl {
+	var fields map[string]*Register = ResolveTypesDeclLLVMFromSt(structEntry.Fields, typeDecl)
+	var fieldShort []LLVMAccessor = make([]LLVMAccessor, 0)
+	for _, value := range fields {
+		fieldShort = append(fieldShort, value)
+	}
 	return &StructDecl{structEntry, fmt.Sprintf("%%struct.%s", structEntry.Name),
-		ResolveTypesDeclLLVMFromSt(structEntry.Fields, typeDecl)}
+		fieldShort}
 }
 func (d *StructDecl) LLVMDeclaration() string {
 	sb := strings.Builder{}
@@ -135,10 +141,10 @@ func ResolveTypeDeclLLVMFromSt(value internal.Type, typeDecl map[string]LLVMAcce
 	}
 }
 
-func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type, typeDecl map[string]LLVMAccessor) []LLVMAccessor {
-	var resolved []LLVMAccessor
-	for _, value := range i {
-		resolved = append(resolved, ResolveTypeDeclLLVMFromSt(value, typeDecl))
+func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type, typeDecl map[string]LLVMAccessor) map[string]*Register {
+	var resolved map[string]*Register = make(map[string]*Register)
+	for key, value := range i {
+		resolved[key] = NewRegister("%"+key, ResolveTypeDeclLLVMFromSt(value, typeDecl))
 	}
 	return resolved
 }
@@ -146,7 +152,7 @@ func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type, typeDecl map[string]
 type FunctionDeclaration struct {
 	retTy                LLVMAccessor
 	funcName             string
-	parameters           []LLVMAccessor
+	parameters           map[string]*Register
 	variableDeclarations map[string]*Register
 	block                Block
 }
@@ -156,7 +162,7 @@ func (fd *FunctionDeclaration) LLVMDeclaration() string {
 	decl += fmt.Sprintf("define %s @%s(", fd.retTy.LLVMInvocation(), fd.funcName)
 	if fd.parameters != nil && len(fd.parameters) > 0 {
 		for _, parameter := range fd.parameters {
-			decl += fmt.Sprintf("%s, ", parameter.LLVMInvocation())
+			decl += fmt.Sprintf("%s %s, ", parameter.ty.LLVMInvocation(), parameter.LLVMInvocation())
 		}
 		decl = decl[:len(decl)-2]
 	}
@@ -234,7 +240,10 @@ func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
 	for _, register := range funcDecl.variableDeclarations {
 		funcDecl.block.AddInstruction(NewAllocaInstruction(register))
 	}
-	ProcessAstStatements(astDecl.Stmts, funcDecl.block, labelDecls, program, funcDecl)
+	block := ProcessAstStatements(astDecl.Stmts, funcDecl.block, labelDecls, program, funcDecl)
+	if funcDecl.retTy == VOID {
+		block.AddInstruction(NewReturnInstruction(NULLPTR))
+	}
 	return funcDecl
 }
 
@@ -252,7 +261,7 @@ func ResolveFunctionVariableDeclarations(funcDecl *ast.FuncDecl, program *Progra
 	return functionVars
 }
 
-func ProcessAstStatements(statements []ast.Statement, block Block, labelDecls map[string]*LabelDeclaration, program *Program, funcName *FunctionDeclaration) {
+func ProcessAstStatements(statements []ast.Statement, block Block, labelDecls map[string]*LabelDeclaration, program *Program, funcName *FunctionDeclaration) Block {
 	var currentBlock Block = block
 	for _, stmt := range statements {
 		switch stmt := stmt.(type) {
@@ -266,21 +275,25 @@ func ProcessAstStatements(statements []ast.Statement, block Block, labelDecls ma
 			currentBlock = currentBlock.AddStatement(stmt, program, funcName)
 		}
 	}
+	return currentBlock
 }
 
 var CMALLOC FunctionDeclaration = FunctionDeclaration{I8Star, "malloc",
-	append(make([]LLVMAccessor, 0), I32),
+	map[string]*Register{I32.LLVMInvocation(): {reg: "", ty: I32}},
 	nil,
 	nil}
-var CFREE FunctionDeclaration = FunctionDeclaration{VOID, "free",
-	append(make([]LLVMAccessor, 0), I8Star), nil, nil}
-var CPRINTF FunctionDeclaration = FunctionDeclaration{I32, "printf",
-	append(make([]LLVMAccessor, 0), I8Star, &Literal{
-		lit: "...",
-		ty:  nil,
-	}), nil, nil}
-var CSCANF FunctionDeclaration = FunctionDeclaration{I32, "scanf",
-	append(make([]LLVMAccessor, 0), I8Star, &Literal{
-		lit: "...",
-		ty:  nil,
-	}), nil, nil}
+var CFREE FunctionDeclaration = FunctionDeclaration{VOID,
+	"free",
+	map[string]*Register{I8Star.LLVMInvocation(): {reg: "", ty: I8Star}},
+	nil,
+	nil}
+var CPRINTF FunctionDeclaration = FunctionDeclaration{I32,
+	"printf",
+	map[string]*Register{I8Star.LLVMInvocation(): {reg: "", ty: I8Star}, "...": {reg: "", ty: I8Star}},
+	nil,
+	nil}
+var CSCANF FunctionDeclaration = FunctionDeclaration{I32,
+	"scanf",
+	map[string]*Register{I8Star.LLVMInvocation(): {reg: "", ty: I8Star}, "...": {reg: "", ty: I8Star}},
+	nil,
+	nil}
