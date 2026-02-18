@@ -94,6 +94,9 @@ func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName
 			sourceValue: memory,
 			destReg:     funcName.variableDeclarations[st.Lval.String()],
 		})
+	case *ast.ReturnStmt:
+		memory := ResolveExpr(st.Expr, program, b, funcName)
+		b.instructions = append(b.instructions, NewReturnInstruction(memory))
 	}
 
 }
@@ -139,8 +142,12 @@ func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, name *Fun
 			ty:  I64,
 		}
 	case *ast.BoolLit:
+		boolLit := "1"
+		if exp.String() == "false" {
+			boolLit = "0"
+		}
 		nextTarget = &Literal{
-			lit: exp.String(),
+			lit: boolLit,
 			ty:  I64,
 		}
 	}

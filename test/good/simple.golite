@@ -9,6 +9,12 @@ func abs() int {
     return 0;
 }
 
+func fabs() int {
+    var i int;
+    i = 100;
+    return i;
+}
+
 func main() {
     var a int;
     var b int;

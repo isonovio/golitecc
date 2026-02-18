@@ -155,6 +155,12 @@ func (i ReturnInstruction) String() string {
 	}
 	return fmt.Sprintf("ret %s %s", i.returnType.LLVMInvocation(), i.returnValue.LLVMInvocation())
 }
+func NewReturnInstruction(returnValue Memory) *ReturnInstruction {
+	return &ReturnInstruction{
+		returnValue: returnValue,
+		returnType:  returnValue.GetType(),
+	}
+}
 
 type FunctionArgumentInstruction struct {
 	ty    LLVMAccessor
