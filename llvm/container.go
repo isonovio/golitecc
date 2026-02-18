@@ -96,17 +96,9 @@ func (d *BuiltInDecl) LLVMInvocation() string {
 	return d.llvmName
 }
 
-func NewStructDecl(structEntry *st.StructEntry, typeDecl map[string]*StructDecl) *StructDecl {
-	var fields map[string]*Register = ResolveTypesDeclLLVMFromSymbolTable(structEntry.Fields, typeDecl)
-	var fieldShort []*StructRegister = make([]*StructRegister, 0)
-	for _, value := range fields {
-		fieldShort = append(fieldShort, NewStructRegister(value.reg, value.ty, 0))
-	}
+func NewShallowStructDecl(structEntry *st.StructEntry, typeDecl map[string]*StructDecl) *StructDecl {
 	var structDecl = &StructDecl{structEntry, fmt.Sprintf("%%struct.%s", structEntry.Name),
-		fieldShort}
-	for i := range structDecl.Types {
-		structDecl.Types[i].offset = i
-	}
+		make([]*StructRegister, 0)}
 	return structDecl
 }
 func (d *StructDecl) LLVMDeclaration() string {

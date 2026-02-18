@@ -60,6 +60,19 @@ func (graph *Program) NextAvailableConstantString() string {
 	return str
 }
 
+func (graph *Program) CompleteTypeDeclaration(structDecl *StructDecl, structEntry *st.StructEntry, declarations map[string]*StructDecl) {
+	var fields map[string]*Register = ResolveTypesDeclLLVMFromSymbolTable(structEntry.Fields, declarations)
+	var fieldShort []*StructRegister = make([]*StructRegister, 0)
+	var index int = 0
+	for _, value := range fields {
+		fieldShort = append(fieldShort, NewStructRegister(value.reg, value.ty, index))
+		index++
+	}
+	for _, i := range fieldShort {
+		structDecl.Types = append(structDecl.Types, i)
+	}
+}
+
 func (graph *Program) ResolveScopedVariable(str string, declaration *FunctionDeclaration) Memory {
 	var memory Memory
 	if _, ok := declaration.variableDeclarations[str]; ok {
@@ -95,7 +108,10 @@ func (graph *Program) Exec(program *ast.Program) {
 	var read = NewStringConstantDeclaration("%d", "@.read")
 	graph.ConstantStrings[read.name] = read
 	for _, typeDecl := range program.TypeDecls {
-		graph.TypeDeclarations[typeDecl.Id] = NewStructDecl(graph.symbolTable.GetStruct(typeDecl.Id), graph.TypeDeclarations)
+		//forward decl
+		graph.TypeDeclarations[typeDecl.Id] = NewShallowStructDecl(graph.symbolTable.GetStruct(typeDecl.Id), graph.TypeDeclarations)
+		//Backfill
+		graph.CompleteTypeDeclaration(graph.TypeDeclarations[typeDecl.Id], graph.symbolTable.GetStruct(typeDecl.Id), graph.TypeDeclarations)
 	}
 	for _, varDecl := range program.VarDecls {
 		for _, id := range varDecl.Ids {

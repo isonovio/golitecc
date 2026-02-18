@@ -231,6 +231,8 @@ func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, functionD
 		default:
 			nextTarget = nil
 		}
+	case *ast.InvocExpr:
+		panic("Impliment ME!")
 	case *ast.NilLit:
 		nextTarget = NULLPTR
 	case *ast.IntLit:
