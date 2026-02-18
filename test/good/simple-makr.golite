@@ -1,0 +1,48 @@
+type Point2D struct {
+    x int;
+    y int;
+};
+
+var globalSc int;
+
+func abs() int {
+    var z int;
+    if (z == z) {
+        z = 1;
+    } else {
+        z = 2;
+    }
+    return z;
+}
+
+func fabs() int {
+    var i int;
+    i = 100;
+    return i;
+}
+
+func scanners() {
+    var sc int;
+    scan sc;
+    scan globalSc;
+}
+
+func mallocAndFree() {
+    var a int;
+    var pt1 *Point2D;
+    a = 1;
+    pt1 = new Point2D;
+
+    delete pt1;
+}
+
+func main() {
+    var a int;
+    var b int;
+    var c bool;
+    a = 3 + 4 + 5;
+    b = a - b * 2 / -1;
+    c = true;
+    c = !c;
+    printf("%d", a);
+}

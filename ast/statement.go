@@ -14,6 +14,7 @@ type Statement interface {
 	// resolves whether a statement returns with the correct return type on all paths
 	// returns whether the statement shortcuts the scope
 	ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError)
+	//ResolveLLVM(reqs map[string]string) string
 }
 
 // ------------ AssignStmt ------------
@@ -57,6 +58,9 @@ func (n *PrintStmt) GetToken() *token.Token {
 	return n.Token
 }
 func (*PrintStmt) isStatement() {}
+func (n *PrintStmt) GetFmtStr() string {
+	return n.fmtStr
+}
 
 // ------------ ReadStmt ------------
 type ReadStmt struct {
