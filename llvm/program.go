@@ -13,15 +13,17 @@ type Program struct {
 	TargetTriplet  string
 
 	TypeDeclarations     map[string]LLVMAccessor
-	VariableDeclarations map[string]LLVMAccessor
+	VariableDeclarations map[string]*GlobalVariable
 	FunctionDeclarations map[string]*FunctionDeclaration
 	LabelDeclarations    map[string]*LabelDeclaration
 	CFuncDeclarations    map[string]*FunctionDeclaration
+	ConstantStrings      map[string]*StringConstantDeclaration
 
 	symbolTable st.SymbolTable
 
-	lastUsedRegister int
-	lastUsedLabel    int
+	lastUsedRegister       int
+	lastUsedLabel          int
+	lastUsedConstantString int
 
 	errors []*context.CompilerError
 }
@@ -30,16 +32,17 @@ func NewProgram(errors []*context.CompilerError, sourceFilename string, targetTr
 	return &Program{SourceFilename: sourceFilename,
 		TargetTriplet:        targetTriplet,
 		TypeDeclarations:     make(map[string]LLVMAccessor),
-		VariableDeclarations: make(map[string]LLVMAccessor),
+		VariableDeclarations: make(map[string]*GlobalVariable),
 		FunctionDeclarations: make(map[string]*FunctionDeclaration),
 		LabelDeclarations:    make(map[string]*LabelDeclaration),
 		CFuncDeclarations:    make(map[string]*FunctionDeclaration),
+		ConstantStrings:      make(map[string]*StringConstantDeclaration),
 		symbolTable:          symbolTable,
 		errors:               errors}
 }
 
 func (graph *Program) NextAvailableRegister() string {
-	str := fmt.Sprintf("%%r%d", graph.lastUsedRegister+1)
+	str := fmt.Sprintf("%%__r%d", graph.lastUsedRegister+1)
 	graph.lastUsedRegister++
 	return str
 }
@@ -47,6 +50,12 @@ func (graph *Program) NextAvailableRegister() string {
 func (graph *Program) NextAvailableLabel() string {
 	str := fmt.Sprintf("L%d", graph.lastUsedLabel+1)
 	graph.lastUsedLabel++
+	return str
+}
+
+func (graph *Program) NextAvailableConstantString() string {
+	str := fmt.Sprintf("@.fstr%d", graph.lastUsedConstantString+1)
+	graph.lastUsedConstantString++
 	return str
 }
 
@@ -95,6 +104,10 @@ func (graph *Program) String() string {
 		sb.WriteString("\n")
 	}
 	for _, td := range graph.CFuncDeclarations {
+		sb.WriteString(td.LLVMDeclaration())
+		sb.WriteString("\n")
+	}
+	for _, td := range graph.ConstantStrings {
 		sb.WriteString(td.LLVMDeclaration())
 		sb.WriteString("\n")
 	}

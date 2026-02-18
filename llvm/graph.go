@@ -99,6 +99,37 @@ func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName
 		memory := ResolveExpr(st.Expr, program, b, funcName)
 		b.instructions = append(b.instructions, NewReturnInstruction(memory))
 		return b
+	case *ast.PrintStmt:
+		name := program.NextAvailableConstantString()
+		program.ConstantStrings[name] = NewStringConstantDeclaration(st.GetFmtStr(), name)
+		var memory []Memory = make([]Memory, 0)
+		for _, expr := range st.Exprs {
+			memory = append(memory, ResolveExpr(expr, program, b, funcName))
+		}
+		b.instructions = append(b.instructions, NewCallPrintfInstruction(program.ConstantStrings[name], memory))
+		return b
+	case *ast.ReadStmt:
+		var memory Memory
+		obj, ok := funcName.variableDeclarations[st.Lval.String()]
+		if !ok {
+			obj, ok := funcName.parameters[st.Lval.String()]
+			if !ok {
+				obj := program.VariableDeclarations[st.Lval.String()]
+				memory = obj
+			} else {
+				memory = obj
+			}
+		} else {
+			memory = obj
+		}
+		b.instructions = append(b.instructions, NewCallScanfInstruction(memory))
+		return b
+	case *ast.DeleteStmt:
+		memory := ResolveExpr(st.Expr, program, b, funcName)
+		freeMemory := NewRegister(program.NextAvailableRegister(), I8Star)
+		b.instructions = append(b.instructions, NewBitcastInstruction(freeMemory, memory))
+		b.instructions = append(b.instructions, NewCallFreeInstruction(freeMemory))
+		return b
 	case *ast.CondStmt:
 		//Create Then/Else
 		then := NewBasicBlock(program.NextAvailableLabel())

@@ -114,7 +114,7 @@ type GlobalVariable struct {
 }
 
 func (v *GlobalVariable) LLVMDeclaration() string {
-	return fmt.Sprintf("%s = common global %s %s", v.formattedName, v.ty, v.value)
+	return fmt.Sprintf("%s = common global %s %s", v.formattedName, v.ty.LLVMInvocation(), v.value)
 }
 func (v *GlobalVariable) LLVMInvocation() string {
 	return v.formattedName
@@ -216,11 +216,11 @@ func reformatCString(cstring string) string {
 	return cstring
 }
 func (ld *StringConstantDeclaration) LLVMDeclaration() string {
-	return fmt.Sprintf("@.%s = private unnamed_addr constant [%d x %s] c\"%s\", align 1",
+	return fmt.Sprintf("%s = private unnamed_addr constant [%d x %s] c\"%s\", align 1",
 		ld.name, ld.allignment, I8.LLVMInvocation(), ld.cstring)
 }
 func (ld *StringConstantDeclaration) LLVMInvocation() string {
-	return fmt.Sprintf("@.%s", ld.cstring)
+	return ld.name
 }
 func (ld *StringConstantDeclaration) IsMemory() {}
 

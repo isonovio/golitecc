@@ -58,6 +58,9 @@ func (n *PrintStmt) GetToken() *token.Token {
 	return n.Token
 }
 func (*PrintStmt) isStatement() {}
+func (n *PrintStmt) GetFmtStr() string {
+	return n.fmtStr
+}
 
 // ------------ ReadStmt ------------
 type ReadStmt struct {

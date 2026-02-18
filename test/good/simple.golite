@@ -1,31 +1,40 @@
+type Point2D struct {
+    x int;
+    y int;
+};
+
+var globalSc int;
+
 func abs() int {
     var z int;
-    if (1 == 0) {
+    if (z == z) {
         z = 1;
     } else {
         z = 2;
-        if (z == 2) {
-            return z;
-        } else {
-            return z/100;
-        }
     }
-
-    return 0;
-}
-
-func simpleIfElse(a int) int {
-    if (a == 1){
-        return 1;
-    } else {
-        return 0;
-    }
+    return z;
 }
 
 func fabs() int {
     var i int;
     i = 100;
     return i;
+}
+
+func scanners() {
+    var sc int;
+    scan sc;
+    scan globalSc;
+}
+
+func mallocAndFree() {
+    var a int;
+    var pt1 *Point2D;
+    a = 1;
+    pt1 = new Point2D;
+    pt1.x = a;
+    pt1.y = pt1.x;
+    delete pt1;
 }
 
 func main() {

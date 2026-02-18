@@ -10,7 +10,6 @@ type Expression interface {
 	Node
 	isExpression()
 	GetType() internal.Type
-	//ResolveLLVM(reqs map[string]string) string
 }
 
 type LValue interface {

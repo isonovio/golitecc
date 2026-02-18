@@ -156,6 +156,14 @@ func (i BitcastInstruction) String() string {
 	return fmt.Sprintf("%s = bitcast %s %s to %s", i.destReg.LLVMInvocation(),
 		i.sourceTy.LLVMInvocation(), i.sourceValue.LLVMInvocation(), i.destTy.LLVMInvocation())
 }
+func NewBitcastInstruction(destReg Memory, sourceReg Memory) *BitcastInstruction {
+	return &BitcastInstruction{
+		destReg:     destReg,
+		sourceTy:    sourceReg.GetType(),
+		destTy:      destReg.GetType(),
+		sourceValue: sourceReg,
+	}
+}
 
 type ReturnInstruction struct {
 	returnValue Memory
@@ -236,6 +244,11 @@ func (i CallScanfInstruction) String() string {
 		I32.LLVMInvocation(), I64.LLVMInvocation(), i.destReg.LLVMInvocation(),
 	)
 }
+func NewCallScanfInstruction(destReg Memory) *CallScanfInstruction {
+	return &CallScanfInstruction{
+		destReg: destReg,
+	}
+}
 
 type CallPrintfInstruction struct {
 	fmtString  *StringConstantDeclaration
@@ -256,6 +269,27 @@ func (i CallPrintfInstruction) String() string {
 	}
 	sb.WriteString(")")
 	return sb.String()
+}
+func NewCallPrintfInstruction(fmtString *StringConstantDeclaration, paramaters []Memory) *CallPrintfInstruction {
+	return &CallPrintfInstruction{
+		fmtString:  fmtString,
+		paramaters: paramaters,
+	}
+}
+
+type CallFreeInstruction struct {
+	destReg Memory
+}
+
+func (i CallFreeInstruction) isInstruction() {}
+func (i CallFreeInstruction) String() string {
+	return fmt.Sprintf("call %s %s(%s, %s)",
+		VOID.LLVMInvocation(), CFREE.LLVMInvocation(), I8Star.LLVMInvocation(), i.destReg.LLVMInvocation())
+}
+func NewCallFreeInstruction(destReg Memory) *CallFreeInstruction {
+	return &CallFreeInstruction{
+		destReg: destReg,
+	}
 }
 
 type NotInstruction struct {
