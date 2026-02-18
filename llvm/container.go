@@ -33,6 +33,12 @@ type Register struct {
 	ty  LLVMAccessor
 }
 
+type StructRegister struct {
+	field  string
+	ty     LLVMAccessor
+	offset int
+}
+
 type Literal struct {
 	lit string
 	ty  LLVMAccessor
@@ -46,6 +52,15 @@ func (r *Register) LLVMInvocation() string  { return r.reg }
 func (r *Register) IsMemory()               {}
 func (r *Register) GetType() LLVMAccessor   { return r.ty }
 
+func NewStructRegister(field string, ty LLVMAccessor, offset int) *StructRegister {
+	return &StructRegister{field: field, ty: ty, offset: offset}
+}
+func (r *StructRegister) LLVMDeclaration() string { return r.field }
+func (r *StructRegister) LLVMInvocation() string  { return r.field }
+func (r *StructRegister) IsMemory()               {}
+func (r *StructRegister) GetType() LLVMAccessor   { return r.ty }
+func (r *StructRegister) CalculateOffset() int    { return r.offset }
+
 func NewLiteral(literal string, ty LLVMAccessor) *Literal {
 	return &Literal{lit: literal, ty: ty}
 }
@@ -57,7 +72,7 @@ func (r *Literal) GetType() LLVMAccessor   { return r.ty }
 type StructDecl struct {
 	StructEntry   *st.StructEntry
 	formattedName string
-	Types         []LLVMAccessor
+	Types         []*StructRegister
 }
 
 type BuiltInDecl struct {
@@ -82,19 +97,23 @@ func (d *BuiltInDecl) LLVMInvocation() string {
 }
 
 func NewStructDecl(structEntry *st.StructEntry, typeDecl map[string]*StructDecl) *StructDecl {
-	var fields map[string]*Register = ResolveTypesDeclLLVMFromSt(structEntry.Fields, typeDecl)
-	var fieldShort []LLVMAccessor = make([]LLVMAccessor, 0)
+	var fields map[string]*Register = ResolveTypesDeclLLVMFromSymbolTable(structEntry.Fields, typeDecl)
+	var fieldShort []*StructRegister = make([]*StructRegister, 0)
 	for _, value := range fields {
-		fieldShort = append(fieldShort, value)
+		fieldShort = append(fieldShort, NewStructRegister(value.reg, value.ty, 0))
 	}
-	return &StructDecl{structEntry, fmt.Sprintf("%%struct.%s", structEntry.Name),
+	var structDecl = &StructDecl{structEntry, fmt.Sprintf("%%struct.%s", structEntry.Name),
 		fieldShort}
+	for i := range structDecl.Types {
+		structDecl.Types[i].offset = i
+	}
+	return structDecl
 }
 func (d *StructDecl) LLVMDeclaration() string {
 	sb := strings.Builder{}
 	sb.WriteString(fmt.Sprintf("%s = type {", d.formattedName))
 	for k, j := range d.Types {
-		sb.WriteString(fmt.Sprintf("%s", j.LLVMInvocation()))
+		sb.WriteString(fmt.Sprintf("%s", j.GetType().LLVMInvocation()))
 		if k < len(d.Types)-1 {
 			sb.WriteString(", ")
 		}
@@ -141,10 +160,10 @@ func ResolveTypeDeclLLVMFromSt(value internal.Type, typeDecl map[string]*StructD
 	}
 }
 
-func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type, typeDecl map[string]*StructDecl) map[string]*Register {
+func ResolveTypesDeclLLVMFromSymbolTable(i map[string]internal.Type, typeDecl map[string]*StructDecl) map[string]*Register {
 	var resolved map[string]*Register = make(map[string]*Register)
 	for key, value := range i {
-		resolved[key] = NewRegister("%"+key, ResolveTypeDeclLLVMFromSt(value, typeDecl))
+		resolved[key] = NewRegister(key, ResolveTypeDeclLLVMFromSt(value, typeDecl))
 	}
 	return resolved
 }
@@ -155,20 +174,37 @@ type FunctionDeclaration struct {
 	parameters           map[string]*Register
 	variableDeclarations map[string]*Register
 	block                Block
+
+	program *Program
 }
 
 func (fd *FunctionDeclaration) LLVMDeclaration() string {
 	var decl string
+	var topoWalk map[string]string = make(map[string]string)
 	decl += fmt.Sprintf("define %s @%s(", fd.retTy.LLVMInvocation(), fd.funcName)
 	if fd.parameters != nil && len(fd.parameters) > 0 {
 		for _, parameter := range fd.parameters {
-			decl += fmt.Sprintf("%s %s, ", parameter.ty.LLVMInvocation(), parameter.LLVMInvocation())
+			decl += fmt.Sprintf("%s %%%s, ", parameter.ty.LLVMInvocation(), parameter.LLVMInvocation())
 		}
 		decl = decl[:len(decl)-2]
 	}
 	if fd.block != nil {
-		decl += ") {\n"
-		decl += fd.block.String()
+		decl += ")\n{\n"
+
+		var blocks []Block = append(make([]Block, 0), fd.block)
+		for len(blocks) > 0 {
+			block := blocks[0]
+			blocks = blocks[1:]
+			for _, child := range block.Children() {
+				_, ok := topoWalk[child.GetLabel()]
+				if !ok {
+					topoWalk[child.GetLabel()] = child.GetLabel()
+					blocks = append(blocks, child)
+				}
+			}
+			decl += fd.program.LabelDeclarations[block.GetLabel()].LLVMDeclaration()
+		}
+
 		decl += "}"
 	} else {
 		decl += ")"
@@ -223,6 +259,9 @@ func (ld *StringConstantDeclaration) LLVMInvocation() string {
 	return ld.name
 }
 func (ld *StringConstantDeclaration) IsMemory() {}
+func (ld *StringConstantDeclaration) GetType() LLVMAccessor {
+	return I32
+}
 
 func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
 	labelDecls map[string]*LabelDeclaration, program *Program) *FunctionDeclaration {
@@ -232,11 +271,14 @@ func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
 	} else {
 		retTy = ResolveTypeDeclLLVMFromSt(stDecl.ReturnType, program.TypeDeclarations)
 	}
+	funcBlockDecl := NewBasicBlock(program.NextAvailableLabel())
+	program.LabelDeclarations[funcBlockDecl.GetLabel()] = NewLabelDeclaration(funcBlockDecl)
 	funcDecl := &FunctionDeclaration{retTy,
 		stDecl.Name,
-		ResolveTypesDeclLLVMFromSt(stDecl.Params, program.TypeDeclarations),
+		ResolveTypesDeclLLVMFromSymbolTable(stDecl.Params, program.TypeDeclarations),
 		ResolveFunctionVariableDeclarations(astDecl, program),
-		NewBasicBlock(stDecl.Name)}
+		funcBlockDecl,
+		program}
 	for _, register := range funcDecl.variableDeclarations {
 		funcDecl.block.AddInstruction(NewAllocaInstruction(register))
 	}
@@ -281,19 +323,23 @@ func ProcessAstStatements(statements []ast.Statement, block Block, labelDecls ma
 var CMALLOC FunctionDeclaration = FunctionDeclaration{I8Star, "malloc",
 	map[string]*Register{I32.LLVMInvocation(): {reg: "", ty: I32}},
 	nil,
+	nil,
 	nil}
 var CFREE FunctionDeclaration = FunctionDeclaration{VOID,
 	"free",
 	map[string]*Register{I8Star.LLVMInvocation(): {reg: "", ty: I8Star}},
+	nil,
 	nil,
 	nil}
 var CPRINTF FunctionDeclaration = FunctionDeclaration{I32,
 	"printf",
 	map[string]*Register{I8Star.LLVMInvocation(): {reg: "", ty: I8Star}, "...": {reg: "", ty: I8Star}},
 	nil,
+	nil,
 	nil}
 var CSCANF FunctionDeclaration = FunctionDeclaration{I32,
 	"scanf",
 	map[string]*Register{I8Star.LLVMInvocation(): {reg: "", ty: I8Star}, "...": {reg: "", ty: I8Star}},
+	nil,
 	nil,
 	nil}

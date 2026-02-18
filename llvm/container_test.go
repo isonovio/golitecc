@@ -104,7 +104,7 @@ package llvm
 //		"node": internal.GetStructPtrType("Node"),
 //	}
 //
-//	got := ResolveTypesDeclLLVMFromSt(fields)
+//	got := ResolveTypesDeclLLVMFromSymbolTable(fields)
 //	counts := map[string]int{}
 //	for _, ty := range got {
 //		counts[ty]++
@@ -117,7 +117,7 @@ package llvm
 //
 //	for ty, count := range expected {
 //		if counts[ty] != count {
-//			t.Fatalf("ResolveTypesDeclLLVMFromSt count for %q = %d, want %d", ty, counts[ty], count)
+//			t.Fatalf("ResolveTypesDeclLLVMFromSymbolTable count for %q = %d, want %d", ty, counts[ty], count)
 //		}
 //	}
 //}

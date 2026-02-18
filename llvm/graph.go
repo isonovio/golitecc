@@ -138,27 +138,31 @@ func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName
 		b.instructions = append(b.instructions, NewCallFreeInstruction(freeMemory))
 		return b
 	case *ast.CondStmt:
-		//Create Then/Else
+		//Create Then/Else/Reduce
+		enter := NewBasicBlock(program.NextAvailableLabel())
 		then := NewBasicBlock(program.NextAvailableLabel())
 		otherwise := NewBasicBlock(program.NextAvailableLabel())
+		exit := NewBasicBlock(program.NextAvailableLabel())
 
 		//Register these blocks with the printer - May be redundant
+		program.LabelDeclarations[enter.GetLabel()] = NewLabelDeclaration(enter)
 		program.LabelDeclarations[then.GetLabel()] = NewLabelDeclaration(then)
 		program.LabelDeclarations[otherwise.GetLabel()] = NewLabelDeclaration(otherwise)
+		program.LabelDeclarations[exit.GetLabel()] = NewLabelDeclaration(exit)
+
+		b.instructions = append(b.instructions, NewDirectBranchInstruction(enter))
+		b.AddChild(enter)
 
 		//Recursively Build on Then/Else
 		ProcessAstStatements(st.Then, then, program.LabelDeclarations, program, funcName)
 		ProcessAstStatements(st.Else, otherwise, program.LabelDeclarations, program, funcName)
-
-		exit := NewBasicBlock(program.NextAvailableLabel())
-		program.LabelDeclarations[exit.GetLabel()] = NewLabelDeclaration(exit)
-		then.AddInstruction(NewDirectBranchInstruction(exit))
-		otherwise.AddInstruction(NewDirectBranchInstruction(exit))
+		then.instructions = append(then.instructions, NewDirectBranchInstruction(exit))
+		otherwise.instructions = append(otherwise.instructions, NewDirectBranchInstruction(exit))
 
 		//Add build branches to control block as child.
-		b.AddBranch(st, then, otherwise, program, funcName)
-		memory := ResolveExpr(st.Cond, program, b, funcName)
-		b.instructions = append(b.instructions, NewBranchInstruction(memory, then, otherwise))
+		enter.AddBranch(st, then, otherwise, program, funcName)
+		memory := ResolveExpr(st.Cond, program, enter, funcName)
+		enter.instructions = append(enter.instructions, NewBranchInstruction(memory, then, otherwise))
 		return exit
 	}
 	return b
@@ -167,12 +171,12 @@ func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName
 // ResolveExpr
 //
 //	Resolves any operations preceding statement resolution and returns the memory location most recently set.
-func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, name *FunctionDeclaration) Memory {
+func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, functionDeclaration *FunctionDeclaration) Memory {
 	var nextTarget Memory = nil
 	switch exp := expr.(type) {
 	case *ast.BinaryExpr:
-		lhs := ResolveExpr(exp.Lhs, program, b, name)
-		rhs := ResolveExpr(exp.Rhs, program, b, name)
+		lhs := ResolveExpr(exp.Lhs, program, b, functionDeclaration)
+		rhs := ResolveExpr(exp.Rhs, program, b, functionDeclaration)
 		nextTarget = &Register{
 			reg: program.NextAvailableRegister(),
 			ty:  ResolveTypeDeclLLVMFromSt(exp.Type, program.TypeDeclarations),
@@ -186,7 +190,7 @@ func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, name *Fun
 		}
 		b.instructions = append(b.instructions, instruction)
 	case *ast.UnaryExpr:
-		lhs := ResolveExpr(exp.Expr, program, b, name)
+		lhs := ResolveExpr(exp.Expr, program, b, functionDeclaration)
 		nextTarget = &Register{
 			reg: program.NextAvailableRegister(),
 			ty:  ResolveTypeDeclLLVMFromSt(exp.Type, program.TypeDeclarations),
@@ -200,13 +204,7 @@ func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, name *Fun
 			reg: program.NextAvailableRegister(),
 			ty:  ResolveTypeDeclLLVMFromSt(exp.Type, program.TypeDeclarations),
 		}
-		var variable *Register
-		obj, ok := name.parameters[exp.Id]
-		if ok {
-			variable = obj
-		} else {
-			variable = name.variableDeclarations[exp.Id]
-		}
+		var variable Memory = program.ResolveScopedVariable(exp.Id, functionDeclaration)
 		b.instructions = append(b.instructions, NewLoadInstruction(nextTarget, variable))
 	case *ast.NewptrExpr:
 		mallocTarget := &Register{
@@ -221,22 +219,18 @@ func ResolveExpr(expr ast.Expression, program *Program, b *BasicBlock, name *Fun
 		b.instructions = append(b.instructions, NewBitcastInstruction(bitcastTarget, mallocTarget))
 		nextTarget = bitcastTarget
 	case *ast.FieldExpr:
-		nextTarget = &Register{
-			reg: program.NextAvailableRegister(),
-			ty:  ResolveTypeDeclLLVMFromSt(exp.Type, program.TypeDeclarations),
-		}
-		var field *Register
-		obj, ok := name.parameters[exp.Field]
-		if !ok {
-			obj, ok := name.variableDeclarations[exp.Field]
-			if !ok {
-				//TODO: Build Recursive Lookup here for fields
+		var memory Memory = ResolveExpr(exp.Expr, program, b, functionDeclaration)
+		switch ty := memory.GetType().(type) {
+		case *StructDecl:
+			nextTarget = &Register{
+				reg: program.NextAvailableRegister(),
+				ty:  ResolveTypeDeclLLVMFromSt(exp.Type, program.TypeDeclarations),
 			}
-			field = obj
-		} else {
-			field = obj
+			var fieldRegister = program.ResolveStructField(exp.Field, ty.StructEntry.Name)
+			b.instructions = append(b.instructions, NewGetElementPrtInstruction(nextTarget, memory, 0, fieldRegister.offset))
+		default:
+			nextTarget = nil
 		}
-		nextTarget = field
 	case *ast.NilLit:
 		nextTarget = &Literal{
 			lit: exp.String(),

@@ -415,3 +415,27 @@ func NewBranchInstruction(comparison Memory, lhs Block, rhs Block) *BranchInstru
 func NewDirectBranchInstruction(next Block) *BranchInstruction {
 	return &BranchInstruction{next, nil, nil}
 }
+
+type GetElementPrtInstruction struct {
+	destReg      Memory
+	structType   LLVMAccessor
+	structPtr    Memory
+	vectorOffset int
+	structOffset int
+}
+
+func (i GetElementPrtInstruction) isInstruction() {}
+func (i GetElementPrtInstruction) String() string {
+	return fmt.Sprintf("%s = getelementptr %s, %s %s, %s %d, %s %d	; Gets the location for the struct field",
+		i.destReg.LLVMInvocation(), i.structType.LLVMInvocation()[1:], i.structType.LLVMInvocation(), i.structPtr.LLVMInvocation(),
+		I32.LLVMInvocation(), i.vectorOffset, I32.LLVMInvocation(), i.structOffset)
+}
+func NewGetElementPrtInstruction(destRegister Memory, structRegister Memory, vectorOffset int, structOffset int) *GetElementPrtInstruction {
+	return &GetElementPrtInstruction{
+		destReg:      destRegister,
+		structType:   structRegister.GetType(),
+		structPtr:    structRegister,
+		vectorOffset: vectorOffset,
+		structOffset: structOffset,
+	}
+}
