@@ -104,7 +104,9 @@ func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName
 		return b
 	case *ast.ReturnStmt:
 		memory := ResolveExpr(st.Expr, program, b, funcName)
-		b.instructions = append(b.instructions, NewReturnInstruction(memory))
+		b.instructions = append(b.instructions, NewStoreInstruction(funcName.returnAddress, memory))
+		funcName.DeferReturnStatement(funcName.returnAddress, b)
+		//b.instructions = append(b.instructions, NewReturnInstruction(memory))
 		return b
 	case *ast.PrintStmt:
 		name := program.NextAvailableConstantString()
@@ -161,6 +163,8 @@ func (b *BasicBlock) AddStatement(stmt ast.Statement, program *Program, funcName
 
 		//Add build branches to control block as child.
 		enter.AddBranch(st, then, otherwise, program, funcName)
+		then.AddChild(exit)
+		otherwise.AddChild(exit)
 		memory := ResolveExpr(st.Cond, program, enter, funcName)
 		enter.instructions = append(enter.instructions, NewBranchInstruction(memory, then, otherwise))
 		return exit

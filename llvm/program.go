@@ -127,10 +127,6 @@ func (graph *Program) String() string {
 		sb.WriteString(td.LLVMDeclaration())
 		sb.WriteString("\n")
 	}
-	//for _, td := range graph.LabelDeclarations {
-	//	sb.WriteString(td.LLVMDeclaration())
-	//	sb.WriteString("\n")
-	//}
 	for _, td := range graph.CFuncDeclarations {
 		sb.WriteString(td.LLVMDeclaration())
 		sb.WriteString("\n")

@@ -91,6 +91,13 @@ func (i StoreInstruction) String() string {
 	return fmt.Sprintf("store %s %s, %s* %s", i.sourceTy.LLVMInvocation(), i.sourceValue.LLVMInvocation(),
 		i.sourceTy.LLVMInvocation(), i.destReg.LLVMInvocation())
 }
+func NewStoreInstruction(targetReg Memory, sourceReg Memory) *StoreInstruction {
+	return &StoreInstruction{
+		sourceTy:    sourceReg.GetType(),
+		sourceValue: sourceReg,
+		destReg:     targetReg,
+	}
+}
 
 type AllocaInstruction struct {
 	destReg Memory
@@ -427,7 +434,7 @@ type GetElementPrtInstruction struct {
 func (i GetElementPrtInstruction) isInstruction() {}
 func (i GetElementPrtInstruction) String() string {
 	return fmt.Sprintf("%s = getelementptr %s, %s %s, %s %d, %s %d	; Gets the location for the struct field",
-		i.destReg.LLVMInvocation(), i.structType.LLVMInvocation()[1:], i.structType.LLVMInvocation(), i.structPtr.LLVMInvocation(),
+		i.destReg.LLVMInvocation(), i.structType.LLVMInvocation()[:len(i.structType.LLVMInvocation())-1], i.structType.LLVMInvocation(), i.structPtr.LLVMInvocation(),
 		I32.LLVMInvocation(), i.vectorOffset, I32.LLVMInvocation(), i.structOffset)
 }
 func NewGetElementPrtInstruction(destRegister Memory, structRegister Memory, vectorOffset int, structOffset int) *GetElementPrtInstruction {

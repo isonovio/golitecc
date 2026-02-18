@@ -175,9 +175,18 @@ type FunctionDeclaration struct {
 	variableDeclarations map[string]*Register
 	block                Block
 
+	returnAddress      *Register
+	returnInstructions []Instruction
+
 	program *Program
 }
 
+// DeferReturnStatement Should take the return value and twist the register to store the value, and recursive preserve
+// the value until return
+func (fd *FunctionDeclaration) DeferReturnStatement(returnValue Memory, nonTerminalBlock Block) {
+	fd.returnInstructions = append(fd.returnInstructions, NewReturnInstruction(returnValue))
+	//TODO:  Twiddle!
+}
 func (fd *FunctionDeclaration) LLVMDeclaration() string {
 	var decl string
 	var topoWalk map[string]string = make(map[string]string)
@@ -211,7 +220,6 @@ func (fd *FunctionDeclaration) LLVMDeclaration() string {
 	}
 	return decl
 }
-
 func (fd *FunctionDeclaration) LLVMInvocation() string {
 	return fmt.Sprintf("@%s", fd.funcName)
 }
@@ -268,6 +276,9 @@ func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
 	var retTy LLVMAccessor
 	if stDecl.ReturnType == nil || stDecl.ReturnType.String() == "void" {
 		retTy = VOID
+		if stDecl.Name == "main" {
+			retTy = I64
+		}
 	} else {
 		retTy = ResolveTypeDeclLLVMFromSt(stDecl.ReturnType, program.TypeDeclarations)
 	}
@@ -278,7 +289,25 @@ func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
 		ResolveTypesDeclLLVMFromSymbolTable(stDecl.Params, program.TypeDeclarations),
 		ResolveFunctionVariableDeclarations(astDecl, program),
 		funcBlockDecl,
+		NewRegister("%__ret_val", retTy),
+		make([]Instruction, 0),
 		program}
+	funcDecl.block.AddInstruction(NewAllocaInstruction(funcDecl.returnAddress))
+	var replace = make(map[string]*Register)
+	for _, paramater := range funcDecl.parameters {
+		var sourceReg Memory = NewRegister(
+			fmt.Sprintf("%%%s", paramater.LLVMInvocation()),
+			paramater.GetType())
+		var destReg *Register = NewRegister(
+			fmt.Sprintf("%%_P__%s", paramater.LLVMInvocation()),
+			paramater.GetType())
+		replace[paramater.LLVMInvocation()] = destReg
+		funcDecl.block.AddInstruction(NewAllocaInstruction(destReg))
+		funcDecl.block.AddInstruction(NewStoreInstruction(destReg, sourceReg))
+	}
+	for key, value := range replace {
+		funcDecl.parameters[key] = value
+	}
 	for _, register := range funcDecl.variableDeclarations {
 		funcDecl.block.AddInstruction(NewAllocaInstruction(register))
 	}
@@ -324,22 +353,30 @@ var CMALLOC FunctionDeclaration = FunctionDeclaration{I8Star, "malloc",
 	map[string]*Register{I32.LLVMInvocation(): {reg: "", ty: I32}},
 	nil,
 	nil,
+	NewRegister("%__ret_val", I8Star),
+	make([]Instruction, 0),
 	nil}
 var CFREE FunctionDeclaration = FunctionDeclaration{VOID,
 	"free",
 	map[string]*Register{I8Star.LLVMInvocation(): {reg: "", ty: I8Star}},
 	nil,
 	nil,
+	NewRegister("%__ret_val", VOID),
+	make([]Instruction, 0),
 	nil}
 var CPRINTF FunctionDeclaration = FunctionDeclaration{I32,
 	"printf",
 	map[string]*Register{I8Star.LLVMInvocation(): {reg: "", ty: I8Star}, "...": {reg: "", ty: I8Star}},
 	nil,
 	nil,
+	NewRegister("%__ret_val", I32),
+	make([]Instruction, 0),
 	nil}
 var CSCANF FunctionDeclaration = FunctionDeclaration{I32,
 	"scanf",
 	map[string]*Register{I8Star.LLVMInvocation(): {reg: "", ty: I8Star}, "...": {reg: "", ty: I8Star}},
 	nil,
 	nil,
+	NewRegister("%__ret_val", I32),
+	make([]Instruction, 0),
 	nil}
