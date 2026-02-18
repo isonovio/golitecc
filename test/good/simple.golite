@@ -11,6 +11,11 @@ func abs() int {
 
 func main() {
     var a int;
+    var b int;
+    var c bool;
     a = 3 + 4 + 5;
+    b = a - b * 2 / -1;
+    c = true;
+    c = !c;
     printf("%d", a);
 }

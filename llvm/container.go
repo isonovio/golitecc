@@ -8,19 +8,6 @@ import (
 	"strings"
 )
 
-var currentRegister int = 0
-var currentLabel int = 0
-
-func NextAvailableLabel() string {
-	currentLabel++
-	return fmt.Sprintf("L%d", currentLabel)
-}
-
-func NextAvalibleRegister() int {
-	currentRegister++
-	return currentRegister
-}
-
 func ResolveInternalTypeInvocationName(name string, typeDecls map[string]LLVMAccessor) LLVMAccessor {
 	obj, ok := typeDecls[name]
 	if !ok {
@@ -84,6 +71,7 @@ var I8 = &BuiltInDecl{"i8"}
 var I8Star = &BuiltInDecl{"i8*"}
 var I1 = &BuiltInDecl{"i1"}
 var VOID = &BuiltInDecl{"void"}
+var NULL = &BuiltInDecl{"NULL"}
 
 func (d *BuiltInDecl) LLVMDeclaration() string {
 	return d.llvmName
@@ -156,10 +144,11 @@ func ResolveTypesDeclLLVMFromSt(i map[string]internal.Type, typeDecl map[string]
 }
 
 type FunctionDeclaration struct {
-	retTy      LLVMAccessor
-	funcName   string
-	parameters []LLVMAccessor
-	block      Block
+	retTy                LLVMAccessor
+	funcName             string
+	parameters           []LLVMAccessor
+	variableDeclarations map[string]*Register
+	block                Block
 }
 
 func (fd *FunctionDeclaration) LLVMDeclaration() string {
@@ -230,60 +219,82 @@ func (ld *StringConstantDeclaration) LLVMInvocation() string {
 func (ld *StringConstantDeclaration) IsMemory() {}
 
 func NewFunctionDeclaration(astDecl *ast.FuncDecl, stDecl *st.FuncEntry,
-	labelDecls map[string]*LabelDeclaration, typeDecl map[string]LLVMAccessor) *FunctionDeclaration {
+	labelDecls map[string]*LabelDeclaration, program *Program) *FunctionDeclaration {
 	var retTy LLVMAccessor
 	if stDecl.ReturnType == nil || stDecl.ReturnType.String() == "void" {
 		retTy = VOID
 	} else {
-		retTy = ResolveTypeDeclLLVMFromSt(stDecl.ReturnType, typeDecl)
+		retTy = ResolveTypeDeclLLVMFromSt(stDecl.ReturnType, program.TypeDeclarations)
 	}
-	funcDecl := &FunctionDeclaration{retTy, stDecl.Name,
-		ResolveTypesDeclLLVMFromSt(stDecl.Params, typeDecl), NewBasicBlock(stDecl.Name, NextAvalibleRegister())}
-	ProcessAstStatements(astDecl.Stmts, funcDecl.block, labelDecls)
+	funcDecl := &FunctionDeclaration{retTy,
+		stDecl.Name,
+		ResolveTypesDeclLLVMFromSt(stDecl.Params, program.TypeDeclarations),
+		ResolveFunctionVariableDeclarations(astDecl, program),
+		NewBasicBlock(stDecl.Name)}
+	for _, register := range funcDecl.variableDeclarations {
+		funcDecl.block.AddInstruction(register)
+	}
+	ProcessAstStatements(astDecl.Stmts, funcDecl.block, labelDecls, program, funcDecl)
 	return funcDecl
 }
 
-func ProcessAstStatements(statements []ast.Statement, block Block, labelDecls map[string]*LabelDeclaration) {
+func ResolveFunctionVariableDeclarations(funcDecl *ast.FuncDecl, program *Program) map[string]*Register {
+	functionVars := make(map[string]*Register)
+	for _, decl := range funcDecl.VarDecls {
+		for _, id := range decl.Ids {
+			functionVars[id] = &Register{
+				reg: "%" + id,
+				ty: ResolveTypeDeclLLVMFromSt(program.symbolTable.GetFunc(funcDecl.Id).LocalTable.GetVar(id).Ty,
+					program.TypeDeclarations),
+			}
+		}
+	}
+	return functionVars
+}
+
+func ProcessAstStatements(statements []ast.Statement, block Block, labelDecls map[string]*LabelDeclaration, program *Program, funcName *FunctionDeclaration) {
 	for _, stmt := range statements {
 		switch stmt := stmt.(type) {
 		case *ast.CondStmt:
 			//Create Then/Else
-			then := NewBasicBlock(NextAvailableLabel(), NextAvalibleRegister())
-			otherwise := NewBasicBlock(NextAvailableLabel(), NextAvalibleRegister())
+			then := NewBasicBlock(program.NextAvailableLabel())
+			otherwise := NewBasicBlock(program.NextAvailableLabel())
 
 			//Register these blocks with the printer - May be redundent
 			labelDecls[then.GetLabel()] = NewLabelDeclaration(then)
 			labelDecls[otherwise.GetLabel()] = NewLabelDeclaration(otherwise)
 
 			//Recursively Build on Then/Else
-			ProcessAstStatements(stmt.Then, then, labelDecls)
-			ProcessAstStatements(stmt.Else, otherwise, labelDecls)
+			ProcessAstStatements(stmt.Then, then, labelDecls, program, funcName)
+			ProcessAstStatements(stmt.Else, otherwise, labelDecls, program, funcName)
 
 			//Add build branches to control block as child.
-			block.AddBranch(stmt, then, otherwise)
+			block.AddBranch(stmt, then, otherwise, program, funcName)
 		case *ast.LoopStmt:
-			loop := NewBasicBlock(NextAvailableLabel(), NextAvalibleRegister())
+			loop := NewBasicBlock(program.NextAvailableLabel())
 			labelDecls[loop.GetLabel()] = NewLabelDeclaration(loop)
-			ProcessAstStatements(stmt.Body, loop, labelDecls)
+			ProcessAstStatements(stmt.Body, loop, labelDecls, program, funcName)
 
-			block.AddLoop(stmt, loop)
+			block.AddLoop(stmt, loop, program, funcName)
 		default:
-			block.AddStatement(stmt)
+			block.AddStatement(stmt, program, funcName)
 		}
 	}
 }
 
 var CMALLOC FunctionDeclaration = FunctionDeclaration{I8Star, "malloc",
-	append(make([]LLVMAccessor, 0), I32), nil}
+	append(make([]LLVMAccessor, 0), I32),
+	nil,
+	nil}
 var CFREE FunctionDeclaration = FunctionDeclaration{VOID, "free",
-	append(make([]LLVMAccessor, 0), I8Star), nil}
+	append(make([]LLVMAccessor, 0), I8Star), nil, nil}
 var CPRINTF FunctionDeclaration = FunctionDeclaration{I32, "printf",
 	append(make([]LLVMAccessor, 0), I8Star, &Literal{
 		lit: "...",
 		ty:  nil,
-	}), nil}
+	}), nil, nil}
 var CSCANF FunctionDeclaration = FunctionDeclaration{I32, "scanf",
 	append(make([]LLVMAccessor, 0), I8Star, &Literal{
 		lit: "...",
 		ty:  nil,
-	}), nil}
+	}), nil, nil}

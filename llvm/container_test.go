@@ -277,7 +277,7 @@ package llvm
 //}
 //
 //func TestNewControlFlowGraph(t *testing.T) {
-//	cfg := NewControlFlowGraph(make([]*context.CompilerError, 0), "test.ll", "x86_64-unknown-linux-gnu")
+//	cfg := NewProgram(make([]*context.CompilerError, 0), "test.ll", "x86_64-unknown-linux-gnu")
 //
 //	if cfg.SourceFilename != "test.ll" {
 //		t.Errorf("SourceFilename = %q, want %q", cfg.SourceFilename, "test.ll")
@@ -300,7 +300,7 @@ package llvm
 //}
 //
 //func TestControlFlowGraphString(t *testing.T) {
-//	cfg := NewControlFlowGraph(make([]*context.CompilerError, 0), "source \"test.ll\"", "target triple = \"x86_64-pc-linux-gnu\"")
+//	cfg := NewProgram(make([]*context.CompilerError, 0), "source \"test.ll\"", "target triple = \"x86_64-pc-linux-gnu\"")
 //
 //	// Add a type declaration
 //	structEntry := &st.StructEntry{

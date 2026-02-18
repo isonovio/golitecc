@@ -1,6 +1,7 @@
 package llvm
 
 import (
+	"fmt"
 	"golite/ast"
 	"golite/context"
 	"golite/st"
@@ -17,10 +18,15 @@ type Program struct {
 	LabelDeclarations    map[string]*LabelDeclaration
 	CFuncDeclarations    map[string]*FunctionDeclaration
 
+	symbolTable st.SymbolTable
+
+	lastUsedRegister int
+	lastUsedLabel    int
+
 	errors []*context.CompilerError
 }
 
-func NewControlFlowGraph(errors []*context.CompilerError, sourceFilename string, targetTriplet string) *Program {
+func NewProgram(errors []*context.CompilerError, sourceFilename string, targetTriplet string, symbolTable st.SymbolTable) *Program {
 	return &Program{SourceFilename: sourceFilename,
 		TargetTriplet:        targetTriplet,
 		TypeDeclarations:     make(map[string]LLVMAccessor),
@@ -28,25 +34,38 @@ func NewControlFlowGraph(errors []*context.CompilerError, sourceFilename string,
 		FunctionDeclarations: make(map[string]*FunctionDeclaration),
 		LabelDeclarations:    make(map[string]*LabelDeclaration),
 		CFuncDeclarations:    make(map[string]*FunctionDeclaration),
+		symbolTable:          symbolTable,
 		errors:               errors}
+}
+
+func (graph *Program) NextAvailableRegister() string {
+	str := fmt.Sprintf("%%r%d", graph.lastUsedRegister+1)
+	graph.lastUsedRegister++
+	return str
+}
+
+func (graph *Program) NextAvailableLabel() string {
+	str := fmt.Sprintf("L%d", graph.lastUsedLabel+1)
+	graph.lastUsedLabel++
+	return str
 }
 
 func (graph *Program) GetErrors() []*context.CompilerError {
 	return graph.errors
 }
 
-func (graph *Program) Exec(program *ast.Program, symbolTable st.SymbolTable) {
+func (graph *Program) Exec(program *ast.Program) {
 	for _, typeDecl := range program.TypeDecls {
-		graph.TypeDeclarations[typeDecl.Id] = NewStructDecl(symbolTable.GetStruct(typeDecl.Id), graph.TypeDeclarations)
+		graph.TypeDeclarations[typeDecl.Id] = NewStructDecl(graph.symbolTable.GetStruct(typeDecl.Id), graph.TypeDeclarations)
 	}
 	for _, varDecl := range program.VarDecls {
 		for _, id := range varDecl.Ids {
-			graph.VariableDeclarations[id] = NewGlobalVariable(symbolTable.GetVar(id), "0", graph.TypeDeclarations)
+			graph.VariableDeclarations[id] = NewGlobalVariable(graph.symbolTable.GetVar(id), "0", graph.TypeDeclarations)
 		}
 	}
 	for _, funcDecl := range program.FuncDecls {
-		graph.FunctionDeclarations[funcDecl.Id] = NewFunctionDeclaration(funcDecl, symbolTable.GetFunc(funcDecl.Id),
-			graph.LabelDeclarations, graph.TypeDeclarations)
+		graph.FunctionDeclarations[funcDecl.Id] = NewFunctionDeclaration(funcDecl, graph.symbolTable.GetFunc(funcDecl.Id),
+			graph.LabelDeclarations, graph)
 	}
 	graph.CFuncDeclarations[CMALLOC.funcName] = &CMALLOC
 	graph.CFuncDeclarations[CFREE.funcName] = &CFREE

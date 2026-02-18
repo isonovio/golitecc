@@ -80,8 +80,8 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 	} else {
 		TARGET_TRIPLET = args.TargetTriplet
 	}
-	LLVM := llvm.NewControlFlowGraph(RETURN_RESOLVER.GetErrors(), args.InputSourcePath, TARGET_TRIPLET)
-	LLVM.Exec(ast, st)
+	LLVM := llvm.NewProgram(RETURN_RESOLVER.GetErrors(), args.InputSourcePath, TARGET_TRIPLET, st)
+	LLVM.Exec(ast)
 	if errs := LLVM.GetErrors(); len(errs) > 0 {
 		for _, err := range errs {
 			fmt.Println(err)

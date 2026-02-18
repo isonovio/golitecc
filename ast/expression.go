@@ -142,6 +142,9 @@ func (*BinaryExpr) isExpression() {}
 func (b *BinaryExpr) GetType() internal.Type {
 	return b.Type
 }
+func (b *BinaryExpr) GetBinOp() internal.BinOp {
+	return b.op
+}
 
 // ------------ UnaryExpr ------------
 
@@ -164,4 +167,7 @@ func (u *UnaryExpr) GetToken() *token.Token {
 func (*UnaryExpr) isExpression() {}
 func (u *UnaryExpr) GetType() internal.Type {
 	return u.Type
+}
+func (u *UnaryExpr) GetUnOp() internal.UnOp {
+	return u.op
 }
