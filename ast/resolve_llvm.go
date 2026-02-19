@@ -256,11 +256,6 @@ func (n *VarExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.Inter
 }
 
 func (n *BinaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
-	// var exprTy internal.Type
-	// exprTy = n.Lhs.GetType()
-	// if exprTy == internal.NIL {
-	// 	exprTy = n.Rhs.GetType()
-	// }
 	lhs := n.Lhs.ResolveRVal(st, p, fn, b)
 	rhs := n.Rhs.ResolveRVal(st, p, fn, b)
 

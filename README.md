@@ -77,8 +77,8 @@ The only annoyance is a type is also a LLVMAccessor, so don't confuse the two.
 
 ```go
 type LLVMAccessor interface {
-	LLVMDeclaration() string //What you call to write type
-	LLVMInvocation() string  //What you call to write type
+    LLVMDeclaration() string //What you call to write type
+    LLVMInvocation() string  //What you call to write type
 }
 ```
 
@@ -100,34 +100,34 @@ This is the brain.  It does the recursive linking and instruction creation.  At 
 
 ```go
 type Program struct {
-	//Source Filename
-	SourceFilename string
-	//Target ASM
-	TargetTriplet  string
+    //Source Filename
+    SourceFilename string
+    //Target ASM
+    TargetTriplet  string
 
-	//Converted from AST
-	TypeDeclarations     map[string]*StructDecl
-	//Converted from AST
-	VariableDeclarations map[string]*GlobalVariable
-	//Converted from AST
-	FunctionDeclarations map[string]*FunctionDeclaration
-	//Generated as Blocks are created.  Each Label -> Block
-	LabelDeclarations    map[string]*LabelDeclaration
-	//Specific C Function Calls
-	CFuncDeclarations    map[string]*FunctionDeclaration
-	//Constant strings for printf
-	ConstantStrings      map[string]*StringConstantDeclaration
+    //Converted from AST
+    TypeDeclarations     map[string]*StructDecl
+    //Converted from AST
+    VariableDeclarations map[string]*GlobalVariable
+    //Converted from AST
+    FunctionDeclarations map[string]*FunctionDeclaration
+    //Generated as Blocks are created.  Each Label -> Block
+    LabelDeclarations    map[string]*LabelDeclaration
+    //Specific C Function Calls
+    CFuncDeclarations    map[string]*FunctionDeclaration
+    //Constant strings for printf
+    ConstantStrings      map[string]*StringConstantDeclaration
 
-	//Constant reference to the symboltable
-	symbolTable st.SymbolTable
+    //Constant reference to the symboltable
+    symbolTable st.SymbolTable
 
-	//The last allocated register   %__r%d
-	lastUsedRegister       int
-	//The last issued Label         L%d
-	lastUsedLabel          int
-	//The last issued String Name   @.format%d
-	lastUsedConstantString int
+    //The last allocated register   %__r%d
+    lastUsedRegister       int
+    //The last issued Label         L%d
+    lastUsedLabel          int
+    //The last issued String Name   @.format%d
+    lastUsedConstantString int
 
-	errors []*context.CompilerError
+    errors []*context.CompilerError
 }
 ```

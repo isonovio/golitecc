@@ -1,26 +1,26 @@
 parser grammar GoliteParser;
 
 options {
-	tokenVocab = GoliteLexer;
+    tokenVocab = GoliteLexer;
 }
 
 program: typeDecl* varDecl* funcDecl* EOF;
 
 typeDecl:
-	TYPE ID STRUCT LBRACE (fieldDecl SEMICOLON)+ RBRACE SEMICOLON;
+    TYPE ID STRUCT LBRACE (fieldDecl SEMICOLON)+ RBRACE SEMICOLON;
 varDecl: VAR ID (COMMA ID)* type SEMICOLON;
 funcDecl:
-	FUNC ID LPAREN (fieldDecl (COMMA fieldDecl)*)? RPAREN (type)? LBRACE varDecl* stmt* RBRACE;
+    FUNC ID LPAREN (fieldDecl (COMMA fieldDecl)*)? RPAREN (type)? LBRACE varDecl* stmt* RBRACE;
 
 stmt:
-	assignStmt
-	| printStmt
-	| readStmt
-	| deleteStmt
-	| condStmt
-	| loopStmt
-	| returnStmt
-	| invocStmt;
+    assignStmt
+    | printStmt
+    | readStmt
+    | deleteStmt
+    | condStmt
+    | loopStmt
+    | returnStmt
+    | invocStmt;
 block: LBRACE stmt* RBRACE;
 assignStmt: lvalue EQUALS expr SEMICOLON;
 printStmt: PRINTF LPAREN STR (COMMA expr)* RPAREN SEMICOLON;
@@ -45,14 +45,14 @@ unaryTerm: (EXCL | MINUS)? selectorTerm;
 selectorTerm: factor (DOT ID)*;
 
 factor:
-	LPAREN expr RPAREN
-	| ID
-	| invocExpr
-	| NUM
-	| newptrExpr
-	| TRUE
-	| FALSE
-	| NIL;
+    LPAREN expr RPAREN
+    | ID
+    | invocExpr
+    | NUM
+    | newptrExpr
+    | TRUE
+    | FALSE
+    | NIL;
 invocExpr: ID LPAREN (expr (COMMA expr)*)? RPAREN;
 newptrExpr: NEW ID;
 

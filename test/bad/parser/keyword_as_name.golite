@@ -1,6 +1,6 @@
 type int struct {
-	int int;
-	func bool;
+    int int;
+    func bool;
 }
 
 var int int;
