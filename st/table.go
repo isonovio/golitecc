@@ -16,7 +16,7 @@ type SymbolTable interface {
 
 	// return if the symbol was added successfully
 	AddVar(id string, tok *token.Token, ty internal.Type) bool
-	AddStruct(id string, tok *token.Token, fields map[string]internal.Type) bool
+	AddStruct(id string, tok *token.Token, fields map[string]internal.Type, fieldNames []string) bool
 	AddFunc(id string, tok *token.Token, params map[string]internal.Type, paramNames []string, returnType internal.Type, localTable *LocalTable) bool
 }
 
@@ -83,16 +83,17 @@ func (t *GlobalTable) AddVar(id string, tok *token.Token, ty internal.Type) bool
 	t.Vars[id] = entry
 	return true
 }
-func (t *GlobalTable) AddStruct(id string, tok *token.Token, fields map[string]internal.Type) bool {
+func (t *GlobalTable) AddStruct(id string, tok *token.Token, fields map[string]internal.Type, fieldNames []string) bool {
 	if _, ok := t.Structs[id]; ok {
 		return false
 	}
 	entry := &StructEntry{
-		Def:      tok,
-		Name:     id,
-		Fields:   fields,
-		Scope:    GLOBAL_SCOPE,
-		NumOccur: 0,
+		Def:        tok,
+		Name:       id,
+		Fields:     fields,
+		FieldNames: fieldNames,
+		Scope:      GLOBAL_SCOPE,
+		NumOccur:   0,
 	}
 	t.Structs[id] = entry
 	return true
@@ -170,7 +171,7 @@ func (t *LocalTable) AddVar(id string, tok *token.Token, ty internal.Type) bool 
 	t.Vars[id] = entry
 	return true
 }
-func (t *LocalTable) AddStruct(id string, tok *token.Token, fields map[string]internal.Type) bool {
+func (t *LocalTable) AddStruct(id string, tok *token.Token, fields map[string]internal.Type, fieldNames []string) bool {
 	return false
 }
 func (t *LocalTable) AddFunc(id string, tok *token.Token, params map[string]internal.Type, paramNames []string, returnType internal.Type, localTable *LocalTable) bool {

@@ -2,12 +2,14 @@ package internal
 
 import (
 	"fmt"
+	"golite/llvm"
 )
 
 type Type interface {
 	fmt.Stringer
 	isType()
 	SatisfiedBy(rval Type) bool
+	ToLLVMType(p *llvm.Program) llvm.Type
 }
 
 // ------------ bool ------------
@@ -25,6 +27,9 @@ func (ty *BoolType) isType() {}
 func (ty *BoolType) SatisfiedBy(rval Type) bool {
 	return ty == rval
 }
+func (ty *BoolType) ToLLVMType(p *llvm.Program) llvm.Type {
+	return llvm.I1
+}
 
 // ------------ int ------------
 
@@ -40,6 +45,9 @@ func (intType *IntType) String() string {
 func (ty *IntType) isType() {}
 func (ty *IntType) SatisfiedBy(rval Type) bool {
 	return ty == rval
+}
+func (ty *IntType) ToLLVMType(p *llvm.Program) llvm.Type {
+	return llvm.I64
 }
 
 // ------------ void ------------
@@ -57,6 +65,9 @@ func (ty *VoidType) isType() {}
 func (ty *VoidType) SatisfiedBy(rval Type) bool {
 	return false
 }
+func (ty *VoidType) ToLLVMType(p *llvm.Program) llvm.Type {
+	return llvm.VOID
+}
 
 // ------------ nil ptr ------------
 
@@ -72,6 +83,9 @@ func (ty *NilPtrType) String() string {
 func (ty *NilPtrType) isType() {}
 func (ty *NilPtrType) SatisfiedBy(rval Type) bool {
 	return false
+}
+func (ty *NilPtrType) ToLLVMType(p *llvm.Program) llvm.Type {
+	return llvm.NewPtrType(llvm.I8)
 }
 
 // ------------ struct ptr ------------
@@ -100,4 +114,7 @@ func (structType *StructPtrType) String() string {
 func (ty *StructPtrType) isType() {}
 func (ty *StructPtrType) SatisfiedBy(rval Type) bool {
 	return ty == rval || rval == NIL
+}
+func (ty *StructPtrType) ToLLVMType(p *llvm.Program) llvm.Type {
+	return llvm.NewPtrType(p.GetStructType(ty.Id))
 }

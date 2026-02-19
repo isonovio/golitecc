@@ -3,22 +3,23 @@ package compiler
 import (
 	"fmt"
 	"golite/context"
+	"golite/ir"
 	"golite/lexer"
-	"golite/llvm"
 	"golite/parser"
 	"golite/sa"
+	"os"
 )
 
 type Args struct {
-	InputSourcePath string
-	ShowTokens      bool
-	ShowAST         bool
-	ShowNames       bool
-	TargetTriplet   string
+	InputSourcePath     string
+	InputSourceFilename string
+	TargetTriple        string
+	ShowTokens          bool
+	ShowAST             bool
+	ShowNames           bool
 }
 
 func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
-
 	LEXER := lexer.NewLexer(args.InputSourcePath)
 	if args.ShowTokens {
 		LEXER.ShowTokens()
@@ -75,21 +76,13 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 		return context.RETURN_RESOLVER, errs
 	}
 
-	var TARGET_TRIPLET string
-	if args.TargetTriplet == "" {
-		TARGET_TRIPLET = "x86_64-linux-gnu"
-	} else {
-		TARGET_TRIPLET = args.TargetTriplet
-	}
-	LLVM := llvm.NewProgram(RETURN_RESOLVER.GetErrors(), args.InputSourcePath, TARGET_TRIPLET, st)
-	LLVM.Exec(ast)
-	if errs := LLVM.GetErrors(); len(errs) > 0 {
-		for _, err := range errs {
-			fmt.Println(err)
-		}
-		return context.LLVM, errs
-	}
-	println(LLVM.String())
+	AST_LOWERER := ir.NewAstLowerer(args.InputSourceFilename, args.TargetTriple, st)
+	llvmProgram := AST_LOWERER.Exec(ast)
+	SaveToFile(llvmProgram.OutputFilename(), llvmProgram.ToLLVM())
 
 	return context.LLVM, nil
+}
+
+func SaveToFile(filename string, text string) error {
+	return os.WriteFile(filename, []byte(text), 0o644)
 }

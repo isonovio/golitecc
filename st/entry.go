@@ -39,18 +39,19 @@ func (*VarEntry) isSymbolEntry() {}
 // ------------ StructEntry ------------
 
 type StructEntry struct {
-	Def      *token.Token
-	Name     string
-	Fields   map[string]internal.Type
-	Scope    SymbolScope
-	NumOccur int
+	Def        *token.Token
+	Name       string
+	Fields     map[string]internal.Type
+	FieldNames []string
+	Scope      SymbolScope
+	NumOccur   int
 }
 
 func (s *StructEntry) String() string {
 	var out bytes.Buffer
 	out.WriteString("type " + s.Name + " struct {")
-	for name, ty := range s.Fields {
-		out.WriteString(name + " " + ty.String() + ", ")
+	for _, field := range s.FieldNames {
+		out.WriteString(field + " " + s.Fields[field].String() + ", ")
 	}
 	if len(s.Fields) > 0 {
 		out.WriteString("\b\b")

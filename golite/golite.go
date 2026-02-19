@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"golite/compiler"
 	"os"
+	"path/filepath"
+	"strings"
 )
 
 func main() {
@@ -11,21 +13,31 @@ func main() {
 	compiler.Exec(args)
 }
 
-const usage = "[-l] [-ast] [-names] <input-file>"
+const usage = "[-l] [-ast] [-names] [-target=<target-triple>] <input-file>"
 
 func parseArgs(osArgs []string) *compiler.Args {
-	args := compiler.Args{InputSourcePath: "", ShowTokens: false, ShowAST: false, ShowNames: false}
+	args := compiler.Args{
+		InputSourcePath:     "",
+		InputSourceFilename: "",
+		TargetTriple:        "x86_64-linux-gnu",
+		ShowTokens:          false,
+		ShowAST:             false,
+		ShowNames:           false,
+	}
 
 	for _, arg := range osArgs {
-		switch arg {
-		case "-l":
+		if arg == "-l" {
 			args.ShowTokens = true
-		case "-ast":
+		} else if arg == "-ast" {
 			args.ShowAST = true
-		case "-names":
+		} else if arg == "-names" {
 			args.ShowNames = true
-		default:
+		} else if target, ok := strings.CutPrefix(arg, "-target="); ok {
+			args.TargetTriple = target
+		} else {
 			args.InputSourcePath = arg
+			base := filepath.Base(arg)
+			args.InputSourceFilename = strings.TrimSuffix(base, filepath.Ext(base))
 		}
 	}
 

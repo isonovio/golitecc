@@ -66,7 +66,7 @@ func TestArgsStruct(t *testing.T) {
 				ShowTokens:      tt.showTokens,
 				ShowAST:         tt.showAST,
 				ShowNames:       tt.showNames,
-				TargetTriplet:   tt.targetTriplet,
+				TargetTriple:    tt.targetTriplet,
 			}
 
 			if args.InputSourcePath != tt.expectedPath {
@@ -116,7 +116,7 @@ func TestExecWithValidSimpleProgram(t *testing.T) {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -153,7 +153,7 @@ func TestExecWithSyntaxError(t *testing.T) {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -190,7 +190,7 @@ func TestExecWithUndefinedVariable(t *testing.T) {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -224,7 +224,7 @@ func TestExecWithShowTokensFlag(t *testing.T) {
 		ShowTokens:      true,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -260,7 +260,7 @@ func TestExecWithShowASTFlag(t *testing.T) {
 		ShowTokens:      false,
 		ShowAST:         true,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -296,7 +296,7 @@ func TestExecWithShowNamesFlag(t *testing.T) {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       true,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -339,7 +339,7 @@ func TestExecWithCustomTargetTriplet(t *testing.T) {
 				ShowTokens:      false,
 				ShowAST:         false,
 				ShowNames:       false,
-				TargetTriplet:   triplet,
+				TargetTriple:    triplet,
 			}
 
 			phase, errs := Exec(args)
@@ -376,7 +376,7 @@ func TestExecDefaultTargetTriplet(t *testing.T) {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -417,7 +417,7 @@ func TestExecMultipleVariables(t *testing.T) {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -457,7 +457,7 @@ func main() {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -497,7 +497,7 @@ func main() {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -526,7 +526,7 @@ func TestExecEmptyFile(t *testing.T) {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -562,7 +562,7 @@ func TestCompilerPhaseProgression(t *testing.T) {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	phase, errs := Exec(args)
@@ -607,7 +607,7 @@ func BenchmarkExecSimpleProgram(b *testing.B) {
 		ShowTokens:      false,
 		ShowAST:         false,
 		ShowNames:       false,
-		TargetTriplet:   "",
+		TargetTriple:    "",
 	}
 
 	b.ResetTimer()
@@ -639,7 +639,7 @@ func BenchmarkExecWithAllFlags(b *testing.B) {
 		ShowTokens:      true,
 		ShowAST:         true,
 		ShowNames:       true,
-		TargetTriplet:   "x86_64-pc-linux-gnu",
+		TargetTriple:    "x86_64-pc-linux-gnu",
 	}
 
 	b.ResetTimer()

@@ -13,14 +13,16 @@ type SymbolProvider interface {
 func (p *Program) ResolveSymbols(table st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
 	for _, decl := range p.TypeDecls {
 		fields := make(map[string]internal.Type)
-		for _, fieldDecl := range decl.Fields {
+		fieldNames := make([]string, len(decl.Fields))
+		for i, fieldDecl := range decl.Fields {
 			if _, ok := fields[fieldDecl.Id]; ok {
 				err := context.NewLocalError(fieldDecl.GetToken(), "field is already defined: "+fieldDecl.Id)
 				errors = append(errors, err)
 			}
 			fields[fieldDecl.Id] = fieldDecl.Ty.GetType()
+			fieldNames[i] = fieldDecl.Id
 		}
-		if ok := table.AddStruct(decl.Id, decl.Token, fields); !ok {
+		if ok := table.AddStruct(decl.Id, decl.Token, fields, fieldNames); !ok {
 			err := context.NewLocalError(decl.GetToken(), "type is already defined: "+decl.Id)
 			errors = append(errors, err)
 		}

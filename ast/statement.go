@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"golite/context"
 	"golite/internal"
+	"golite/llvm"
+	"golite/st"
 	"golite/token"
 )
 
@@ -14,7 +16,9 @@ type Statement interface {
 	// resolves whether a statement returns with the correct return type on all paths
 	// returns whether the statement shortcuts the scope
 	ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError)
-	//ResolveLLVM(reqs map[string]string) string
+
+	// return the block to be used by the next instruction
+	ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block
 }
 
 // ------------ AssignStmt ------------

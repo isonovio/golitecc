@@ -2,140 +2,135 @@ package llvm
 
 import (
 	"fmt"
-	"golite/ast"
-	"golite/context"
-	"golite/st"
-	"log"
 	"strings"
 )
 
 type Program struct {
+	// clauses
 	SourceFilename string
-	TargetTriplet  string
+	TargetTriple   string
+	Structs        map[string]*StructType
+	GlobalVars     map[string]*GlobalVar
+	StaticStrs     []*StaticStr
+	InternFuncs    map[string]*InternFunc
+	ExternFuncs    map[string]*ExternFunc
 
-	TypeDeclarations     map[string]*StructDecl
-	VariableDeclarations map[string]*GlobalVariable
-	FunctionDeclarations map[string]*FunctionDeclaration
-	LabelDeclarations    map[string]*LabelDeclaration
-	CFuncDeclarations    map[string]*FunctionDeclaration
-	ConstantStrings      map[string]*StringConstantDeclaration
-
-	symbolTable st.SymbolTable
-
-	lastUsedRegister       int
-	lastUsedLabel          int
-	lastUsedConstantString int
-
-	errors []*context.CompilerError
+	// internal
+	ScanFmtStr *StaticStr
 }
 
-func NewProgram(errors []*context.CompilerError, sourceFilename string, targetTriplet string, symbolTable st.SymbolTable) *Program {
-	return &Program{SourceFilename: sourceFilename,
-		TargetTriplet:        targetTriplet,
-		TypeDeclarations:     make(map[string]*StructDecl),
-		VariableDeclarations: make(map[string]*GlobalVariable),
-		FunctionDeclarations: make(map[string]*FunctionDeclaration),
-		LabelDeclarations:    make(map[string]*LabelDeclaration),
-		CFuncDeclarations:    make(map[string]*FunctionDeclaration),
-		ConstantStrings:      make(map[string]*StringConstantDeclaration),
-		symbolTable:          symbolTable,
-		errors:               errors}
-}
-
-func (graph *Program) NextAvailableRegister() string {
-	str := fmt.Sprintf("%%__r%d", graph.lastUsedRegister+1)
-	graph.lastUsedRegister++
-	return str
-}
-
-func (graph *Program) NextAvailableLabel() string {
-	str := fmt.Sprintf("L%d", graph.lastUsedLabel+1)
-	graph.lastUsedLabel++
-	return str
-}
-
-func (graph *Program) NextAvailableConstantString() string {
-	str := fmt.Sprintf("@.fstr%d", graph.lastUsedConstantString+1)
-	graph.lastUsedConstantString++
-	return str
-}
-
-func (graph *Program) ResolveScopedVariable(str string, declaration *FunctionDeclaration) Memory {
-	var memory Memory
-	if _, ok := declaration.variableDeclarations[str]; ok {
-		memory = declaration.variableDeclarations[str]
-	} else if _, ok := declaration.parameters[str]; ok {
-		memory = declaration.parameters[str]
-	} else if _, ok := graph.VariableDeclarations[str]; ok {
-		memory = graph.VariableDeclarations[str]
-	} else if _, ok := graph.ConstantStrings[str]; ok {
-		memory = graph.ConstantStrings[str]
-	} else {
-		memory = nil
-		log.Fatalf("Unable to resolve variable %s", str)
+func NewProgram(sourceFilename string, targetTriple string) *Program {
+	p := &Program{
+		SourceFilename: sourceFilename,
+		TargetTriple:   targetTriple,
+		Structs:        make(map[string]*StructType),
+		GlobalVars:     make(map[string]*GlobalVar),
+		StaticStrs:     make([]*StaticStr, 0),
+		InternFuncs:    make(map[string]*InternFunc),
+		ExternFuncs:    make(map[string]*ExternFunc),
+		ScanFmtStr:     nil,
 	}
-	return memory
-}
 
-func (graph *Program) ResolveStructField(field string, ptrType string) *StructRegister {
-	var stctType *StructDecl = graph.TypeDeclarations[ptrType]
-	for i := range stctType.Types {
-		if stctType.Types[i].field == field {
-			return stctType.Types[i]
-		}
+	p.ScanFmtStr = p.AddStaticStr("%d")
+	p.AddExternFunc(CMALLOC)
+	p.AddExternFunc(CFREE)
+	p.AddExternFunc(CPRINTF)
+	p.AddExternFunc(CSCANF)
+
+	return p
+}
+func (p *Program) OutputFilename() string {
+	return p.SourceFilename + ".ll"
+}
+func (p *Program) GetStructType(id string) *StructType {
+	// if defined, return type
+	// if not defined, insert undefined type and return it
+	if ty, ok := p.Structs[id]; ok {
+		return ty
+	}
+	ty := NewStructType(id)
+	p.Structs[id] = ty
+	return ty
+}
+func (p *Program) AddGlobalVar(id string, ty Type) {
+	v := NewGlobalVar(id, ty)
+	p.GlobalVars[id] = v
+}
+func (p *Program) AddStaticStr(str string) *StaticStr {
+	id := len(p.StaticStrs)
+	p.StaticStrs = append(p.StaticStrs, NewStaticStr(id, str))
+	return p.StaticStrs[id]
+}
+func (p *Program) AddExternFunc(fn *ExternFunc) {
+	p.ExternFuncs[fn.id] = fn
+}
+func (p *Program) AddInterFunc(id string, retTy Type) *InternFunc {
+	fn := &InternFunc{
+		id:        id,
+		retTy:     retTy,
+		params:    make([]*Register, 0),
+		localVars: make(map[string]*LocalVar),
+		blocks:    make([]*Block, 0),
+		registers: make([]*Register, 0),
+	}
+	p.InternFuncs[id] = fn
+	return fn
+}
+func (p *Program) GetFunc(id string) Function {
+	if fn, ok := p.ExternFuncs[id]; ok {
+		return fn
+	}
+	if fn, ok := p.InternFuncs[id]; ok {
+		return fn
 	}
 	return nil
 }
+func (p *Program) ToLLVM() string {
+	var b strings.Builder
 
-func (graph *Program) GetErrors() []*context.CompilerError {
-	return graph.errors
-}
+	b.WriteString("; Auto-Generated LLVM IR Code\n\n")
+	b.WriteString(fmt.Sprintf("source_filename = \"%s\"\n", p.SourceFilename))
+	b.WriteString(fmt.Sprintf("target triple = \"%s\"\n", p.TargetTriple))
+	b.WriteString("\n")
 
-func (graph *Program) Exec(program *ast.Program) {
-	var read = NewStringConstantDeclaration("%d", "@.read")
-	graph.ConstantStrings[read.name] = read
-	for _, typeDecl := range program.TypeDecls {
-		graph.TypeDeclarations[typeDecl.Id] = NewStructDecl(graph.symbolTable.GetStruct(typeDecl.Id), graph.TypeDeclarations)
+	b.WriteString("; Type Definitions:\n")
+	for _, s := range p.Structs {
+		def := &DefStruct{s}
+		b.WriteString(def.ToLLVM())
+		b.WriteString("\n")
 	}
-	for _, varDecl := range program.VarDecls {
-		for _, id := range varDecl.Ids {
-			graph.VariableDeclarations[id] = NewGlobalVariable(graph.symbolTable.GetVar(id), "0", graph.TypeDeclarations)
-		}
-	}
-	for _, funcDecl := range program.FuncDecls {
-		graph.FunctionDeclarations[funcDecl.Id] = NewFunctionDeclaration(funcDecl, graph.symbolTable.GetFunc(funcDecl.Id),
-			graph.LabelDeclarations, graph)
-	}
-	graph.CFuncDeclarations[CMALLOC.funcName] = &CMALLOC
-	graph.CFuncDeclarations[CFREE.funcName] = &CFREE
-	graph.CFuncDeclarations[CPRINTF.funcName] = &CPRINTF
-	graph.CFuncDeclarations[CSCANF.funcName] = &CSCANF
-}
+	b.WriteString("\n")
 
-func (graph *Program) String() string {
-	var sb strings.Builder
-	sb.WriteString("// Code generated by llvm; DO NOT EDIT.\n\n")
-	sb.WriteString("source_filename = \"" + graph.SourceFilename + "\"\n")
-	sb.WriteString("target triple = \"" + graph.TargetTriplet + "\"\n")
-	for _, td := range graph.TypeDeclarations {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
+	b.WriteString("; Global Variable Declarations:\n")
+	for _, v := range p.GlobalVars {
+		decl := &DeclGlobalVar{v}
+		b.WriteString(decl.ToLLVM())
+		b.WriteString("\n")
 	}
-	for _, td := range graph.VariableDeclarations {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
+	b.WriteString("\n")
+
+	b.WriteString("; Static String Declarations:\n")
+	for _, s := range p.StaticStrs {
+		decl := &DeclStaticStr{s}
+		b.WriteString(decl.ToLLVM())
+		b.WriteString("\n")
 	}
-	for _, td := range graph.FunctionDeclarations {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
+	b.WriteString("\n")
+
+	b.WriteString("; Function Definitions:\n")
+	for _, f := range p.InternFuncs {
+		def := &DefFunc{f}
+		b.WriteString(def.ToLLVM())
+		b.WriteString("\n")
 	}
-	for _, td := range graph.CFuncDeclarations {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
+	b.WriteString("\n")
+
+	b.WriteString("; Function Declartions:\n")
+	for _, f := range p.ExternFuncs {
+		decl := &DeclFunc{f}
+		b.WriteString(decl.ToLLVM())
+		b.WriteString("\n")
 	}
-	for _, td := range graph.ConstantStrings {
-		sb.WriteString(td.LLVMDeclaration())
-		sb.WriteString("\n")
-	}
-	return sb.String()
+
+	return b.String()
 }

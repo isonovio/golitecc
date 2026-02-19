@@ -3,6 +3,8 @@ package ast
 import (
 	"bytes"
 	"golite/internal"
+	"golite/llvm"
+	"golite/st"
 	"golite/token"
 )
 
@@ -10,11 +12,16 @@ type Expression interface {
 	Node
 	isExpression()
 	GetType() internal.Type
+
+	// return the accessor to access the result of the expression with
+	ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor
 }
 
 type LValue interface {
 	Expression
 	isLValue()
+
+	ResolveLVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor
 }
 
 // ------------ InvocExpr ------------

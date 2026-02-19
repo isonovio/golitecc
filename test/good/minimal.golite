@@ -1,0 +1,49 @@
+type vec2 struct {
+    x int;
+    y int;
+};
+
+type twoVecs struct {
+    x *vec2;
+    y *vec2;
+};
+
+var globalSc int;
+
+func add1(a int) int {
+    return a + 1;
+}
+
+func sum(v *vec2) int {
+    return v.x + v.y;
+}
+
+func main() {
+    var a int;
+    var b int;
+    var v *vec2;
+
+    v = new vec2;
+    v.x = 1;
+    v.y = v.x * 10;
+    printf("%d\n", sum(v));
+
+    a = 42;
+    if (a < 100) {
+        a = add1(a);
+    }
+    printf("%d\n", a);
+
+    for (a > 24 || a < 16) {
+        if (a >= 10) {
+            b = a - 20 - 4;
+            a = -b + 20;
+        } else {
+            b = 20 - a - 4;
+            a = b + 20;
+        }
+        printf("%d\n", a);
+    }
+
+    delete v;
+}

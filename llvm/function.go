@@ -1,0 +1,190 @@
+package llvm
+
+import (
+	"fmt"
+	"strings"
+)
+
+type Function interface {
+	Clause
+	GetReturnType() Type
+	FormatParams() string
+}
+
+// ------------ function: internal ------------
+
+type InternFunc struct {
+	// clauses
+	id        string
+	retTy     Type
+	params    []*Register
+	localVars map[string]*LocalVar // duplicates params
+	blocks    []*Block
+
+	// internal
+	registers []*Register
+}
+
+var RETURN_VAR = "_retval"
+
+func (f *InternFunc) ToLLVM() string {
+	return fmt.Sprintf("@%s", f.id)
+}
+func (f *InternFunc) GetReturnType() Type {
+	return f.retTy
+}
+func (f *InternFunc) FormatParams() string {
+	params := make([]string, len(f.params))
+	for i, param := range f.params {
+		params[i] = param.GetType().ToLLVM()
+	}
+	return strings.Join(params, ", ")
+}
+func (f *InternFunc) NewRegister(ty Type) *Register {
+	id := len(f.registers)
+	f.registers = append(f.registers, NewRegister(fmt.Sprintf("r%d", id), ty))
+	return f.registers[id]
+}
+func (f *InternFunc) NewBlock(parents []*Block) *Block {
+	id := len(f.blocks)
+	f.blocks = append(f.blocks, NewBlock(id, parents))
+	return f.blocks[id]
+}
+func (f *InternFunc) AddParam(id string, ty Type) (*Register, *LocalVar) {
+	reg := NewRegister(id, ty)
+	f.params = append(f.params, reg)
+	v := NewLocalVar(id, ty)
+	f.localVars[id] = v
+	return reg, v
+}
+func (f *InternFunc) AddLocalVar(id string, ty Type) *LocalVar {
+	v := NewLocalVar(id, ty)
+	f.localVars[id] = v
+	return v
+}
+func (f *InternFunc) GetVar(id string, p *Program) Accessor {
+	if v, ok := f.localVars[id]; ok {
+		return v
+	}
+	if v, ok := p.GlobalVars[id]; ok {
+		return v
+	}
+	panic("variable not found")
+}
+
+// ------------ clause: define function ------------
+
+type DefFunc struct {
+	f *InternFunc
+}
+
+func (d *DefFunc) ToLLVM() string {
+	var b strings.Builder
+
+	params := make([]string, len(d.f.params))
+	for i, param := range d.f.params {
+		params[i] = NewTyped(param).ToLLVM()
+	}
+	b.WriteString(fmt.Sprintf("define %s %s(%s) {\n", d.f.retTy.ToLLVM(), d.f.ToLLVM(), strings.Join(params, ", ")))
+
+	for _, block := range d.f.blocks {
+		def := &DefBlock{block}
+		b.WriteString(def.ToLLVM())
+	}
+	b.WriteString("}")
+
+	return b.String()
+}
+
+// ------------ block ------------
+
+type Block struct {
+	id       int
+	instrs   []Instruction
+	parents  []*Block
+	children []*Block
+}
+
+func NewBlock(id int, parents []*Block) *Block {
+	return &Block{
+		id:       id,
+		parents:  parents,
+		children: make([]*Block, 0),
+	}
+}
+func (b *Block) ToLLVM() string {
+	return fmt.Sprintf("%%L%d", b.id)
+}
+func (b *Block) ToLabel() string {
+	return fmt.Sprintf("L%d", b.id)
+}
+func (b *Block) AddInstr(i Instruction) {
+	b.instrs = append(b.instrs, i)
+}
+func (b *Block) AddChild(child *Block) {
+	b.children = append(b.children, child)
+}
+
+// ------------ clause: define block ------------
+
+type DefBlock struct {
+	b *Block
+}
+
+func (d *DefBlock) ToLLVM() string {
+	var b strings.Builder
+	b.WriteString(fmt.Sprintf("  %s:\n", d.b.ToLabel()))
+	for _, instr := range d.b.instrs {
+		b.WriteString(fmt.Sprintf("    %s\n", instr.ToLLVM()))
+	}
+	return b.String()
+}
+
+// ------------ function: external ------------
+
+type ExternFunc struct {
+	id                string
+	retTy             Type
+	paramsTy          []Type
+	hasTrailingParams bool
+}
+
+func NewExternFunc(id string, retTy Type, paramsTy []Type, hasTrailingParams bool) *ExternFunc {
+	return &ExternFunc{
+		id:                id,
+		retTy:             retTy,
+		paramsTy:          paramsTy,
+		hasTrailingParams: hasTrailingParams,
+	}
+}
+func (f *ExternFunc) ToLLVM() string {
+	return fmt.Sprintf("@%s", f.id)
+}
+func (f *ExternFunc) GetReturnType() Type {
+	return f.retTy
+}
+func (f *ExternFunc) FormatParams() string {
+	params := make([]string, len(f.paramsTy))
+	for i, param := range f.paramsTy {
+		params[i] = param.ToLLVM()
+	}
+	if f.hasTrailingParams {
+		params = append(params, "...")
+	}
+	return strings.Join(params, ", ")
+}
+
+var CMALLOC = NewExternFunc("malloc", &Ptr{I8}, []Type{I32}, false)
+var CFREE = NewExternFunc("free", VOID, []Type{&Ptr{I8}}, false)
+var CPRINTF = NewExternFunc("printf", I32, []Type{&Ptr{I8}}, true)
+var CSCANF = NewExternFunc("scanf", I32, []Type{&Ptr{I8}}, true)
+
+// ------------ clause: declare function ------------
+
+type DeclFunc struct {
+	f *ExternFunc
+}
+
+func (d *DeclFunc) ToLLVM() string {
+	return fmt.Sprintf("declare %s %s(%s)", d.f.retTy.ToLLVM(), d.f.ToLLVM(), d.f.FormatParams())
+}

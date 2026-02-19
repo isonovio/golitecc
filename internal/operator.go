@@ -81,6 +81,39 @@ func BinOpString(op BinOp) string {
 	}
 }
 
+// return binary operator name
+// return whether should use icmp
+func BinOpLLVM(op BinOp) (string, bool) {
+	switch op {
+	case OR:
+		return "or", false
+	case AND:
+		return "and", false
+	case EQ:
+		return "eq", true
+	case NEQ:
+		return "ne", true
+	case GT:
+		return "sgt", true
+	case LT:
+		return "slt", true
+	case GE:
+		return "sge", true
+	case LE:
+		return "sle", true
+	case PLUS:
+		return "add", false
+	case MINUS:
+		return "sub", false
+	case MUL:
+		return "mul", false
+	case DIV:
+		return "sdiv", false
+	default:
+		panic("invalid binary operator")
+	}
+}
+
 // returns return type of the expression
 // and whether the expression is valid
 func BinOpAllowType(op BinOp, ty Type) (Type, bool) {
