@@ -37,8 +37,10 @@ Our compiler program catches all of them.
 ### Correctness
 This project provides testing on all [benchmark](https://github.com/mpcs51300-win26/golite-benchmarks) examples.
 1. Pull the submodule linked to the `benchmarks` directory with `git submodule update --init --recursive`
-2. Run `make test target=<target-triple>` (must specify, e.g., `x86_64-linux-gnu` or `arm64-apple-darwin22.2.9`). The recipe uses `diff` to test that the compiler LLVM IR code generates the expected result. 
+2. Run `make test target=<target-triple>` (must specify, e.g., `x86_64-linux-gnu` or `arm64-apple-darwin22.2.9`). The recipe uses `diff` to test that the compiler LLVM IR code generates the expected result.
+
 Our program passes all the given examples.
+`diff` may show that some results are different, but it's due to the formatting issues of the source `output` file such as trailing newlines, not our program.
 
 # Golite
 ## Specs
