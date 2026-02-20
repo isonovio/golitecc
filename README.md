@@ -2,9 +2,7 @@
 And if you need the joke explained, I guess it wasn't that funny after all.
 
 [![Go](https://github.com/mpcs51300-win26/proj-davidvsgoliteith/actions/workflows/go.yml/badge.svg)](https://github.com/mpcs51300-win26/proj-davidvsgoliteith/actions/workflows/go.yml)
-# Automatic Testing
-Every `main` branch is tested against our unit tests automatically with GithubActions.  You can inspect that here
-[Go.yml](./.github/workflows/go.yml)
+
 
 # Instructions
 
@@ -21,13 +19,26 @@ This build script:
 2. Compiles the compiler into a binary named `golitecc`
 
 ## Running
-Usage: `golitecc [-l] [-p] <input-source-file>`
+Usage: `[-l] [-ast] [-names] [-target=<target-triple>] <input-file>`
 - `-l`: Print the token stream
-- `-p`: Print the AST
+- `-ast`: Print the AST
+- `-names`: Print the symbol table
+- `-target=<target-triple>`: Specify the target triple, which defaults to `x86_64-linux-gnu`
 
 ## Benchmarking Examples
 The `benchmarks` directory contains a set of grammatical and ungrammatical Golite programs to test the compiler's correctness.
 Specifically, `benchmarks/good/all.golite` uses almost all features of the language.
+
+## Testing
+### Errors
+The `test/bad` directory contains a set of examples with various syntactic and semantic errors.
+Our compiler program catches all of them.
+
+### Correctness
+This project provides testing on all [benchmark](https://github.com/mpcs51300-win26/golite-benchmarks) examples.
+1. Pull the submodule linked to the `benchmarks` directory with `git submodule update --init --recursive`
+2. Run `make test target=<target-triple>` (must specify, e.g., `x86_64-linux-gnu` or `arm64-apple-darwin22.2.9`). The recipe uses `diff` to test that the compiler LLVM IR code generates the expected result. 
+Our program passes all the given examples.
 
 # Golite
 ## Specs
