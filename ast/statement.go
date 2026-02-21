@@ -138,8 +138,8 @@ type LoopStmt struct {
 	Body []Statement
 }
 
-func NewLoopStmt(tok *token.Token, cond Expression, block []Statement) *LoopStmt {
-	return &LoopStmt{tok, cond, block}
+func NewLoopStmt(tok *token.Token, cond Expression, body []Statement) *LoopStmt {
+	return &LoopStmt{tok, cond, body}
 }
 func (l *LoopStmt) String() string {
 	var out bytes.Buffer
