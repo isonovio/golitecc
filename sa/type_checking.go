@@ -19,12 +19,7 @@ func (r *TypeResolver) Exec(node ast.TypeProvider) {
 	errs := make([]*context.LocalError, 0)
 	errs = node.ResolveTypes(r.st, errs)
 	for _, err := range errs {
-		err := &context.CompilerError{
-			Line:   err.Tok.Line,
-			Column: err.Tok.Col,
-			Phase:  context.TYPE_RESOLVER,
-			Msg:    err.Msg,
-		}
+		err := context.NewCompilerError(err.Tok.Line, err.Tok.Col, err.Msg, context.TYPE_RESOLVER)
 		r.errors = append(r.errors, err)
 	}
 }

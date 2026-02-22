@@ -27,12 +27,8 @@ func (parser *parserWrapper) GetErrors() []*context.CompilerError {
 }
 
 func (parser *parserWrapper) SyntaxError(recognizer antlr.Recognizer, offendingSymbol any, line, column int, msg string, e antlr.RecognitionException) {
-	parser.errors = append(parser.errors, &context.CompilerError{
-		Line:   line,
-		Column: column,
-		Msg:    msg,
-		Phase:  context.PARSER,
-	})
+	err := context.NewCompilerError(line, column, msg, context.PARSER)
+	parser.errors = append(parser.errors, err)
 }
 
 func NewParser(lexer lexer.Lexer) Parser {

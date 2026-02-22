@@ -21,12 +21,8 @@ type lexerWrapper struct {
 }
 
 func (lex *lexerWrapper) SyntaxError(recognizer antlr.Recognizer, offendingSymbol any, line, column int, msg string, e antlr.RecognitionException) {
-	lex.errors = append(lex.errors, &context.CompilerError{
-		Line:   line,
-		Column: column,
-		Msg:    msg,
-		Phase:  context.LEXER,
-	})
+	err := context.NewCompilerError(line, column, msg, context.LEXER)
+	lex.errors = append(lex.errors, err)
 }
 
 func (lexer *lexerWrapper) GetTokenStream() *antlr.CommonTokenStream {

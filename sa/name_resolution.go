@@ -19,12 +19,7 @@ func (r *NameResolver) Exec(node ast.NameProvider) {
 	errs := make([]*context.LocalError, 0)
 	errs = node.ResolveNames(r.st, errs)
 	for _, err := range errs {
-		err := &context.CompilerError{
-			Line:   err.Tok.Line,
-			Column: err.Tok.Col,
-			Phase:  context.NAME_RESOLVER,
-			Msg:    err.Msg,
-		}
+		err := context.NewCompilerError(err.Tok.Line, err.Tok.Col, err.Msg, context.NAME_RESOLVER)
 		r.errors = append(r.errors, err)
 	}
 }

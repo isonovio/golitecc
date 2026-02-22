@@ -3,15 +3,22 @@ package context
 import "fmt"
 
 type CompilerError struct {
-	Line   int           // The line where the error occurred
-	Column int           // The column where the error occurred
-	Msg    string        // A user friendly message to display
-	Phase  CompilerPhase // The phase of the compiler were the error was generated
+	line  int           // The line where the error occurred
+	col   int           // The column where the error occurred
+	msg   string        // A user friendly message to display
+	phase CompilerPhase // The phase of the compiler were the error was generated
 }
 
+func NewCompilerError(line, col int, msg string, phase CompilerPhase) *CompilerError {
+	return &CompilerError{
+		line:  line,
+		col:   col,
+		msg:   msg,
+		phase: phase,
+	}
+}
 func (err *CompilerError) String() string {
-	return fmt.Sprintf("<%4d,%4d> %s error: %s", err.Line, err.Column, CompilerPhaseString(err.Phase), err.Msg)
-
+	return fmt.Sprintf("<%4d,%4d> %s error: %s", err.line, err.col, CompilerPhaseString(err.phase), err.msg)
 }
 func HasErrors(errs []*CompilerError) bool {
 	if len(errs) > 0 {

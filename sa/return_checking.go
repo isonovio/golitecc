@@ -17,12 +17,7 @@ func (r *ReturnResolver) Exec(node ast.ReturnProvider) {
 	errs := make([]*context.LocalError, 0)
 	errs = node.ResolveReturns(errs)
 	for _, err := range errs {
-		err := &context.CompilerError{
-			Line:   err.Tok.Line,
-			Column: err.Tok.Col,
-			Phase:  context.RETURN_RESOLVER,
-			Msg:    err.Msg,
-		}
+		err := context.NewCompilerError(err.Tok.Line, err.Tok.Col, err.Msg, context.RETURN_RESOLVER)
 		r.errors = append(r.errors, err)
 	}
 }

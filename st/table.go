@@ -21,22 +21,22 @@ type SymbolTable interface {
 // ------------ global table ------------
 
 type GlobalTable struct {
-	Vars    map[string]*VarEntry
-	Structs map[string]*StructEntry
-	Funcs   map[string]*FuncEntry
+	vars    map[string]*VarEntry
+	structs map[string]*StructEntry
+	funcs   map[string]*FuncEntry
 }
 
 func (t *GlobalTable) String() string {
 	var out bytes.Buffer
-	for _, entry := range t.Vars {
+	for _, entry := range t.vars {
 		out.WriteString(entry.String() + "\n")
 	}
 	out.WriteString("\n")
-	for _, entry := range t.Structs {
+	for _, entry := range t.structs {
 		out.WriteString(entry.String() + "\n")
 	}
 	out.WriteString("\n")
-	for _, entry := range t.Funcs {
+	for _, entry := range t.funcs {
 		out.WriteString(entry.String() + "\n")
 		out.WriteString(entry.localTable.String())
 	}
@@ -44,55 +44,55 @@ func (t *GlobalTable) String() string {
 }
 func NewGlobalTable() *GlobalTable {
 	return &GlobalTable{
-		Vars:    make(map[string]*VarEntry),
-		Structs: make(map[string]*StructEntry),
-		Funcs:   make(map[string]*FuncEntry),
+		vars:    make(map[string]*VarEntry),
+		structs: make(map[string]*StructEntry),
+		funcs:   make(map[string]*FuncEntry),
 	}
 }
 func (t *GlobalTable) GetVar(id string) (*VarEntry, bool) {
-	entry, ok := t.Vars[id]
+	entry, ok := t.vars[id]
 	if !ok {
 		return nil, false
 	}
 	return entry, true
 }
 func (t *GlobalTable) GetStruct(id string) (*StructEntry, bool) {
-	entry, ok := t.Structs[id]
+	entry, ok := t.structs[id]
 	if !ok {
 		return nil, false
 	}
 	return entry, true
 }
 func (t *GlobalTable) GetFunc(id string) (*FuncEntry, bool) {
-	entry, ok := t.Funcs[id]
+	entry, ok := t.funcs[id]
 	if !ok {
 		return nil, false
 	}
 	return entry, true
 }
 func (t *GlobalTable) AddVar(id string) (*VarEntry, bool) {
-	if _, ok := t.Vars[id]; ok {
+	if _, ok := t.vars[id]; ok {
 		return nil, false
 	}
 	entry := NewVarEntry(id, GLOBAL_SCOPE)
-	t.Vars[id] = entry
+	t.vars[id] = entry
 	return entry, true
 }
 func (t *GlobalTable) AddStruct(id string) (*StructEntry, bool) {
-	if _, ok := t.Structs[id]; ok {
+	if _, ok := t.structs[id]; ok {
 		return nil, false
 	}
 	entry := NewStructEntry(id, GLOBAL_SCOPE)
-	t.Structs[id] = entry
+	t.structs[id] = entry
 	return entry, true
 }
 func (t *GlobalTable) AddFunc(id string) (*FuncEntry, bool) {
-	if _, ok := t.Funcs[id]; ok {
+	if _, ok := t.funcs[id]; ok {
 		return nil, false
 	}
 	localTable := NewLocalTable(t)
 	entry := NewFuncEntry(id, localTable, GLOBAL_SCOPE)
-	t.Funcs[id] = entry
+	t.funcs[id] = entry
 	return entry, true
 }
 
@@ -100,24 +100,24 @@ func (t *GlobalTable) AddFunc(id string) (*FuncEntry, bool) {
 
 type LocalTable struct {
 	parent SymbolTable
-	Vars   map[string]*VarEntry
+	vars   map[string]*VarEntry
 }
 
 func NewLocalTable(parent SymbolTable) *LocalTable {
 	return &LocalTable{
 		parent: parent,
-		Vars:   make(map[string]*VarEntry),
+		vars:   make(map[string]*VarEntry),
 	}
 }
 func (t *LocalTable) String() string {
 	var out bytes.Buffer
-	for _, entry := range t.Vars {
+	for _, entry := range t.vars {
 		out.WriteString("    " + entry.String() + "\n")
 	}
 	return out.String()
 }
 func (t *LocalTable) GetVar(id string) (*VarEntry, bool) {
-	entry, ok := t.Vars[id]
+	entry, ok := t.vars[id]
 	if ok {
 		return entry, true
 	}
@@ -140,11 +140,11 @@ func (t *LocalTable) GetFunc(id string) (*FuncEntry, bool) {
 }
 
 func (t *LocalTable) AddVar(id string) (*VarEntry, bool) {
-	if _, ok := t.Vars[id]; ok {
+	if _, ok := t.vars[id]; ok {
 		return nil, false
 	}
 	entry := NewVarEntry(id, LOCAL_SCOPE)
-	t.Vars[id] = entry
+	t.vars[id] = entry
 	return entry, true
 }
 func (t *LocalTable) AddStruct(id string) (*StructEntry, bool) {
