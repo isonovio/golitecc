@@ -6,32 +6,33 @@ import (
 )
 
 type Program struct {
-	*token.Token
-	TypeDecls []*TypeDecl
-	VarDecls  []*VarDecl
-	FuncDecls []*FuncDecl
+	tok *token.Token
+
+	typeDefs []*TypeDef
+	varDecls []*VarDecl
+	funcDefs []*FuncDef
 }
 
-func NewProgram(tok *token.Token, typedecls []*TypeDecl, vardecls []*VarDecl, funcdecls []*FuncDecl) *Program {
-	return &Program{tok, typedecls, vardecls, funcdecls}
+func NewProgram(tok *token.Token, typeDefs []*TypeDef, varDecls []*VarDecl, funcDefs []*FuncDef) *Program {
+	return &Program{tok: tok, typeDefs: typeDefs, varDecls: varDecls, funcDefs: funcDefs}
 }
-func (p *Program) String() string {
+func (n *Program) String() string {
 	var out bytes.Buffer
 
-	out.WriteString("// Type Definition: \n")
-	for _, decl := range p.TypeDecls {
+	out.WriteString("// Type Definitions: \n")
+	for _, decl := range n.typeDefs {
 		out.WriteString(decl.String() + "\n\n")
 	}
 	out.WriteString("// Variable Declarations: \n")
-	for _, decl := range p.VarDecls {
+	for _, decl := range n.varDecls {
 		out.WriteString(decl.String() + "\n\n")
 	}
 	out.WriteString("// Function Definitions: \n")
-	for _, decl := range p.FuncDecls {
+	for _, decl := range n.funcDefs {
 		out.WriteString(decl.String() + "\n\n")
 	}
 	return out.String()
 }
-func (p *Program) GetToken() *token.Token {
-	return p.Token
+func (n *Program) GetToken() *token.Token {
+	return n.tok
 }

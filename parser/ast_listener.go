@@ -13,10 +13,10 @@ import (
 func (parser *parserWrapper) ExitProgram(ctx *ProgramContext) {
 	line, col, key := GetTokenInfo(ctx)
 
-	var typedecls []*ast.TypeDecl
+	var typedecls []*ast.TypeDef
 	for _, declCtx := range ctx.AllTypeDecl() {
 		_, _, declKey := GetTokenInfo(declCtx)
-		decl := parser.nodes[declKey].(*ast.TypeDecl)
+		decl := parser.nodes[declKey].(*ast.TypeDef)
 		typedecls = append(typedecls, decl)
 	}
 
@@ -27,10 +27,10 @@ func (parser *parserWrapper) ExitProgram(ctx *ProgramContext) {
 		vardecls = append(vardecls, decl)
 	}
 
-	var funcdecls []*ast.FuncDecl
+	var funcdecls []*ast.FuncDef
 	for _, declCtx := range ctx.AllFuncDecl() {
 		_, _, declKey := GetTokenInfo(declCtx)
-		decl := parser.nodes[declKey].(*ast.FuncDecl)
+		decl := parser.nodes[declKey].(*ast.FuncDef)
 		funcdecls = append(funcdecls, decl)
 	}
 
@@ -49,7 +49,7 @@ func (parser *parserWrapper) ExitTypeDecl(ctx *TypeDeclContext) {
 		fields = append(fields, field)
 	}
 
-	parser.nodes[key] = ast.NewTypeDecl(token.NewToken(line, col), id, fields)
+	parser.nodes[key] = ast.NewTypeDef(token.NewToken(line, col), id, fields)
 }
 
 func (parser *parserWrapper) ExitVarDecl(ctx *VarDeclContext) {
@@ -99,7 +99,7 @@ func (parser *parserWrapper) ExitFuncDecl(ctx *FuncDeclContext) {
 		stmts = append(stmts, stmt)
 	}
 
-	parser.nodes[key] = ast.NewFuncDecl(token.NewToken(line, col), id, params, retType, vardecls, stmts)
+	parser.nodes[key] = ast.NewFuncDef(token.NewToken(line, col), id, params, retType, vardecls, stmts)
 }
 
 func (parser *parserWrapper) ExitStmt(ctx *StmtContext) {
@@ -206,12 +206,12 @@ func (parser *parserWrapper) ExitCondStmt(ctx *CondStmtContext) {
 	blockCtxs := ctx.AllBlock()
 
 	_, _, trueBlockKey := GetTokenInfo(blockCtxs[0])
-	trueBlock := parser.nodes[trueBlockKey].(*ast.Block).Stmts
+	trueBlock := parser.nodes[trueBlockKey].(*ast.Block).GetStmts()
 
 	var falseBlock []ast.Statement
 	if len(blockCtxs) > 1 {
 		_, _, falseBlockKey := GetTokenInfo(blockCtxs[1])
-		falseBlock = parser.nodes[falseBlockKey].(*ast.Block).Stmts
+		falseBlock = parser.nodes[falseBlockKey].(*ast.Block).GetStmts()
 	}
 
 	parser.nodes[key] = ast.NewCondStmt(token.NewToken(line, col), cond, trueBlock, falseBlock)
@@ -226,7 +226,7 @@ func (parser *parserWrapper) ExitLoopStmt(ctx *LoopStmtContext) {
 
 	blockCtx := ctx.Block()
 	_, _, blockKey := GetTokenInfo(blockCtx)
-	block := parser.nodes[blockKey].(*ast.Block).Stmts
+	block := parser.nodes[blockKey].(*ast.Block).GetStmts()
 
 	parser.nodes[key] = ast.NewLoopStmt(token.NewToken(line, col), cond, block)
 }
@@ -292,7 +292,7 @@ func (parser *parserWrapper) ExitEqTerm(ctx *EqTermContext) {
 		rhs := parser.nodes[rhsKey].(ast.Expression)
 		_, _, opKey := GetTokenInfo(opCtxs[i])
 		op := parser.nodes[opKey].(*ast.BinOpNode)
-		lhs = ast.NewBinaryExpr(token.NewToken(line, col), op.Op, lhs, rhs)
+		lhs = ast.NewBinaryExpr(token.NewToken(line, col), op.GetOp(), lhs, rhs)
 	}
 	parser.nodes[key] = lhs
 }
@@ -324,7 +324,7 @@ func (parser *parserWrapper) ExitRelTerm(ctx *RelTermContext) {
 		rhs := parser.nodes[rhsKey].(ast.Expression)
 		_, _, opKey := GetTokenInfo(opCtxs[i])
 		op := parser.nodes[opKey].(*ast.BinOpNode)
-		lhs = ast.NewBinaryExpr(token.NewToken(line, col), op.Op, lhs, rhs)
+		lhs = ast.NewBinaryExpr(token.NewToken(line, col), op.GetOp(), lhs, rhs)
 	}
 	parser.nodes[key] = lhs
 }
@@ -360,7 +360,7 @@ func (parser *parserWrapper) ExitAddTerm(ctx *AddTermContext) {
 		rhs := parser.nodes[rhsKey].(ast.Expression)
 		_, _, opKey := GetTokenInfo(opCtxs[i])
 		op := parser.nodes[opKey].(*ast.BinOpNode)
-		lhs = ast.NewBinaryExpr(token.NewToken(line, col), op.Op, lhs, rhs)
+		lhs = ast.NewBinaryExpr(token.NewToken(line, col), op.GetOp(), lhs, rhs)
 	}
 	parser.nodes[key] = lhs
 }
@@ -392,7 +392,7 @@ func (parser *parserWrapper) ExitMultTerm(ctx *MultTermContext) {
 		rhs := parser.nodes[rhsKey].(ast.Expression)
 		_, _, opKey := GetTokenInfo(opCtxs[i])
 		op := parser.nodes[opKey].(*ast.BinOpNode)
-		lhs = ast.NewBinaryExpr(token.NewToken(line, col), op.Op, lhs, rhs)
+		lhs = ast.NewBinaryExpr(token.NewToken(line, col), op.GetOp(), lhs, rhs)
 	}
 	parser.nodes[key] = lhs
 }

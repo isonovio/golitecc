@@ -2,6 +2,7 @@ package ast
 
 import (
 	"bytes"
+	"golite/context"
 	"golite/internal"
 	"golite/llvm"
 	"golite/st"
@@ -13,7 +14,10 @@ type Expression interface {
 	isExpression()
 	GetType() internal.Type
 
-	// return the accessor to access the result of the expression with
+	NameProvider
+	// retTy allows inference for nil
+	// if retTy == nil, after calling, need to check expr.GetType() is not nil
+	ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError
 	ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor
 }
 
@@ -27,19 +31,20 @@ type LValue interface {
 // ------------ InvocExpr ------------
 
 type InvocExpr struct {
-	*token.Token
-	Fn   string
-	Args []Expression
-	Type internal.Type
+	tok *token.Token
+	ty  internal.Type
+
+	fn   string
+	args []Expression
 }
 
 func NewInvocExpr(tok *token.Token, fn string, args []Expression) *InvocExpr {
-	return &InvocExpr{tok, fn, args, nil}
+	return &InvocExpr{tok: tok, ty: nil, fn: fn, args: args}
 }
-func (i *InvocExpr) String() string {
+func (n *InvocExpr) String() string {
 	var out bytes.Buffer
-	out.WriteString(i.Fn + "(")
-	for idx, arg := range i.Args {
+	out.WriteString(n.fn + "(")
+	for idx, arg := range n.args {
 		if idx > 0 {
 			out.WriteString(", ")
 		}
@@ -48,132 +53,138 @@ func (i *InvocExpr) String() string {
 	out.WriteString(")")
 	return out.String()
 }
-func (i *InvocExpr) GetToken() *token.Token {
-	return i.Token
+func (n *InvocExpr) GetToken() *token.Token {
+	return n.tok
 }
 func (*InvocExpr) isExpression() {}
-func (i *InvocExpr) GetType() internal.Type {
-	return i.Type
+func (n *InvocExpr) GetType() internal.Type {
+	return n.ty
 }
 
 // ------------ FieldExpr ------------
 
 type FieldExpr struct {
-	*token.Token
-	Expr  Expression
-	Field string
-	Type  internal.Type
+	tok *token.Token
+	ty  internal.Type
+
+	expr  Expression
+	field string
 }
 
 func NewFieldExpr(tok *token.Token, expr Expression, field string) *FieldExpr {
-	return &FieldExpr{tok, expr, field, nil}
+	return &FieldExpr{tok: tok, ty: nil, expr: expr, field: field}
 }
-func (f *FieldExpr) String() string {
-	return f.Expr.String() + "." + f.Field
+func (n *FieldExpr) String() string {
+	return n.expr.String() + "." + n.field
 }
-func (f *FieldExpr) GetToken() *token.Token {
-	return f.Token
+func (n *FieldExpr) GetToken() *token.Token {
+	return n.tok
 }
 func (*FieldExpr) isExpression() {}
-func (f *FieldExpr) GetType() internal.Type {
-	return f.Type
+func (n *FieldExpr) GetType() internal.Type {
+	return n.ty
 }
 func (*FieldExpr) isLValue() {}
 
 // ------------ NewptrExpr ------------
 
 type NewptrExpr struct {
-	*token.Token
-	Ty   string
-	Type internal.Type
+	tok *token.Token
+	ty  internal.Type
+
+	id string
 }
 
-func NewNewptrExpr(tok *token.Token, ty string) *NewptrExpr {
-	return &NewptrExpr{tok, ty, nil}
+func NewNewptrExpr(tok *token.Token, id string) *NewptrExpr {
+	return &NewptrExpr{tok: tok, ty: nil, id: id}
 }
 func (n *NewptrExpr) String() string {
-	return "(new " + n.Ty + ")"
+	return "(new " + n.id + ")"
 }
 func (n *NewptrExpr) GetToken() *token.Token {
-	return n.Token
+	return n.tok
 }
 func (*NewptrExpr) isExpression() {}
 func (n *NewptrExpr) GetType() internal.Type {
-	return n.Type
+	return n.ty
 }
 
 // ------------ VarExpr ------------
 
 type VarExpr struct {
-	*token.Token
-	Id   string
-	Type internal.Type
+	tok *token.Token
+	ty  internal.Type
+
+	id string
 }
 
 func NewVarExpr(tok *token.Token, id string) *VarExpr {
-	return &VarExpr{tok, id, nil}
+	return &VarExpr{tok: tok, ty: nil, id: id}
 }
-func (v *VarExpr) String() string {
-	return v.Id
+func (n *VarExpr) String() string {
+	return n.id
 }
-func (v *VarExpr) GetToken() *token.Token {
-	return v.Token
+func (n *VarExpr) GetToken() *token.Token {
+	return n.tok
 }
 func (*VarExpr) isExpression() {}
-func (v *VarExpr) GetType() internal.Type {
-	return v.Type
+func (n *VarExpr) GetType() internal.Type {
+	return n.ty
 }
 func (*VarExpr) isLValue() {}
 
 // ------------ BinaryExpr ------------
 
 type BinaryExpr struct {
-	*token.Token
-	op   internal.BinOp
-	Lhs  Expression
-	Rhs  Expression
-	Type internal.Type
+	tok  *token.Token
+	ty   internal.Type
+	opTy internal.Type
+
+	op  internal.BinOp
+	lhs Expression
+	rhs Expression
 }
 
 func NewBinaryExpr(tok *token.Token, op internal.BinOp, lhs, rhs Expression) *BinaryExpr {
-	return &BinaryExpr{tok, op, lhs, rhs, nil}
+	return &BinaryExpr{tok: tok, ty: nil, opTy: nil, op: op, lhs: lhs, rhs: rhs}
 }
-func (b *BinaryExpr) String() string {
-	return "(" + b.Lhs.String() + " " + internal.BinOpString(b.op) + " " + b.Rhs.String() + ")"
+func (n *BinaryExpr) String() string {
+	return "(" + n.lhs.String() + " " + internal.BinOpString(n.op) + " " + n.rhs.String() + ")"
 }
-func (b *BinaryExpr) GetToken() *token.Token {
-	return b.Token
+func (n *BinaryExpr) GetToken() *token.Token {
+	return n.tok
 }
 func (*BinaryExpr) isExpression() {}
-func (b *BinaryExpr) GetType() internal.Type {
-	return b.Type
+func (n *BinaryExpr) GetType() internal.Type {
+	return n.ty
 }
-func (b *BinaryExpr) GetBinOp() internal.BinOp {
-	return b.op
+func (n *BinaryExpr) GetBinOp() internal.BinOp {
+	return n.op
 }
 
 // ------------ UnaryExpr ------------
 
 type UnaryExpr struct {
-	*token.Token
+	tok *token.Token
+	ty  internal.Type
+
 	op   internal.UnOp
-	Expr Expression
-	Type internal.Type
+	expr Expression
 }
 
 func NewUnaryExpr(tok *token.Token, op internal.UnOp, expr Expression) *UnaryExpr {
-	return &UnaryExpr{tok, op, expr, nil}
+	return &UnaryExpr{tok: tok, ty: nil, op: op, expr: expr}
 }
-func (u *UnaryExpr) String() string {
-	return "(" + internal.UnOpString(u.op) + u.Expr.String() + ")"
+func (n *UnaryExpr) String() string {
+	return "(" + internal.UnOpString(n.op) + n.expr.String() + ")"
 }
-func (u *UnaryExpr) GetToken() *token.Token {
-	return u.Token
+func (n *UnaryExpr) GetToken() *token.Token {
+	return n.tok
 }
 func (*UnaryExpr) isExpression() {}
-func (u *UnaryExpr) GetType() internal.Type {
-	return u.Type
+func (n *UnaryExpr) GetType() internal.Type {
+	return n.ty
 }
-func (u *UnaryExpr) GetUnOp() internal.UnOp {
-	return u.op
+func (n *UnaryExpr) GetUnOp() internal.UnOp {
+	return n.op
 }

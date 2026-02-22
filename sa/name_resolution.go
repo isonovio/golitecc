@@ -15,7 +15,7 @@ func NewNameResolver(errors []*context.CompilerError, st st.SymbolTable) *NameRe
 	return &NameResolver{errors, st}
 }
 
-func (r *NameResolver) Exec(node ast.Node) {
+func (r *NameResolver) Exec(node ast.NameProvider) {
 	errs := make([]*context.LocalError, 0)
 	errs = node.ResolveNames(r.st, errs)
 	for _, err := range errs {

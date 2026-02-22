@@ -1,0 +1,11 @@
+func main() {
+}
+
+func f1() bool {
+    for (true) {
+        return true;
+    }
+}
+
+func f2() bool {
+}

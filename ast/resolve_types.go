@@ -8,16 +8,16 @@ import (
 	"strings"
 )
 
+type TypeProvider interface {
+	// resolve the types of all expressions
+	// invariance: shortcut if cannot resolve the type
+	ResolveTypes(table st.SymbolTable, errors []*context.LocalError) []*context.LocalError
+}
+
 // ------------ Program ------------
 
-func (p *Program) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	for _, decl := range p.TypeDecls {
-		errors = decl.ResolveTypes(st, errors)
-	}
-	for _, decl := range p.VarDecls {
-		errors = decl.ResolveTypes(st, errors)
-	}
-	for _, decl := range p.FuncDecls {
+func (n *Program) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
+	for _, decl := range n.funcDefs {
 		errors = decl.ResolveTypes(st, errors)
 	}
 	return errors
@@ -25,262 +25,278 @@ func (p *Program) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) 
 
 // ------------ Declarations ------------
 
-func (d *TypeDecl) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	for _, field := range d.Fields {
-		errors = field.ResolveTypes(st, errors)
-	}
-	return errors
-}
-
-func (d *VarDecl) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = d.Ty.ResolveTypes(st, errors)
-	return errors
-}
-
-func (d *FuncDecl) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	for _, param := range d.Params {
-		errors = param.ResolveTypes(st, errors)
-	}
-	if d.RetType != nil {
-		errors = d.RetType.ResolveTypes(st, errors)
-	}
-	for _, decl := range d.VarDecls {
-		errors = decl.ResolveTypes(st, errors)
-	}
-	localTable := st.GetFunc(d.Id).LocalTable
-	for _, stmt := range d.Stmts {
-		errors = stmt.ResolveTypes(localTable, errors)
+func (n *FuncDef) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
+	entry, _ := st.GetFunc(n.id)
+	localTable := entry.GetLocalTable()
+	for _, stmt := range n.stmts {
+		errors = stmt.ResolveTypes(localTable, entry.GetRetType(), errors)
 	}
 
-	return errors
-}
-
-// ------------ Type ------------
-
-func (t *IntType) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	return errors
-}
-
-func (t *BoolType) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	return errors
-}
-
-func (s *StructPtrType) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	return errors
-}
-
-func (f *FieldDecl) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = f.Ty.ResolveTypes(st, errors)
 	return errors
 }
 
 // ------------ Statements ------------
 
-func (a *AssignStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = a.Lval.ResolveTypes(st, errors)
-	errors = a.Rval.ResolveTypes(st, errors)
-
-	lvalTy := a.Lval.GetType()
-	rvalTy := a.Rval.GetType()
-	if !lvalTy.SatisfiedBy(rvalTy) {
-		msg := fmt.Sprintf("type mismatch: %s != %s", lvalTy, rvalTy)
-		errors = append(errors, context.NewLocalError(a.Token, msg))
+func (n *AssignStmt) ResolveTypes(st st.SymbolTable, retTy internal.Type, errors []*context.LocalError) []*context.LocalError {
+	if err := n.lval.ResolveTypes(st, nil); err != nil {
+		return append(errors, err)
+	}
+	ty := n.lval.GetType()
+	if ty == nil {
+		err := context.NewLocalError(n.lval.GetToken(), "cannot infer type for nil")
+		return append(errors, err)
 	}
 
+	if err := n.rval.ResolveTypes(st, ty); err != nil {
+		return append(errors, err)
+	}
 	return errors
 }
 
-func (p *PrintStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	numPlaceholders := strings.Count(p.fmtStr, "%d")
-	if numPlaceholders != len(p.Exprs) {
-		msg := fmt.Sprintf("number of placeholders (%d) does not match number of expressions (%d)", numPlaceholders, len(p.Exprs))
-		errors = append(errors, context.NewLocalError(p.Token, msg))
+func (n *PrintStmt) ResolveTypes(st st.SymbolTable, retTy internal.Type, errors []*context.LocalError) []*context.LocalError {
+	numPlaceholders := strings.Count(n.fmtStr, "%d")
+	if numPlaceholders != len(n.exprs) {
+		msg := fmt.Sprintf("number of placeholders (%d) does not match number of expressions (%d)", numPlaceholders, len(n.exprs))
+		errors = append(errors, context.NewLocalError(n.tok, msg))
 	}
 
-	for _, expr := range p.Exprs {
-		errors = expr.ResolveTypes(st, errors)
-		if expr.GetType() != internal.INT {
-			msg := fmt.Sprintf("expression is not an int: %s", expr.GetType())
-			errors = append(errors, context.NewLocalError(expr.GetToken(), msg))
+	for _, expr := range n.exprs {
+		if err := expr.ResolveTypes(st, internal.INT); err != nil {
+			errors = append(errors, err)
 		}
 	}
-
 	return errors
 }
 
-func (r *ReadStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = r.Lval.ResolveTypes(st, errors)
-	if r.Lval.GetType() != internal.INT {
-		msg := fmt.Sprintf("read expression is not an int: %s", r.Lval.GetType())
-		errors = append(errors, context.NewLocalError(r.Lval.GetToken(), msg))
-	}
-	return errors
-}
-
-func (d *DeleteStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = d.Expr.ResolveTypes(st, errors)
-	if _, ok := d.Expr.GetType().(*internal.StructPtrType); !ok {
-		msg := fmt.Sprintf("delete expression is not a struct pointer: %s", d.Expr.GetType())
-		errors = append(errors, context.NewLocalError(d.Expr.GetToken(), msg))
+func (r *ReadStmt) ResolveTypes(st st.SymbolTable, retTy internal.Type, errors []*context.LocalError) []*context.LocalError {
+	if err := r.lval.ResolveTypes(st, internal.INT); err != nil {
+		return append(errors, err)
 	}
 	return errors
 }
 
-func (c *CondStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = c.Cond.ResolveTypes(st, errors)
-	if c.Cond.GetType() != internal.BOOL {
-		msg := fmt.Sprintf("if condition is not bool: %s", c.Cond.GetType())
-		errors = append(errors, context.NewLocalError(c.Cond.GetToken(), msg))
+func (n *DeleteStmt) ResolveTypes(st st.SymbolTable, retTy internal.Type, errors []*context.LocalError) []*context.LocalError {
+	if err := n.expr.ResolveTypes(st, nil); err != nil {
+		return append(errors, err)
+	}
+	ty := n.expr.GetType()
+	if ty == nil {
+		return append(errors, cannotInfer(n.expr))
+	}
+	if _, ok := ty.(*internal.StructPtrType); !ok {
+		err := context.NewLocalError(n.expr.GetToken(), "not a struct pointer")
+		return append(errors, err)
+	}
+	return errors
+}
+
+func (n *CondStmt) ResolveTypes(st st.SymbolTable, retTy internal.Type, errors []*context.LocalError) []*context.LocalError {
+	if err := n.cond.ResolveTypes(st, internal.BOOL); err != nil {
+		errors = append(errors, err)
 	}
 
-	for _, stmt := range c.Then {
-		errors = stmt.ResolveTypes(st, errors)
+	for _, stmt := range n.brThen {
+		errors = stmt.ResolveTypes(st, retTy, errors)
 	}
-	for _, stmt := range c.Else {
-		errors = stmt.ResolveTypes(st, errors)
+	for _, stmt := range n.brElse {
+		errors = stmt.ResolveTypes(st, retTy, errors)
 	}
 
 	return errors
 }
 
-func (l *LoopStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = l.Cond.ResolveTypes(st, errors)
-	if l.Cond.GetType() != internal.BOOL {
-		msg := fmt.Sprintf("loop condition is not bool: %s", l.Cond.GetType())
-		errors = append(errors, context.NewLocalError(l.Cond.GetToken(), msg))
+func (n *LoopStmt) ResolveTypes(st st.SymbolTable, retTy internal.Type, errors []*context.LocalError) []*context.LocalError {
+	if err := n.cond.ResolveTypes(st, internal.BOOL); err != nil {
+		errors = append(errors, err)
 	}
 
-	for _, stmt := range l.Body {
-		errors = stmt.ResolveTypes(st, errors)
+	for _, stmt := range n.body {
+		errors = stmt.ResolveTypes(st, retTy, errors)
 	}
 	return errors
 }
 
-func (r *ReturnStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	if r.Expr != nil {
-		errors = r.Expr.ResolveTypes(st, errors)
-	}
+func (n *ReturnStmt) ResolveTypes(st st.SymbolTable, retTy internal.Type, errors []*context.LocalError) []*context.LocalError {
+	if n.expr != nil && retTy != internal.VOID {
+		if err := n.expr.ResolveTypes(st, retTy); err != nil {
+			return append(errors, err)
+		} // else: happy path
+	} else if n.expr == nil && retTy != internal.VOID {
+		err := context.NewLocalError(n.GetToken(), "missing return value")
+		return append(errors, err)
+	} else if n.expr != nil && retTy == internal.VOID {
+		err := context.NewLocalError(n.GetToken(), "function does not take return value")
+		return append(errors, err)
+	} // else n.expr == nil && retTy == VOID: happy path
 	return errors
 }
 
-func (i *InvocStmt) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = i.Expr.ResolveTypes(st, errors)
+func (n *InvocStmt) ResolveTypes(st st.SymbolTable, retTy internal.Type, errors []*context.LocalError) []*context.LocalError {
+	if err := n.expr.ResolveTypes(st, nil); err != nil {
+		return append(errors, err)
+	}
+	if n.expr.GetType() == nil {
+		return append(errors, cannotInfer(n.expr))
+	}
 	return errors
 }
 
 // ------------ Expressions ------------
 
-func (i *InvocExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	entry := st.GetFunc(i.Fn)
-	i.Type = entry.ReturnType
+func (n *InvocExpr) ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError {
+	entry, _ := st.GetFunc(n.fn)
 
-	if len(entry.ParamNames) != len(i.Args) {
-		msg := fmt.Sprintf("function %s expects %d arguments, but %d were provided", i.Fn, len(entry.ParamNames), len(i.Args))
-		errors = append(errors, context.NewLocalError(i.GetToken(), msg))
+	argTypes := entry.GetArgTypes()
+	if len(argTypes) != len(n.args) {
+		msg := fmt.Sprintf("function %s expects %d arguments, but %d were provided", n.fn, len(argTypes), len(n.args))
+		return context.NewLocalError(n.GetToken(), msg)
 	}
-	for i, arg := range i.Args {
-		errors = arg.ResolveTypes(st, errors)
-
-		argTy := arg.GetType()
-		paramTy := entry.Params[entry.ParamNames[i]]
-		if !paramTy.SatisfiedBy(argTy) {
-			msg := fmt.Sprintf("argument %d expects type %s, got %s", i, paramTy.String(), argTy.String())
-			errors = append(errors, context.NewLocalError(arg.GetToken(), msg))
+	for i, arg := range n.args {
+		if err := arg.ResolveTypes(st, argTypes[i]); err != nil {
+			return err
 		}
 	}
-	return errors
+
+	n.ty = entry.GetRetType()
+	if retTy != nil && retTy != n.ty {
+		return typeMismatch(n, retTy, n.ty)
+	}
+
+	return nil
 }
 
-func (f *FieldExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = f.Expr.ResolveTypes(st, errors)
-	exprTy := f.Expr.GetType()
-
-	if structTy, ok := exprTy.(*internal.StructPtrType); !ok {
-		f.Type = internal.VOID
+func (n *FieldExpr) ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError {
+	if err := n.expr.ResolveTypes(st, nil); err != nil {
+		return err
+	}
+	exprTy := n.expr.GetType()
+	if exprTy == nil {
+		return cannotInfer(n.expr)
+	}
+	structTy, ok := exprTy.(*internal.StructPtrType)
+	if !ok {
 		msg := fmt.Sprintf("type %s is not a struct pointer", exprTy.String())
-		errors = append(errors, context.NewLocalError(f.GetToken(), msg))
+		return context.NewLocalError(n.GetToken(), msg)
+	}
+	entry, _ := st.GetStruct(structTy.GetIdent())
+	fieldTy, ok := entry.GetField(n.field)
+	if !ok {
+		msg := fmt.Sprintf("type %s has no field %s", structTy.GetIdent(), n.field)
+		return context.NewLocalError(n.GetToken(), msg)
+	}
+	n.ty = fieldTy
+	if retTy != nil && retTy != n.ty {
+		return typeMismatch(n, retTy, n.ty)
+	}
+	return nil
+}
+
+func (n *NewptrExpr) ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError {
+	entry, _ := st.GetStruct(n.id)
+	n.ty = entry.GetPtrType()
+	if retTy != nil && retTy != n.ty {
+		return typeMismatch(n, retTy, n.ty)
+	}
+	return nil
+}
+
+func (n *VarExpr) ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError {
+	entry, _ := st.GetVar(n.id)
+	n.ty = entry.GetType()
+	if retTy != nil && retTy != n.ty {
+		return typeMismatch(n, retTy, n.ty)
+	}
+	return nil
+}
+
+func (n *BinaryExpr) ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError {
+	if err := n.lhs.ResolveTypes(st, nil); err != nil {
+		return err
+	}
+	opTy := n.lhs.GetType()
+	if opTy != nil {
+		if err := n.rhs.ResolveTypes(st, opTy); err != nil {
+			return err
+		}
 	} else {
-		if fieldTy, ok := st.GetStruct(structTy.Id).Fields[f.Field]; !ok {
-			f.Type = internal.VOID
-			msg := fmt.Sprintf("type %s has no field %s", structTy.Id, f.Field)
-			errors = append(errors, context.NewLocalError(f.GetToken(), msg))
-		} else {
-			f.Type = fieldTy
+		if err := n.rhs.ResolveTypes(st, nil); err != nil {
+			return err
+		}
+		opTy = n.rhs.GetType()
+		if opTy == nil {
+			return cannotInfer(n.lhs)
+		}
+		if err := n.lhs.ResolveTypes(st, opTy); err != nil {
+			return err
 		}
 	}
-	return errors
-}
 
-func (n *NewptrExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	n.Type = internal.GetStructPtrType(n.Ty)
-	return errors
-}
-
-func (v *VarExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	v.Type = st.GetVar(v.Id).Ty
-	return errors
-}
-
-func (b *BinaryExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = b.Lhs.ResolveTypes(st, errors)
-	errors = b.Rhs.ResolveTypes(st, errors)
-	lhsTy := b.Lhs.GetType()
-	rhsTy := b.Rhs.GetType()
-
-	if !lhsTy.SatisfiedBy(lhsTy) && !rhsTy.SatisfiedBy(rhsTy) {
-		b.Type = internal.VOID
-		err_msg := "binary operator operants type mismatch: " + lhsTy.String() + " != " + rhsTy.String()
-		errors = append(errors, context.NewLocalError(b.GetToken(), err_msg))
-	} else {
-		if resultTy, ok := internal.BinOpAllowType(b.op, lhsTy); !ok {
-			b.Type = internal.VOID
-			err_msg := "binary operator does not allow type: " + internal.BinOpString(b.op) + " " + lhsTy.String()
-			errors = append(errors, context.NewLocalError(b.GetToken(), err_msg))
-		} else {
-			b.Type = resultTy
-		}
+	resultTy, ok := internal.BinOpAllowType(n.op, opTy)
+	if !ok {
+		msg := fmt.Sprintf("binary operator %s does not allow operants of type %s", internal.BinOpString(n.op), opTy.String())
+		return context.NewLocalError(n.GetToken(), msg)
 	}
 
-	return errors
-}
-
-func (u *UnaryExpr) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	errors = u.Expr.ResolveTypes(st, errors)
-	exprTy := u.Expr.GetType()
-
-	if resultTy, ok := internal.UnOpAllowType(u.op, exprTy); !ok {
-		u.Type = internal.VOID
-		err_msg := "unary operator does not allow type: " + internal.UnOpString(u.op) + " " + exprTy.String()
-		errors = append(errors, context.NewLocalError(u.GetToken(), err_msg))
-	} else {
-		u.Type = resultTy
+	n.ty = resultTy
+	if retTy != nil && retTy != n.ty {
+		return typeMismatch(n, retTy, n.ty)
 	}
-	return errors
+	return nil
 }
 
-// ------------ Literal ------------
-
-func (*IntLit) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	return errors
-}
-
-func (*BoolLit) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	return errors
-}
-
-func (*NilLit) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	return errors
-}
-
-// ------------ Helpers ------------
-
-func (b *Block) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	for _, stmt := range b.Stmts {
-		errors = stmt.ResolveTypes(st, errors)
+func (n *UnaryExpr) ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError {
+	if err := n.expr.ResolveTypes(st, nil); err != nil {
+		return err
 	}
-	return errors
+	exprTy := n.expr.GetType()
+	if exprTy == nil {
+		return cannotInfer(n.expr)
+	}
+
+	resultTy, ok := internal.UnOpAllowType(n.op, exprTy)
+	if !ok {
+		msg := fmt.Sprintf("unary operator %s does not allow operant of type %s", internal.UnOpString(n.op), exprTy.String())
+		return context.NewLocalError(n.GetToken(), msg)
+	}
+
+	n.ty = resultTy
+	if retTy != nil && retTy != n.ty {
+		return typeMismatch(n, retTy, n.ty)
+	}
+
+	return nil
 }
 
-func (b *BinOpNode) ResolveTypes(st st.SymbolTable, errors []*context.LocalError) []*context.LocalError {
-	return errors
+// ------------ literals ------------
+
+func (n *IntLit) ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError {
+	if retTy != nil && retTy != internal.INT {
+		return typeMismatch(n, retTy, internal.INT)
+	}
+	return nil
+}
+
+func (n *BoolLit) ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError {
+	if retTy != nil && retTy != internal.BOOL {
+		return typeMismatch(n, retTy, internal.BOOL)
+	}
+	return nil
+}
+
+func (n *NilLit) ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError {
+	if retTy != nil {
+		n.ty = retTy
+	}
+	return nil
+}
+
+// ------------ utils ------------
+
+func cannotInfer(n Node) *context.LocalError {
+	return context.NewLocalError(n.GetToken(), "cannot infer type for nil")
+}
+
+func typeMismatch(n Node, expected internal.Type, actual internal.Type) *context.LocalError {
+	msg := fmt.Sprintf("type mismatch: expected %s, got %s", expected.String(), actual.String())
+	return context.NewLocalError(n.GetToken(), msg)
 }

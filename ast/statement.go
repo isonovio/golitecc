@@ -13,53 +13,56 @@ type Statement interface {
 	Node
 	isStatement()
 
+	NameProvider
+	ResolveTypes(st st.SymbolTable, retTy internal.Type, errors []*context.LocalError) []*context.LocalError
 	// resolves whether a statement returns with the correct return type on all paths
 	// returns whether the statement shortcuts the scope
-	ResolveReturns(returnType internal.Type, errors []*context.LocalError) (bool, []*context.LocalError)
-
+	ResolveReturns() bool
 	// return the block to be used by the next instruction
 	ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block
 }
 
 // ------------ AssignStmt ------------
 type AssignStmt struct {
-	*token.Token
-	Lval LValue
-	Rval Expression
+	tok *token.Token
+
+	lval LValue
+	rval Expression
 }
 
 func NewAssignStmt(tok *token.Token, lval LValue, rval Expression) *AssignStmt {
-	return &AssignStmt{tok, lval, rval}
+	return &AssignStmt{tok: tok, lval: lval, rval: rval}
 }
-func (a *AssignStmt) String() string {
-	return a.Lval.String() + " = " + a.Rval.String() + ";"
+func (n *AssignStmt) String() string {
+	return n.lval.String() + " = " + n.rval.String() + ";"
 }
-func (a *AssignStmt) GetToken() *token.Token {
-	return a.Token
+func (n *AssignStmt) GetToken() *token.Token {
+	return n.tok
 }
 func (*AssignStmt) isStatement() {}
 
 // ------------ PrintStmt ------------
 type PrintStmt struct {
-	*token.Token
+	tok *token.Token
+
 	fmtStr string
-	Exprs  []Expression
+	exprs  []Expression
 }
 
 func NewPrintStmt(tok *token.Token, fmtStr string, exprs []Expression) *PrintStmt {
-	return &PrintStmt{tok, fmtStr, exprs}
+	return &PrintStmt{tok: tok, fmtStr: fmtStr, exprs: exprs}
 }
-func (p *PrintStmt) String() string {
+func (n *PrintStmt) String() string {
 	var out bytes.Buffer
-	out.WriteString("printf(\"" + p.fmtStr + "\"")
-	for _, expr := range p.Exprs {
+	out.WriteString("printf(\"" + n.fmtStr + "\"")
+	for _, expr := range n.exprs {
 		out.WriteString(", " + expr.String())
 	}
 	out.WriteString(");")
 	return out.String()
 }
 func (n *PrintStmt) GetToken() *token.Token {
-	return n.Token
+	return n.tok
 }
 func (*PrintStmt) isStatement() {}
 func (n *PrintStmt) GetFmtStr() string {
@@ -68,126 +71,131 @@ func (n *PrintStmt) GetFmtStr() string {
 
 // ------------ ReadStmt ------------
 type ReadStmt struct {
-	*token.Token
-	Lval LValue
+	tok *token.Token
+
+	lval LValue
 }
 
 func NewReadStmt(tok *token.Token, lval LValue) *ReadStmt {
-	return &ReadStmt{tok, lval}
+	return &ReadStmt{tok: tok, lval: lval}
 }
 func (r *ReadStmt) String() string {
-	return "scan " + r.Lval.String() + ";"
+	return "scan " + r.lval.String() + ";"
 }
 func (r *ReadStmt) GetToken() *token.Token {
-	return r.Token
+	return r.tok
 }
 func (*ReadStmt) isStatement() {}
 
 // ------------ DeleteStmt ------------
 type DeleteStmt struct {
-	*token.Token
-	Expr Expression
+	tok *token.Token
+
+	expr Expression
 }
 
 func NewDeleteStmt(tok *token.Token, expr Expression) *DeleteStmt {
-	return &DeleteStmt{tok, expr}
+	return &DeleteStmt{tok: tok, expr: expr}
 }
-func (d *DeleteStmt) GetToken() *token.Token {
-	return d.Token
+func (n *DeleteStmt) GetToken() *token.Token {
+	return n.tok
 }
-func (d *DeleteStmt) String() string {
-	return "delete " + d.Expr.String()
+func (n *DeleteStmt) String() string {
+	return "delete " + n.expr.String()
 }
 func (*DeleteStmt) isStatement() {}
 
 // ------------ CondStmt ------------
 type CondStmt struct {
-	*token.Token
-	Cond Expression
-	Then []Statement
-	Else []Statement
+	tok *token.Token
+
+	cond   Expression
+	brThen []Statement
+	brElse []Statement
 }
 
-func NewCondStmt(tok *token.Token, cond Expression, trueBlock, falseBlock []Statement) *CondStmt {
-	return &CondStmt{tok, cond, trueBlock, falseBlock}
+func NewCondStmt(tok *token.Token, cond Expression, brThen, brElse []Statement) *CondStmt {
+	return &CondStmt{tok: tok, cond: cond, brThen: brThen, brElse: brElse}
 }
-func (c *CondStmt) String() string {
+func (n *CondStmt) String() string {
 	var out bytes.Buffer
-	out.WriteString("if (" + c.Cond.String() + ") {\n")
-	for _, stmt := range c.Then {
+	out.WriteString("if (" + n.cond.String() + ") {\n")
+	for _, stmt := range n.brThen {
 		out.WriteString(stmt.String() + "\n")
 	}
-	if len(c.Else) > 0 {
+	if len(n.brElse) > 0 {
 		out.WriteString("} else {\n")
-		for _, stmt := range c.Else {
+		for _, stmt := range n.brElse {
 			out.WriteString(stmt.String() + "\n")
 		}
 	}
 	out.WriteString("}")
 	return out.String()
 }
-func (c *CondStmt) GetToken() *token.Token {
-	return c.Token
+func (n *CondStmt) GetToken() *token.Token {
+	return n.tok
 }
-func (c *CondStmt) isStatement() {}
+func (n *CondStmt) isStatement() {}
 
 // ------------ LoopStmt ------------
 type LoopStmt struct {
-	*token.Token
-	Cond Expression
-	Body []Statement
+	tok *token.Token
+
+	cond Expression
+	body []Statement
 }
 
 func NewLoopStmt(tok *token.Token, cond Expression, body []Statement) *LoopStmt {
-	return &LoopStmt{tok, cond, body}
+	return &LoopStmt{tok: tok, cond: cond, body: body}
 }
-func (l *LoopStmt) String() string {
+func (n *LoopStmt) String() string {
 	var out bytes.Buffer
-	out.WriteString("for (" + l.Cond.String() + ") {\n")
-	for _, stmt := range l.Body {
+	out.WriteString("for (" + n.cond.String() + ") {\n")
+	for _, stmt := range n.body {
 		out.WriteString(stmt.String() + "\n")
 	}
 	out.WriteString("}")
 	return out.String()
 }
-func (l *LoopStmt) GetToken() *token.Token {
-	return l.Token
+func (n *LoopStmt) GetToken() *token.Token {
+	return n.tok
 }
-func (l *LoopStmt) isStatement() {}
+func (n *LoopStmt) isStatement() {}
 
 // ------------ ReturnStmt ------------
 type ReturnStmt struct {
-	*token.Token
-	Expr Expression
+	tok *token.Token
+
+	expr Expression
 }
 
 func NewReturnStmt(tok *token.Token, expr Expression) *ReturnStmt {
-	return &ReturnStmt{tok, expr}
+	return &ReturnStmt{tok: tok, expr: expr}
 }
-func (r *ReturnStmt) String() string {
-	if r.Expr == nil {
+func (n *ReturnStmt) String() string {
+	if n.expr == nil {
 		return "return;"
 	}
-	return "return " + r.Expr.String() + ";"
+	return "return " + n.expr.String() + ";"
 }
-func (r *ReturnStmt) GetToken() *token.Token {
-	return r.Token
+func (n *ReturnStmt) GetToken() *token.Token {
+	return n.tok
 }
-func (r *ReturnStmt) isStatement() {}
+func (n *ReturnStmt) isStatement() {}
 
 // ------------ InvocStmt ------------
 type InvocStmt struct {
-	*token.Token
-	Expr *InvocExpr
+	tok  *token.Token
+	expr *InvocExpr
 }
 
 func NewInvocStmt(tok *token.Token, expr *InvocExpr) *InvocStmt {
-	return &InvocStmt{tok, expr}
+	return &InvocStmt{tok: tok, expr: expr}
 }
 func (i *InvocStmt) String() string {
-	return i.Expr.String() + ";"
+	return i.expr.String() + ";"
 }
 func (i *InvocStmt) GetToken() *token.Token {
-	return i.Token
+	return i.tok
 }
 func (i *InvocStmt) isStatement() {}

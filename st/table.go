@@ -3,21 +3,19 @@ package st
 import (
 	"bytes"
 	"fmt"
-	"golite/internal"
-	"golite/token"
 )
 
 type SymbolTable interface {
 	fmt.Stringer
 
-	GetVar(id string) *VarEntry
-	GetStruct(id string) *StructEntry
-	GetFunc(id string) *FuncEntry
+	GetVar(id string) (*VarEntry, bool)
+	AddVar(id string) (*VarEntry, bool)
 
-	// return if the symbol was added successfully
-	AddVar(id string, tok *token.Token, ty internal.Type) bool
-	AddStruct(id string, tok *token.Token, fields map[string]internal.Type, fieldNames []string) bool
-	AddFunc(id string, tok *token.Token, params map[string]internal.Type, paramNames []string, returnType internal.Type, localTable *LocalTable) bool
+	GetStruct(id string) (*StructEntry, bool)
+	AddStruct(id string) (*StructEntry, bool)
+
+	GetFunc(id string) (*FuncEntry, bool)
+	AddFunc(id string) (*FuncEntry, bool)
 }
 
 // ------------ global table ------------
@@ -40,7 +38,7 @@ func (t *GlobalTable) String() string {
 	out.WriteString("\n")
 	for _, entry := range t.Funcs {
 		out.WriteString(entry.String() + "\n")
-		out.WriteString(entry.LocalTable.String())
+		out.WriteString(entry.localTable.String())
 	}
 	return out.String()
 }
@@ -51,67 +49,51 @@ func NewGlobalTable() *GlobalTable {
 		Funcs:   make(map[string]*FuncEntry),
 	}
 }
-func (t *GlobalTable) GetVar(id string) *VarEntry {
-	if entry, ok := t.Vars[id]; ok {
-		return entry
+func (t *GlobalTable) GetVar(id string) (*VarEntry, bool) {
+	entry, ok := t.Vars[id]
+	if !ok {
+		return nil, false
 	}
-	return nil
+	return entry, true
 }
-func (t *GlobalTable) GetStruct(id string) *StructEntry {
-	if entry, ok := t.Structs[id]; ok {
-		return entry
+func (t *GlobalTable) GetStruct(id string) (*StructEntry, bool) {
+	entry, ok := t.Structs[id]
+	if !ok {
+		return nil, false
 	}
-	return nil
+	return entry, true
 }
-func (t *GlobalTable) GetFunc(id string) *FuncEntry {
-	if entry, ok := t.Funcs[id]; ok {
-		return entry
+func (t *GlobalTable) GetFunc(id string) (*FuncEntry, bool) {
+	entry, ok := t.Funcs[id]
+	if !ok {
+		return nil, false
 	}
-	return nil
+	return entry, true
 }
-func (t *GlobalTable) AddVar(id string, tok *token.Token, ty internal.Type) bool {
+func (t *GlobalTable) AddVar(id string) (*VarEntry, bool) {
 	if _, ok := t.Vars[id]; ok {
-		return false
+		return nil, false
 	}
-	entry := &VarEntry{
-		Def:      tok,
-		Name:     id,
-		Ty:       ty,
-		Scope:    GLOBAL_SCOPE,
-		NumOccur: 0,
-	}
+	entry := NewVarEntry(id, GLOBAL_SCOPE)
 	t.Vars[id] = entry
-	return true
+	return entry, true
 }
-func (t *GlobalTable) AddStruct(id string, tok *token.Token, fields map[string]internal.Type, fieldNames []string) bool {
+func (t *GlobalTable) AddStruct(id string) (*StructEntry, bool) {
 	if _, ok := t.Structs[id]; ok {
-		return false
+		return nil, false
 	}
-	entry := &StructEntry{
-		Def:        tok,
-		Name:       id,
-		Fields:     fields,
-		FieldNames: fieldNames,
-		Scope:      GLOBAL_SCOPE,
-		NumOccur:   0,
-	}
+	entry := NewStructEntry(id, GLOBAL_SCOPE)
 	t.Structs[id] = entry
-	return true
+	return entry, true
 }
-func (t *GlobalTable) AddFunc(id string, tok *token.Token, params map[string]internal.Type, paramNames []string, returnType internal.Type, localTable *LocalTable) bool {
+func (t *GlobalTable) AddFunc(id string) (*FuncEntry, bool) {
 	if _, ok := t.Funcs[id]; ok {
-		return false
+		return nil, false
 	}
-	entry := &FuncEntry{
-		Def:        tok,
-		Name:       id,
-		Params:     params,
-		ParamNames: paramNames,
-		ReturnType: returnType,
-		LocalTable: localTable,
-	}
+	localTable := NewLocalTable(t)
+	entry := NewFuncEntry(id, localTable, GLOBAL_SCOPE)
 	t.Funcs[id] = entry
-	return true
+	return entry, true
 }
 
 // ------------ local table ------------
@@ -134,46 +116,40 @@ func (t *LocalTable) String() string {
 	}
 	return out.String()
 }
-func (t *LocalTable) GetVar(id string) *VarEntry {
+func (t *LocalTable) GetVar(id string) (*VarEntry, bool) {
 	entry, ok := t.Vars[id]
 	if ok {
-		return entry
+		return entry, true
 	}
 	if t.parent != nil {
 		return t.parent.GetVar(id)
 	}
-	return nil
+	return nil, false
 }
-func (t *LocalTable) GetStruct(id string) *StructEntry {
+func (t *LocalTable) GetStruct(id string) (*StructEntry, bool) {
 	if t.parent != nil {
 		return t.parent.GetStruct(id)
 	}
-	return nil
+	return nil, false
 }
-func (t *LocalTable) GetFunc(id string) *FuncEntry {
+func (t *LocalTable) GetFunc(id string) (*FuncEntry, bool) {
 	if t.parent != nil {
 		return t.parent.GetFunc(id)
 	}
-	return nil
+	return nil, false
 }
 
-func (t *LocalTable) AddVar(id string, tok *token.Token, ty internal.Type) bool {
+func (t *LocalTable) AddVar(id string) (*VarEntry, bool) {
 	if _, ok := t.Vars[id]; ok {
-		return false
+		return nil, false
 	}
-	entry := &VarEntry{
-		Def:      tok,
-		Name:     id,
-		Ty:       ty,
-		Scope:    GLOBAL_SCOPE,
-		NumOccur: 0,
-	}
+	entry := NewVarEntry(id, LOCAL_SCOPE)
 	t.Vars[id] = entry
-	return true
+	return entry, true
 }
-func (t *LocalTable) AddStruct(id string, tok *token.Token, fields map[string]internal.Type, fieldNames []string) bool {
-	return false
+func (t *LocalTable) AddStruct(id string) (*StructEntry, bool) {
+	return nil, false
 }
-func (t *LocalTable) AddFunc(id string, tok *token.Token, params map[string]internal.Type, paramNames []string, returnType internal.Type, localTable *LocalTable) bool {
-	return false
+func (t *LocalTable) AddFunc(id string) (*FuncEntry, bool) {
+	return nil, false
 }

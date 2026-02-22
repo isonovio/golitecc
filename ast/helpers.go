@@ -12,39 +12,47 @@ import (
 // ------------ Block ------------
 
 type Block struct {
-	*token.Token
-	Stmts []Statement
+	tok *token.Token
+
+	stmts []Statement
 }
 
 func NewBlock(tok *token.Token, stmts []Statement) *Block {
-	return &Block{tok, stmts}
+	return &Block{tok: tok, stmts: stmts}
 }
 func (b *Block) String() string {
 	var out bytes.Buffer
 	out.WriteString("{\n")
-	for _, stmt := range b.Stmts {
+	for _, stmt := range b.stmts {
 		out.WriteString(stmt.String() + "\n")
 	}
 	out.WriteString("}")
 	return out.String()
 }
 func (b *Block) GetToken() *token.Token {
-	return b.Token
+	return b.tok
+}
+func (n *Block) GetStmts() []Statement {
+	return n.stmts
 }
 
 // ------------ BinOpNode ------------
 
 type BinOpNode struct {
-	*token.Token
-	Op internal.BinOp
+	tok *token.Token
+
+	op internal.BinOp
 }
 
 func NewBinOpNode(tok *token.Token, op internal.BinOp) *BinOpNode {
-	return &BinOpNode{tok, op}
+	return &BinOpNode{tok: tok, op: op}
 }
 func (b *BinOpNode) String() string {
-	return internal.BinOpString(b.Op)
+	return internal.BinOpString(b.op)
 }
 func (b *BinOpNode) GetToken() *token.Token {
-	return b.Token
+	return b.tok
+}
+func (n *BinOpNode) GetOp() internal.BinOp {
+	return n.op
 }

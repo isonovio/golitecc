@@ -7,110 +7,113 @@ import (
 
 // ------------ StructDecl ------------
 
-type TypeDecl struct {
-	*token.Token
-	Id     string
-	Fields []*FieldDecl
+type TypeDef struct {
+	tok *token.Token
+
+	id     string
+	fields []*FieldDecl
 }
 
-func NewTypeDecl(tok *token.Token, id string, fields []*FieldDecl) *TypeDecl {
-	return &TypeDecl{
-		Token:  tok,
-		Id:     id,
-		Fields: fields,
+func NewTypeDef(tok *token.Token, id string, fields []*FieldDecl) *TypeDef {
+	return &TypeDef{
+		tok:    tok,
+		id:     id,
+		fields: fields,
 	}
 }
-func (s *TypeDecl) String() string {
+func (s *TypeDef) String() string {
 	var out bytes.Buffer
-	out.WriteString("type " + s.Id + " struct {\n")
-	for _, decl := range s.Fields {
+	out.WriteString("type " + s.id + " struct {\n")
+	for _, decl := range s.fields {
 		out.WriteString(decl.String() + "\n")
 	}
 	out.WriteString("}")
 	return out.String()
 }
-func (s *TypeDecl) GetToken() *token.Token {
-	return s.Token
+func (s *TypeDef) GetToken() *token.Token {
+	return s.tok
 }
-func (s *TypeDecl) isDeclaration() {}
+func (s *TypeDef) isDeclaration() {}
 
 // ------------ VarDecl ------------
 
 type VarDecl struct {
-	*token.Token
-	Ids []string
-	Ty  Type
+	tok *token.Token
+
+	ids []string
+	ty  Type
 }
 
 func NewVarDecl(tok *token.Token, ids []string, ty Type) *VarDecl {
 	return &VarDecl{
-		Token: tok,
-		Ids:   ids,
-		Ty:    ty,
+		tok: tok,
+		ids: ids,
+		ty:  ty,
 	}
 }
 func (v *VarDecl) String() string {
 	var out bytes.Buffer
 	out.WriteString("var ")
-	for i, id := range v.Ids {
+	for i, id := range v.ids {
 		if i > 0 {
 			out.WriteString(", ")
 		}
 		out.WriteString(id)
 	}
-	out.WriteString(" " + v.Ty.String() + ";")
+	out.WriteString(" " + v.ty.String() + ";")
 	return out.String()
 }
 func (v *VarDecl) GetToken() *token.Token {
-	return v.Token
+	return v.tok
 }
 func (v *VarDecl) isDeclaration() {}
 
 // ------------ FuncDecl ------------
 
-type FuncDecl struct {
-	*token.Token
-	Id       string
-	Params   []*FieldDecl
-	RetType  Type
-	VarDecls []*VarDecl
-	Stmts    []Statement
+type FuncDef struct {
+	tok *token.Token
+
+	id       string
+	args     []*FieldDecl
+	retTy    Type
+	varDecls []*VarDecl
+	stmts    []Statement
 }
 
-func NewFuncDecl(tok *token.Token, id string, params []*FieldDecl, retType Type, vardecls []*VarDecl, stmts []Statement) *FuncDecl {
-	return &FuncDecl{
-		Token:    tok,
-		Id:       id,
-		Params:   params,
-		RetType:  retType,
-		VarDecls: vardecls,
-		Stmts:    stmts,
+func NewFuncDef(tok *token.Token, id string, args []*FieldDecl, retType Type, vardecls []*VarDecl, stmts []Statement) *FuncDef {
+	return &FuncDef{
+		tok:      tok,
+		id:       id,
+		args:     args,
+		retTy:    retType,
+		varDecls: vardecls,
+		stmts:    stmts,
 	}
 }
-func (f *FuncDecl) String() string {
+func (n *FuncDef) String() string {
 	var out bytes.Buffer
-	out.WriteString("func " + f.Id + "(")
-	for i, decl := range f.Params {
+	out.WriteString("func " + n.id + "(")
+	for i, decl := range n.args {
 		if i > 0 {
 			out.WriteString(", ")
 		}
 		out.WriteString(decl.String())
 	}
-	if f.RetType != nil {
-		out.WriteString(") " + f.RetType.String() + " {\n")
+	if n.retTy != nil {
+		out.WriteString(") " + n.retTy.String() + " {\n")
 	} else {
 		out.WriteString(") {\n")
 	}
-	for _, decl := range f.VarDecls {
+	for _, decl := range n.varDecls {
 		out.WriteString(decl.String() + "\n")
 	}
-	for _, stmt := range f.Stmts {
+	for _, stmt := range n.stmts {
 		out.WriteString(stmt.String() + "\n")
 	}
 	out.WriteString("}")
 	return out.String()
 }
-func (f *FuncDecl) GetToken() *token.Token {
-	return f.Token
+func (n *FuncDef) GetToken() *token.Token {
+	return n.tok
 }
-func (f *FuncDecl) isDeclaration() {}
+func (n *FuncDef) isDeclaration() {}

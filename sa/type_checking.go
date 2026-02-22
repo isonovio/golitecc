@@ -15,7 +15,7 @@ func NewTypeResolver(errors []*context.CompilerError, st st.SymbolTable) *TypeRe
 	return &TypeResolver{errors, st}
 }
 
-func (r *TypeResolver) Exec(node ast.Node) {
+func (r *TypeResolver) Exec(node ast.TypeProvider) {
 	errs := make([]*context.LocalError, 0)
 	errs = node.ResolveTypes(r.st, errs)
 	for _, err := range errs {

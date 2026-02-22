@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"golite/internal"
-	"golite/token"
+	"strings"
 )
 
 type SymbolEntry interface {
@@ -24,38 +24,80 @@ const (
 // ------------ VarEntry ------------
 
 type VarEntry struct {
-	Def      *token.Token
-	Name     string
-	Ty       internal.Type
-	Scope    SymbolScope
-	NumOccur int
+	id    string
+	ty    internal.Type
+	scope SymbolScope
 }
 
+func NewVarEntry(id string, scope SymbolScope) *VarEntry {
+	return &VarEntry{
+		id:    id,
+		ty:    nil,
+		scope: scope,
+	}
+}
+func (e *VarEntry) SetType(ty internal.Type) {
+	e.ty = ty
+}
+func (e *VarEntry) GetType() internal.Type {
+	return e.ty
+}
 func (s *VarEntry) String() string {
-	return "var " + s.Name + " " + s.Ty.String()
+	return "var " + s.id + " " + s.ty.String()
 }
 func (*VarEntry) isSymbolEntry() {}
 
 // ------------ StructEntry ------------
 
 type StructEntry struct {
-	Def        *token.Token
-	Name       string
-	Fields     map[string]internal.Type
-	FieldNames []string
-	Scope      SymbolScope
-	NumOccur   int
+	id         string
+	ptrTy      *internal.StructPtrType
+	fields     map[string]internal.Type
+	fieldNames []string
+	scope      SymbolScope
 }
 
+func NewStructEntry(id string, scope SymbolScope) *StructEntry {
+	return &StructEntry{
+		id:         id,
+		ptrTy:      internal.NewStructPtrType(id),
+		fields:     make(map[string]internal.Type),
+		fieldNames: []string{},
+		scope:      scope,
+	}
+}
+func (e *StructEntry) AddField(id string) bool {
+	if _, ok := e.fields[id]; ok {
+		return false
+	}
+	e.fields[id] = nil
+	e.fieldNames = append(e.fieldNames, id)
+	return true
+}
+func (e *StructEntry) SetFieldType(id string, ty internal.Type) {
+	e.fields[id] = ty
+}
+func (e *StructEntry) GetPtrType() *internal.StructPtrType {
+	return e.ptrTy
+}
+func (e *StructEntry) GetFields() []string {
+	return e.fieldNames
+}
+func (e *StructEntry) GetField(id string) (internal.Type, bool) {
+	if ty, ok := e.fields[id]; ok {
+		return ty, true
+	} else {
+		return nil, false
+	}
+}
 func (s *StructEntry) String() string {
-	var out bytes.Buffer
-	out.WriteString("type " + s.Name + " struct {")
-	for _, field := range s.FieldNames {
-		out.WriteString(field + " " + s.Fields[field].String() + ", ")
+	var out strings.Builder
+	out.WriteString("type " + s.id + " struct {")
+	fields := make([]string, len(s.fieldNames))
+	for i, field := range s.fieldNames {
+		fields[i] = fmt.Sprintf("%s %s", field, s.fields[field].String())
 	}
-	if len(s.Fields) > 0 {
-		out.WriteString("\b\b")
-	}
+	out.WriteString(strings.Join(fields, ", "))
 	out.WriteString("}")
 	return out.String()
 }
@@ -63,28 +105,68 @@ func (s *StructEntry) String() string {
 // ------------ FuncEntry ------------
 
 type FuncEntry struct {
-	Def        *token.Token
-	Name       string
-	Params     map[string]internal.Type
-	ParamNames []string
-	ReturnType internal.Type
-	LocalTable *LocalTable
-	Scope      SymbolScope
-	NumOccur   int
+	id         string
+	args       map[string]internal.Type
+	argNames   []string
+	retTy      internal.Type
+	localTable *LocalTable
+	scope      SymbolScope
 }
 
+func NewFuncEntry(id string, localTable *LocalTable, scope SymbolScope) *FuncEntry {
+	return &FuncEntry{
+		id:         id,
+		args:       make(map[string]internal.Type),
+		argNames:   []string{},
+		retTy:      nil,
+		localTable: localTable,
+		scope:      scope,
+	}
+}
+func (e *FuncEntry) SetRetType(retTy internal.Type) {
+	e.retTy = retTy
+}
+func (e *FuncEntry) AddArg(id string) bool {
+	if _, ok := e.args[id]; ok {
+		return false
+	}
+	e.args[id] = nil
+	e.argNames = append(e.argNames, id)
+	e.localTable.AddVar(id)
+	return true
+}
+func (e *FuncEntry) GetArgType(id string) internal.Type {
+	return e.args[id]
+}
+func (e *FuncEntry) SetArgType(id string, ty internal.Type) {
+	e.args[id] = ty
+	entry, _ := e.localTable.GetVar(id)
+	entry.SetType(ty)
+}
+func (e *FuncEntry) GetArgTypes() []internal.Type {
+	argTypes := make([]internal.Type, len(e.argNames))
+	for i, arg := range e.argNames {
+		argTypes[i] = e.args[arg]
+	}
+	return argTypes
+}
+func (e *FuncEntry) GetLocalTable() *LocalTable {
+	return e.localTable
+}
+func (e *FuncEntry) GetRetType() internal.Type {
+	return e.retTy
+}
 func (f *FuncEntry) String() string {
 	var out bytes.Buffer
-	out.WriteString("func " + f.Name + "(")
-	for _, param := range f.ParamNames {
-		out.WriteString(param + " " + f.Params[param].String() + ", ")
+	out.WriteString("func " + f.id + "(")
+	args := make([]string, len(f.argNames))
+	for i, arg := range f.argNames {
+		args[i] = fmt.Sprintf("%s %s", arg, f.args[arg].String())
 	}
-	if len(f.Params) > 0 {
-		out.WriteString("\b\b")
-	}
+	out.WriteString(strings.Join(args, ", "))
 	out.WriteString(")")
-	if f.ReturnType != nil {
-		out.WriteString(" " + f.ReturnType.String())
+	if f.retTy != internal.VOID {
+		out.WriteString(" " + f.retTy.String())
 	}
 	return out.String()
 }

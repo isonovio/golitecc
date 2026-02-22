@@ -14,18 +14,19 @@ type Literal interface {
 // ------------ IntLit ------------
 
 type IntLit struct {
-	*token.Token
+	tok *token.Token
+
 	val int
 }
 
 func NewIntLit(tok *token.Token, val int) *IntLit {
-	return &IntLit{tok, val}
+	return &IntLit{tok: tok, val: val}
 }
 func (i *IntLit) String() string {
 	return strconv.Itoa(i.val)
 }
 func (i *IntLit) GetToken() *token.Token {
-	return i.Token
+	return i.tok
 }
 func (*IntLit) isExpression() {}
 func (*IntLit) GetType() internal.Type {
@@ -36,18 +37,19 @@ func (*IntLit) isLiteral() {}
 // ------------ BoolLit ------------
 
 type BoolLit struct {
-	*token.Token
+	tok *token.Token
+
 	val bool
 }
 
 func NewBoolLit(tok *token.Token, val bool) *BoolLit {
-	return &BoolLit{tok, val}
+	return &BoolLit{tok: tok, val: val}
 }
 func (b *BoolLit) String() string {
 	return strconv.FormatBool(b.val)
 }
 func (b *BoolLit) GetToken() *token.Token {
-	return b.Token
+	return b.tok
 }
 func (*BoolLit) isExpression() {}
 func (*BoolLit) GetType() internal.Type {
@@ -58,20 +60,21 @@ func (*BoolLit) isLiteral() {}
 // ------------ NilLit ------------
 
 type NilLit struct {
-	*token.Token
+	tok *token.Token
+	ty  internal.Type
 }
 
 func NewNilLit(tok *token.Token) *NilLit {
-	return &NilLit{tok}
+	return &NilLit{tok: tok, ty: nil}
 }
 func (n *NilLit) String() string {
 	return "nil"
 }
 func (n *NilLit) GetToken() *token.Token {
-	return n.Token
+	return n.tok
 }
 func (*NilLit) isExpression() {}
-func (*NilLit) GetType() internal.Type {
-	return internal.NIL
+func (n *NilLit) GetType() internal.Type {
+	return n.ty
 }
 func (*NilLit) isLiteral() {}

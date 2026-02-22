@@ -5,6 +5,6 @@ type vec2 struct {
 
 var x *vec3;
 
-func main(a int, b int) {
+func main() {
     c = a + b;
 }

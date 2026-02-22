@@ -21,27 +21,24 @@ type Args struct {
 
 func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 	LEXER := lexer.NewLexer(args.InputSourcePath)
-	if args.ShowTokens {
-		LEXER.ShowTokens()
-	}
 	if len(LEXER.GetErrors()) > 0 {
 		return context.LEXER, LEXER.GetErrors()
+	}
+	if args.ShowTokens {
+		LEXER.ShowTokens()
 	}
 
 	PARSER := parser.NewParser(LEXER)
 	ast := PARSER.Parse()
-	if args.ShowAST && ast != nil {
-		fmt.Println(ast)
-	}
 	if len(PARSER.GetErrors()) > 0 {
 		return context.PARSER, PARSER.GetErrors()
+	}
+	if args.ShowAST && ast != nil {
+		fmt.Println(ast)
 	}
 
 	SYMBOL_RESOLVER := sa.NewSymbolResolver(PARSER.GetErrors())
 	st := SYMBOL_RESOLVER.Exec(ast)
-	if args.ShowNames && st != nil {
-		fmt.Println(st)
-	}
 	if errs := SYMBOL_RESOLVER.GetErrors(); len(errs) > 0 {
 		for _, err := range errs {
 			fmt.Println(err)
@@ -56,6 +53,9 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 			fmt.Println(err)
 		}
 		return context.NAME_RESOLVER, errs
+	}
+	if args.ShowNames && st != nil {
+		fmt.Println(st)
 	}
 
 	TYPE_RESOLVER := sa.NewTypeResolver(NAME_RESOLVER.GetErrors(), st)

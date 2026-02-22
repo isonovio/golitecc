@@ -14,68 +14,73 @@ type LLVMProvider interface {
 // ------------ program ------------
 
 func (n *Program) ResolveLLVM(st st.SymbolTable, p *llvm.Program) {
-	for _, decl := range n.TypeDecls {
+	for _, decl := range n.typeDefs {
 		decl.ResolveLLVM(st, p)
 	}
-	for _, decl := range n.VarDecls {
+	for _, decl := range n.varDecls {
 		decl.ResolveLLVM(st, p)
 	}
-	for _, decl := range n.FuncDecls {
+	for _, decl := range n.funcDefs {
 		decl.ResolveLLVM(st, p)
 	}
 }
 
 // ------------ declarations ------------
 
-func (n *TypeDecl) ResolveLLVM(st st.SymbolTable, p *llvm.Program) {
-	ty := p.GetStructType(n.Id)
-	fieldTypes := make([]llvm.Type, len(n.Fields))
-	for i, decl := range n.Fields {
-		fieldTypes[i] = decl.Ty.ResolveLLVM(p)
+func (n *TypeDef) ResolveLLVM(st st.SymbolTable, p *llvm.Program) {
+	entry, _ := st.GetStruct(n.id)
+
+	ty := p.GetStructType(n.id)
+	fieldTypes := make([]llvm.Type, len(n.fields))
+	for i, id := range entry.GetFields() {
+		ty, _ := entry.GetField(id)
+		fieldTypes[i] = ty.ToLLVMType(p)
 	}
 	ty.SetFields(fieldTypes)
 }
 
 func (n *VarDecl) ResolveLLVM(st st.SymbolTable, p *llvm.Program) {
-	ty := n.Ty.ResolveLLVM(p)
-	for _, id := range n.Ids {
+	for _, id := range n.ids {
+		entry, _ := st.GetVar(id)
+		ty := entry.GetType().ToLLVMType(p)
 		p.AddGlobalVar(id, ty)
 	}
 }
 
-func (n *FuncDecl) ResolveLLVM(st st.SymbolTable, p *llvm.Program) {
+func (n *FuncDef) ResolveLLVM(st st.SymbolTable, p *llvm.Program) {
+	entry, _ := st.GetFunc(n.id)
 	var retTy llvm.Type
-	if n.RetType != nil {
-		retTy = n.RetType.ResolveLLVM(p)
-	} else if n.Id == "main" {
+	if n.id == "main" {
 		retTy = llvm.I64
 	} else {
-		retTy = llvm.VOID
+		retTy = entry.GetRetType().ToLLVMType(p)
 	}
 
-	fn := p.AddInterFunc(n.Id, retTy)
+	fn := p.AddInterFunc(n.id, retTy)
 	b := fn.NewBlock(make([]*llvm.Block, 0))
 
-	for _, param := range n.Params {
-		ty := param.Ty.ResolveLLVM(p)
-		reg, v := fn.AddParam(param.Id, ty)
+	for _, arg := range n.args {
+		ty := entry.GetArgType(arg.id).ToLLVMType(p)
+		reg, v := fn.AddParam(arg.id, ty)
 		b.AddInstr(llvm.NewAllocaInstr(v, ty))
 		b.AddInstr(llvm.NewStoreInstr(reg, v))
 	}
 
-	for _, decl := range n.VarDecls {
-		ty := decl.Ty.ResolveLLVM(p)
-		for _, id := range decl.Ids {
+	localTable := entry.GetLocalTable()
+	for _, decl := range n.varDecls {
+		for _, id := range decl.ids {
+			entry, _ := localTable.GetVar(id)
+			ty := entry.GetType().ToLLVMType(p)
 			v := fn.AddLocalVar(id, ty)
 			b.AddInstr(llvm.NewAllocaInstr(v, ty))
 		}
 	}
 
-	for _, stmt := range n.Stmts {
+	for _, stmt := range n.stmts {
 		b = stmt.ResolveLLVM(st, p, fn, b)
 	}
 
-	if n.Id == "main" {
+	if n.id == "main" {
 		zero := llvm.NewLiteral(llvm.I64, "0")
 		b.AddInstr(llvm.NewRetValInstr(zero))
 	} else if retTy == llvm.VOID {
@@ -89,8 +94,8 @@ func (n *FuncDecl) ResolveLLVM(st st.SymbolTable, p *llvm.Program) {
 // ------------ statements ------------
 
 func (n *AssignStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
-	lval := n.Lval.ResolveLVal(st, p, fn, b)
-	rval := n.Rval.ResolveRVal(st, p, fn, b)
+	lval := n.lval.ResolveLVal(st, p, fn, b)
+	rval := n.rval.ResolveRVal(st, p, fn, b)
 	b.AddInstr(llvm.NewStoreInstr(rval, lval))
 	return b
 }
@@ -100,9 +105,9 @@ func (n *PrintStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.Int
 	fmtStrReg := fn.NewRegister(llvm.NewPtrType(llvm.I8))
 	b.AddInstr(llvm.NewLoadStaticStr(fmtStrReg, fmtStr))
 
-	exprs := make([]llvm.Accessor, len(n.Exprs)+1)
+	exprs := make([]llvm.Accessor, len(n.exprs)+1)
 	exprs[0] = fmtStrReg
-	for i, expr := range n.Exprs {
+	for i, expr := range n.exprs {
 		exprs[i+1] = expr.ResolveRVal(st, p, fn, b)
 	}
 	reg := fn.NewRegister(llvm.CPRINTF.GetReturnType())
@@ -114,7 +119,7 @@ func (n *ReadStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.Inte
 	fmtStrReg := fn.NewRegister(llvm.NewPtrType(llvm.I8))
 	b.AddInstr(llvm.NewLoadStaticStr(fmtStrReg, p.ScanFmtStr))
 
-	lval := n.Lval.ResolveLVal(st, p, fn, b)
+	lval := n.lval.ResolveLVal(st, p, fn, b)
 
 	reg := fn.NewRegister(llvm.CSCANF.GetReturnType())
 	b.AddInstr(llvm.NewCallInstr(reg, llvm.CSCANF, []llvm.Accessor{fmtStrReg, lval}))
@@ -122,7 +127,7 @@ func (n *ReadStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.Inte
 }
 
 func (n *DeleteStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
-	expr := n.Expr.ResolveRVal(st, p, fn, b)
+	expr := n.expr.ResolveRVal(st, p, fn, b)
 
 	reg := fn.NewRegister(llvm.CFREE.GetReturnType())
 	b.AddInstr(llvm.NewCallInstr(reg, llvm.CFREE, []llvm.Accessor{expr}))
@@ -134,13 +139,13 @@ func (n *CondStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.Inte
 	b.AddChild(thenBlock)
 	elseBlock := fn.NewBlock([]*llvm.Block{b})
 	b.AddChild(elseBlock)
-	cond := n.Cond.ResolveRVal(st, p, fn, b)
+	cond := n.cond.ResolveRVal(st, p, fn, b)
 	b.AddInstr(llvm.NewBr2Instr(cond, thenBlock, elseBlock))
 
-	for _, stmt := range n.Then {
+	for _, stmt := range n.brThen {
 		thenBlock = stmt.ResolveLLVM(st, p, fn, thenBlock)
 	}
-	for _, stmt := range n.Else {
+	for _, stmt := range n.brElse {
 		elseBlock = stmt.ResolveLLVM(st, p, fn, elseBlock)
 	}
 
@@ -162,10 +167,10 @@ func (n *LoopStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.Inte
 	entryBlock.AddChild(loopBlock)
 	exitBlock := fn.NewBlock([]*llvm.Block{entryBlock})
 	entryBlock.AddChild(exitBlock)
-	cond := n.Cond.ResolveRVal(st, p, fn, entryBlock)
+	cond := n.cond.ResolveRVal(st, p, fn, entryBlock)
 	entryBlock.AddInstr(llvm.NewBr2Instr(cond, loopBlock, exitBlock))
 
-	for _, stmt := range n.Body {
+	for _, stmt := range n.body {
 		loopBlock = stmt.ResolveLLVM(st, p, fn, loopBlock)
 	}
 
@@ -176,27 +181,27 @@ func (n *LoopStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.Inte
 }
 
 func (n *ReturnStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
-	if n.Expr == nil {
+	if n.expr == nil {
 		b.AddInstr(llvm.NewRetVoidInstr())
 	} else {
-		val := n.Expr.ResolveRVal(st, p, fn, b)
+		val := n.expr.ResolveRVal(st, p, fn, b)
 		b.AddInstr(llvm.NewRetValInstr(val))
 	}
 	return b
 }
 
 func (n *InvocStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
-	n.Expr.ResolveRVal(st, p, fn, b)
+	n.expr.ResolveRVal(st, p, fn, b)
 	return b
 }
 
 // ------------ expressions ------------
 
-func (e *InvocExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
-	called := p.GetFunc(e.Fn)
+func (n *InvocExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
+	called := p.GetFunc(n.fn)
 	reg := fn.NewRegister(called.GetReturnType())
-	args := make([]llvm.Accessor, len(e.Args))
-	for i, arg := range e.Args {
+	args := make([]llvm.Accessor, len(n.args))
+	for i, arg := range n.args {
 		args[i] = arg.ResolveRVal(st, p, fn, b)
 	}
 	b.AddInstr(llvm.NewCallInstr(reg, called, args))
@@ -204,12 +209,13 @@ func (e *InvocExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.Int
 }
 
 func (n *FieldExpr) ResolveLVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
-	expr := n.Expr.ResolveRVal(st, p, fn, b)
+	expr := n.expr.ResolveRVal(st, p, fn, b)
 	exprTyId := expr.GetType().(*llvm.Ptr).Deref().(*llvm.StructType).GetId()
 
 	offset := -1
-	for i, param := range st.GetStruct(exprTyId).FieldNames {
-		if param == n.Field {
+	entry, _ := st.GetStruct(exprTyId)
+	for i, param := range entry.GetFields() {
+		if param == n.field {
 			offset = i
 			break
 		}
@@ -218,7 +224,7 @@ func (n *FieldExpr) ResolveLVal(st st.SymbolTable, p *llvm.Program, fn *llvm.Int
 		panic("field not found")
 	}
 
-	reg := fn.NewRegister(llvm.NewPtrType(n.Type.ToLLVMType(p)))
+	reg := fn.NewRegister(llvm.NewPtrType(n.GetType().ToLLVMType(p)))
 	b.AddInstr(llvm.NewFieldAccessInstr(reg, expr, offset))
 
 	return reg
@@ -226,7 +232,7 @@ func (n *FieldExpr) ResolveLVal(st st.SymbolTable, p *llvm.Program, fn *llvm.Int
 
 func (n *FieldExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
 	ptr := n.ResolveLVal(st, p, fn, b)
-	reg := fn.NewRegister(n.Type.ToLLVMType(p))
+	reg := fn.NewRegister(n.GetType().ToLLVMType(p))
 	b.AddInstr(llvm.NewLoadInstr(reg, ptr))
 
 	return reg
@@ -234,7 +240,7 @@ func (n *FieldExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.Int
 
 func (n *NewptrExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
 	regI8Ptr := fn.NewRegister(llvm.NewPtrType(llvm.I8))
-	ty := p.GetStructType(n.Ty)
+	ty := p.GetStructType(n.id)
 	literal := llvm.NewLiteral(llvm.I32, strconv.Itoa(ty.ByteSize()))
 	b.AddInstr(llvm.NewCallInstr(regI8Ptr, llvm.CMALLOC, []llvm.Accessor{literal}))
 
@@ -244,20 +250,20 @@ func (n *NewptrExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.In
 }
 
 func (n *VarExpr) ResolveLVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
-	return fn.GetVar(n.Id, p)
+	return fn.GetVar(n.id, p)
 }
 
 func (n *VarExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
 	ptr := n.ResolveLVal(st, p, fn, b)
-	reg := fn.NewRegister(n.Type.ToLLVMType(p))
+	reg := fn.NewRegister(n.GetType().ToLLVMType(p))
 	b.AddInstr(llvm.NewLoadInstr(reg, ptr))
 
 	return reg
 }
 
 func (n *BinaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
-	lhs := n.Lhs.ResolveRVal(st, p, fn, b)
-	rhs := n.Rhs.ResolveRVal(st, p, fn, b)
+	lhs := n.lhs.ResolveRVal(st, p, fn, b)
+	rhs := n.rhs.ResolveRVal(st, p, fn, b)
 
 	var reg *llvm.Register
 	if op, icmp := internal.BinOpLLVM(n.op); icmp {
@@ -265,15 +271,15 @@ func (n *BinaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.In
 		b.AddInstr(llvm.NewIcmpInstr(reg, op, lhs, rhs))
 
 	} else {
-		reg = fn.NewRegister(n.Type.ToLLVMType(p))
+		reg = fn.NewRegister(n.GetType().ToLLVMType(p))
 		b.AddInstr(llvm.NewBinOpInstr(reg, op, lhs, rhs))
 	}
 	return reg
 }
 
 func (n *UnaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor {
-	expr := n.Expr.ResolveRVal(st, p, fn, b)
-	reg := fn.NewRegister(n.Type.ToLLVMType(p))
+	expr := n.expr.ResolveRVal(st, p, fn, b)
+	reg := fn.NewRegister(n.GetType().ToLLVMType(p))
 
 	switch n.op {
 	case internal.NEG:
