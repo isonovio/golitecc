@@ -1,9 +1,9 @@
 package ast
 
 import (
-	"bytes"
 	"golite/internal"
 	"golite/token"
+	"strings"
 )
 
 // nodes defined in this file will not exist in the AST
@@ -21,7 +21,7 @@ func NewBlock(tok *token.Token, stmts []Statement) *Block {
 	return &Block{tok: tok, stmts: stmts}
 }
 func (b *Block) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	out.WriteString("{\n")
 	for _, stmt := range b.stmts {
 		out.WriteString(stmt.String() + "\n")

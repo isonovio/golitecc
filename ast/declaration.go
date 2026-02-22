@@ -1,8 +1,8 @@
 package ast
 
 import (
-	"bytes"
 	"golite/token"
+	"strings"
 )
 
 // ------------ StructDecl ------------
@@ -22,7 +22,7 @@ func NewTypeDef(tok *token.Token, id string, fields []*FieldDecl) *TypeDef {
 	}
 }
 func (s *TypeDef) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	out.WriteString("type " + s.id + " struct {\n")
 	for _, decl := range s.fields {
 		out.WriteString(decl.String() + "\n")
@@ -52,7 +52,7 @@ func NewVarDecl(tok *token.Token, ids []string, ty Type) *VarDecl {
 	}
 }
 func (v *VarDecl) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	out.WriteString("var ")
 	for i, id := range v.ids {
 		if i > 0 {
@@ -91,7 +91,7 @@ func NewFuncDef(tok *token.Token, id string, args []*FieldDecl, retType Type, va
 	}
 }
 func (n *FuncDef) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	out.WriteString("func " + n.id + "(")
 	for i, decl := range n.args {
 		if i > 0 {

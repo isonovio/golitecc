@@ -1,7 +1,6 @@
 package st
 
 import (
-	"bytes"
 	"fmt"
 	"golite/internal"
 	"strings"
@@ -157,7 +156,7 @@ func (e *FuncEntry) GetRetType() internal.Type {
 	return e.retTy
 }
 func (f *FuncEntry) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	out.WriteString("func " + f.id + "(")
 	args := make([]string, len(f.argNames))
 	for i, arg := range f.argNames {

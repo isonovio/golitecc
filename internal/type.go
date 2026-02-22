@@ -8,7 +8,7 @@ import (
 type Type interface {
 	fmt.Stringer
 	isType()
-	ToLLVMType(p *llvm.Program) llvm.Type
+	ToLLVMType(p *llvm.Module) llvm.Type
 }
 
 // ------------ bool ------------
@@ -23,7 +23,7 @@ func (boolType *BoolType) String() string {
 	return _BOOL_TYPE_STR
 }
 func (ty *BoolType) isType() {}
-func (ty *BoolType) ToLLVMType(p *llvm.Program) llvm.Type {
+func (ty *BoolType) ToLLVMType(p *llvm.Module) llvm.Type {
 	return llvm.I1
 }
 
@@ -39,7 +39,7 @@ func (intType *IntType) String() string {
 	return _INT_TYPE_STR
 }
 func (ty *IntType) isType() {}
-func (ty *IntType) ToLLVMType(p *llvm.Program) llvm.Type {
+func (ty *IntType) ToLLVMType(p *llvm.Module) llvm.Type {
 	return llvm.I64
 }
 
@@ -55,7 +55,7 @@ func (voidType *VoidType) String() string {
 	return _VOID_TYPE_STR
 }
 func (ty *VoidType) isType() {}
-func (ty *VoidType) ToLLVMType(p *llvm.Program) llvm.Type {
+func (ty *VoidType) ToLLVMType(p *llvm.Module) llvm.Type {
 	return llvm.VOID
 }
 
@@ -75,6 +75,6 @@ func (ty *StructPtrType) String() string {
 	return "*" + ty.id
 }
 func (ty *StructPtrType) isType() {}
-func (ty *StructPtrType) ToLLVMType(p *llvm.Program) llvm.Type {
+func (ty *StructPtrType) ToLLVMType(p *llvm.Module) llvm.Type {
 	return llvm.NewPtrType(p.GetStructType(ty.id))
 }

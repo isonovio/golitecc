@@ -1,8 +1,8 @@
 package ast
 
 import (
-	"bytes"
 	"golite/token"
+	"strings"
 )
 
 type Program struct {
@@ -17,7 +17,7 @@ func NewProgram(tok *token.Token, typeDefs []*TypeDef, varDecls []*VarDecl, func
 	return &Program{tok: tok, typeDefs: typeDefs, varDecls: varDecls, funcDefs: funcDefs}
 }
 func (n *Program) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 
 	out.WriteString("// Type Definitions: \n")
 	for _, decl := range n.typeDefs {

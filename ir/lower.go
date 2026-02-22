@@ -8,7 +8,7 @@ import (
 
 type AstLowerer struct {
 	st    st.SymbolTable
-	prog  *llvm.Program
+	prog  *llvm.Module
 	fn    *llvm.InternFunc
 	block *llvm.Block
 }
@@ -16,13 +16,13 @@ type AstLowerer struct {
 func NewAstLowerer(sourceFilename string, targetTriple string, st st.SymbolTable) *AstLowerer {
 	return &AstLowerer{
 		st:    st,
-		prog:  llvm.NewProgram(sourceFilename, targetTriple),
+		prog:  llvm.NewModule(sourceFilename, targetTriple),
 		fn:    nil,
 		block: nil,
 	}
 }
 
-func (l *AstLowerer) Exec(node ast.LLVMProvider) *llvm.Program {
+func (l *AstLowerer) Exec(node ast.LLVMProvider) *llvm.Module {
 	node.ResolveLLVM(l.st, l.prog)
 	return l.prog
 }

@@ -5,26 +5,26 @@ import (
 	"strings"
 )
 
-type Program struct {
+type Module struct {
 	// clauses
 	SourceFilename string
 	TargetTriple   string
 	Structs        map[string]*StructType
-	GlobalVars     map[string]*GlobalVar
+	GlobalVars     map[string]*Value
 	StaticStrs     []*StaticStr
 	InternFuncs    map[string]*InternFunc
 	ExternFuncs    map[string]*ExternFunc
 
 	// internal
-	ScanFmtStr *StaticStr
+	ScanFmtStr *Value
 }
 
-func NewProgram(sourceFilename string, targetTriple string) *Program {
-	p := &Program{
+func NewModule(sourceFilename string, targetTriple string) *Module {
+	p := &Module{
 		SourceFilename: sourceFilename,
 		TargetTriple:   targetTriple,
 		Structs:        make(map[string]*StructType),
-		GlobalVars:     make(map[string]*GlobalVar),
+		GlobalVars:     make(map[string]*Value),
 		StaticStrs:     make([]*StaticStr, 0),
 		InternFuncs:    make(map[string]*InternFunc),
 		ExternFuncs:    make(map[string]*ExternFunc),
@@ -39,62 +39,57 @@ func NewProgram(sourceFilename string, targetTriple string) *Program {
 
 	return p
 }
-func (p *Program) OutputFilename() string {
-	return p.SourceFilename + ".ll"
+func (m *Module) OutputFilename() string {
+	return m.SourceFilename + ".ll"
 }
-func (p *Program) GetStructType(id string) *StructType {
+func (m *Module) GetStructType(id string) *StructType {
 	// if defined, return type
 	// if not defined, insert undefined type and return it
-	if ty, ok := p.Structs[id]; ok {
+	if ty, ok := m.Structs[id]; ok {
 		return ty
 	}
 	ty := NewStructType(id)
-	p.Structs[id] = ty
+	m.Structs[id] = ty
 	return ty
 }
-func (p *Program) AddGlobalVar(id string, ty Type) {
-	v := NewGlobalVar(id, ty)
-	p.GlobalVars[id] = v
+func (m *Module) AddGlobalVar(id string, ty Type) {
+	val := fmt.Sprintf("@%s", id)
+	ptrTy := NewPtrType(ty)
+	v := NewValue(ptrTy, val)
+	m.GlobalVars[id] = v
 }
-func (p *Program) AddStaticStr(str string) *StaticStr {
-	id := len(p.StaticStrs)
-	p.StaticStrs = append(p.StaticStrs, NewStaticStr(id, str))
-	return p.StaticStrs[id]
+func (m *Module) AddStaticStr(str string) *Value {
+	id := len(m.StaticStrs)
+	m.StaticStrs = append(m.StaticStrs, NewStaticStr(id, str))
+	return m.StaticStrs[id].ptr
 }
-func (p *Program) AddExternFunc(fn *ExternFunc) {
-	p.ExternFuncs[fn.id] = fn
+func (m *Module) AddExternFunc(fn *ExternFunc) {
+	m.ExternFuncs[fn.id] = fn
 }
-func (p *Program) AddInterFunc(id string, retTy Type) *InternFunc {
-	fn := &InternFunc{
-		id:        id,
-		retTy:     retTy,
-		params:    make([]*Register, 0),
-		localVars: make(map[string]*LocalVar),
-		blocks:    make([]*Block, 0),
-		registers: make([]*Register, 0),
-	}
-	p.InternFuncs[id] = fn
+func (m *Module) AddInterFunc(id string, retTy Type) *InternFunc {
+	fn := NewInterFunc(id, retTy)
+	m.InternFuncs[id] = fn
 	return fn
 }
-func (p *Program) GetFunc(id string) Function {
-	if fn, ok := p.ExternFuncs[id]; ok {
+func (m *Module) GetFunc(id string) Function {
+	if fn, ok := m.ExternFuncs[id]; ok {
 		return fn
 	}
-	if fn, ok := p.InternFuncs[id]; ok {
+	if fn, ok := m.InternFuncs[id]; ok {
 		return fn
 	}
 	return nil
 }
-func (p *Program) ToLLVM() string {
+func (m *Module) ToLLVM() string {
 	var b strings.Builder
 
 	b.WriteString("; Auto-Generated LLVM IR Code\n\n")
-	b.WriteString(fmt.Sprintf("source_filename = \"%s\"\n", p.SourceFilename))
-	b.WriteString(fmt.Sprintf("target triple = \"%s\"\n", p.TargetTriple))
+	b.WriteString(fmt.Sprintf("source_filename = \"%s\"\n", m.SourceFilename))
+	b.WriteString(fmt.Sprintf("target triple = \"%s\"\n", m.TargetTriple))
 	b.WriteString("\n")
 
 	b.WriteString("; Type Definitions:\n")
-	for _, s := range p.Structs {
+	for _, s := range m.Structs {
 		def := &DefStruct{s}
 		b.WriteString(def.ToLLVM())
 		b.WriteString("\n")
@@ -102,7 +97,7 @@ func (p *Program) ToLLVM() string {
 	b.WriteString("\n")
 
 	b.WriteString("; Global Variable Declarations:\n")
-	for _, v := range p.GlobalVars {
+	for _, v := range m.GlobalVars {
 		decl := &DeclGlobalVar{v}
 		b.WriteString(decl.ToLLVM())
 		b.WriteString("\n")
@@ -110,15 +105,13 @@ func (p *Program) ToLLVM() string {
 	b.WriteString("\n")
 
 	b.WriteString("; Static String Declarations:\n")
-	for _, s := range p.StaticStrs {
-		decl := &DeclStaticStr{s}
-		b.WriteString(decl.ToLLVM())
-		b.WriteString("\n")
+	for _, s := range m.StaticStrs {
+		b.WriteString(s.Declare() + "\n")
 	}
 	b.WriteString("\n")
 
 	b.WriteString("; Function Definitions:\n")
-	for _, f := range p.InternFuncs {
+	for _, f := range m.InternFuncs {
 		def := &DefFunc{f}
 		b.WriteString(def.ToLLVM())
 		b.WriteString("\n")
@@ -126,7 +119,7 @@ func (p *Program) ToLLVM() string {
 	b.WriteString("\n")
 
 	b.WriteString("; Function Declartions:\n")
-	for _, f := range p.ExternFuncs {
+	for _, f := range m.ExternFuncs {
 		decl := &DeclFunc{f}
 		b.WriteString(decl.ToLLVM())
 		b.WriteString("\n")

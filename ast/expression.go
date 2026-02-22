@@ -1,12 +1,12 @@
 package ast
 
 import (
-	"bytes"
 	"golite/context"
 	"golite/internal"
 	"golite/llvm"
 	"golite/st"
 	"golite/token"
+	"strings"
 )
 
 type Expression interface {
@@ -18,14 +18,14 @@ type Expression interface {
 	// retTy allows inference for nil
 	// if retTy == nil, after calling, need to check expr.GetType() is not nil
 	ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError
-	ResolveRVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor
+	ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value
 }
 
 type LValue interface {
 	Expression
 	isLValue()
 
-	ResolveLVal(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) llvm.Accessor
+	ResolveLVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value
 }
 
 // ------------ InvocExpr ------------
@@ -42,7 +42,7 @@ func NewInvocExpr(tok *token.Token, fn string, args []Expression) *InvocExpr {
 	return &InvocExpr{tok: tok, ty: nil, fn: fn, args: args}
 }
 func (n *InvocExpr) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	out.WriteString(n.fn + "(")
 	for idx, arg := range n.args {
 		if idx > 0 {

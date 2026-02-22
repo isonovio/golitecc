@@ -8,65 +8,80 @@ import (
 type Function interface {
 	Clause
 	GetReturnType() Type
-	FormatParams() string
+	FormatArgs() string
 }
 
 // ------------ function: internal ------------
 
 type InternFunc struct {
-	// clauses
 	id        string
 	retTy     Type
-	params    []*Register
-	localVars map[string]*LocalVar // duplicates params
+	args      []*Value
+	localVars map[string]*Value // duplicates params
 	blocks    []*Block
 
-	// internal
-	registers []*Register
+	registerCnt int
 }
 
 var RETURN_VAR = "_retval"
 
+func NewInterFunc(id string, retTy Type) *InternFunc {
+	return &InternFunc{
+		id:          id,
+		retTy:       retTy,
+		args:        make([]*Value, 0),
+		localVars:   make(map[string]*Value),
+		blocks:      make([]*Block, 0),
+		registerCnt: 0,
+	}
+}
 func (f *InternFunc) ToLLVM() string {
 	return fmt.Sprintf("@%s", f.id)
 }
 func (f *InternFunc) GetReturnType() Type {
 	return f.retTy
 }
-func (f *InternFunc) FormatParams() string {
-	params := make([]string, len(f.params))
-	for i, param := range f.params {
-		params[i] = param.GetType().ToLLVM()
+func (f *InternFunc) FormatArgs() string {
+	params := make([]string, len(f.args))
+	for i, param := range f.args {
+		params[i] = param.Type().ToLLVM()
 	}
 	return strings.Join(params, ", ")
 }
-func (f *InternFunc) NewRegister(ty Type) *Register {
-	id := len(f.registers)
-	f.registers = append(f.registers, NewRegister(fmt.Sprintf("r%d", id), ty))
-	return f.registers[id]
+func (f *InternFunc) NewRegister(ty Type) *Value {
+	f.registerCnt += 1
+	val := fmt.Sprintf("%%.r%d", f.registerCnt)
+	return NewValue(ty, val)
 }
 func (f *InternFunc) NewBlock(parents []*Block) *Block {
 	id := len(f.blocks)
 	f.blocks = append(f.blocks, NewBlock(id, parents))
 	return f.blocks[id]
 }
-func (f *InternFunc) AddParam(id string, ty Type) (*Register, *LocalVar) {
-	reg := NewRegister(id, ty)
-	f.params = append(f.params, reg)
-	v := NewLocalVar(id, ty)
-	f.localVars[id] = v
-	return reg, v
+func (f *InternFunc) AddParam(id string, ty Type) (*Value, *Value) {
+	argName := fmt.Sprintf("%%.%s", id)
+	arg := NewValue(ty, argName)
+	f.args = append(f.args, arg)
+
+	localName := fmt.Sprintf("%%%s", id)
+	localTy := NewPtrType(ty)
+	local := NewValue(localTy, localName)
+	f.localVars[id] = local
+
+	return arg, local
 }
-func (f *InternFunc) AddLocalVar(id string, ty Type) *LocalVar {
-	v := NewLocalVar(id, ty)
-	f.localVars[id] = v
-	return v
+func (f *InternFunc) AddLocalVar(id string, ty Type) *Value {
+	localName := fmt.Sprintf("%%%s", id)
+	localTy := NewPtrType(ty)
+	local := NewValue(localTy, localName)
+	f.localVars[id] = local
+	return local
 }
-func (f *InternFunc) GetVar(id string, p *Program) Accessor {
+func (f *InternFunc) GetVar(id string, m *Module) *Value {
 	if v, ok := f.localVars[id]; ok {
 		return v
 	}
-	if v, ok := p.GlobalVars[id]; ok {
+	if v, ok := m.GlobalVars[id]; ok {
 		return v
 	}
 	panic("variable not found")
@@ -81,11 +96,15 @@ type DefFunc struct {
 func (d *DefFunc) ToLLVM() string {
 	var b strings.Builder
 
-	params := make([]string, len(d.f.params))
-	for i, param := range d.f.params {
-		params[i] = NewTyped(param).ToLLVM()
+	args := make([]string, len(d.f.args))
+	for i, arg := range d.f.args {
+		args[i] = arg.TypedVal()
 	}
-	b.WriteString(fmt.Sprintf("define %s %s(%s) {\n", d.f.retTy.ToLLVM(), d.f.ToLLVM(), strings.Join(params, ", ")))
+	fmt.Fprintf(&b, "define %s %s(%s) {\n",
+		d.f.retTy.ToLLVM(),
+		d.f.ToLLVM(),
+		strings.Join(args, ", "),
+	)
 
 	for _, block := range d.f.blocks {
 		def := &DefBlock{block}
@@ -163,7 +182,7 @@ func (f *ExternFunc) ToLLVM() string {
 func (f *ExternFunc) GetReturnType() Type {
 	return f.retTy
 }
-func (f *ExternFunc) FormatParams() string {
+func (f *ExternFunc) FormatArgs() string {
 	params := make([]string, len(f.paramsTy))
 	for i, param := range f.paramsTy {
 		params[i] = param.ToLLVM()
@@ -186,5 +205,5 @@ type DeclFunc struct {
 }
 
 func (d *DeclFunc) ToLLVM() string {
-	return fmt.Sprintf("declare %s %s(%s)", d.f.retTy.ToLLVM(), d.f.ToLLVM(), d.f.FormatParams())
+	return fmt.Sprintf("declare %s %s(%s)", d.f.retTy.ToLLVM(), d.f.ToLLVM(), d.f.FormatArgs())
 }

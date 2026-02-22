@@ -1,12 +1,12 @@
 package ast
 
 import (
-	"bytes"
 	"golite/context"
 	"golite/internal"
 	"golite/llvm"
 	"golite/st"
 	"golite/token"
+	"strings"
 )
 
 type Statement interface {
@@ -19,7 +19,7 @@ type Statement interface {
 	// returns whether the statement shortcuts the scope
 	ResolveReturns() bool
 	// return the block to be used by the next instruction
-	ResolveLLVM(st st.SymbolTable, p *llvm.Program, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block
+	ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block
 }
 
 // ------------ AssignStmt ------------
@@ -53,7 +53,7 @@ func NewPrintStmt(tok *token.Token, fmtStr string, exprs []Expression) *PrintStm
 	return &PrintStmt{tok: tok, fmtStr: fmtStr, exprs: exprs}
 }
 func (n *PrintStmt) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	out.WriteString("printf(\"" + n.fmtStr + "\"")
 	for _, expr := range n.exprs {
 		out.WriteString(", " + expr.String())
@@ -118,7 +118,7 @@ func NewCondStmt(tok *token.Token, cond Expression, brThen, brElse []Statement) 
 	return &CondStmt{tok: tok, cond: cond, brThen: brThen, brElse: brElse}
 }
 func (n *CondStmt) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	out.WriteString("if (" + n.cond.String() + ") {\n")
 	for _, stmt := range n.brThen {
 		out.WriteString(stmt.String() + "\n")
@@ -149,7 +149,7 @@ func NewLoopStmt(tok *token.Token, cond Expression, body []Statement) *LoopStmt 
 	return &LoopStmt{tok: tok, cond: cond, body: body}
 }
 func (n *LoopStmt) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	out.WriteString("for (" + n.cond.String() + ") {\n")
 	for _, stmt := range n.body {
 		out.WriteString(stmt.String() + "\n")

@@ -7,256 +7,264 @@ import (
 
 type Instruction interface {
 	Clause
-	isInstruction()
+	RetType() Type
+}
+
+// ------------ assignment ------------
+
+type AssignInstr struct {
+	// invariance: dst.type must match src.retTy
+	dst *Value
+	src Instruction
+}
+
+func NewAssignInstr(dst *Value, src Instruction) *AssignInstr {
+	return &AssignInstr{dst: dst, src: src}
+}
+func (i *AssignInstr) ToLLVM() string {
+	if i.src.RetType() == VOID {
+		return i.src.ToLLVM()
+	} else {
+		return fmt.Sprintf("%s = %s", i.dst.Val(), i.src.ToLLVM())
+	}
+}
+func (i *AssignInstr) RetType() Type {
+	return VOID
 }
 
 // ------------ alloca ------------
 
 type AllocaInstr struct {
-	dst Accessor // must be pointer type
+	ty Type
 }
 
-func NewAllocaInstr(dst Accessor, ty Type) *AllocaInstr {
-	return &AllocaInstr{
-		dst: dst,
-	}
+func NewAllocaInstr(ty Type) *AllocaInstr {
+	return &AllocaInstr{ty: ty}
 }
 func (i AllocaInstr) ToLLVM() string {
-	ty := i.dst.GetType().(*Ptr)
-	return fmt.Sprintf("%s = alloca %s", i.dst.ToLLVM(), ty.Deref().ToLLVM())
+	return fmt.Sprintf("alloca %s", i.ty.ToLLVM())
 }
-func (i AllocaInstr) isInstruction() {}
+func (i AllocaInstr) RetType() Type {
+	return NewPtrType(i.ty)
+}
+
+// ------------ load ------------
+
+type LoadInstr struct {
+	src *Value // must be pointer
+}
+
+func NewLoadInstr(src *Value) *LoadInstr {
+	return &LoadInstr{src: src}
+}
+func (i LoadInstr) ToLLVM() string {
+	return fmt.Sprintf("load %s, %s", i.RetType().ToLLVM(), i.src.TypedVal())
+}
+func (i LoadInstr) RetType() Type {
+	return i.src.Type().(*Ptr).Deref()
+}
 
 // ------------ store ------------
 
 // ref: https://llvm.org/docs/LangRef.html#store-instruction
 type StoreInstr struct {
-	src Accessor
-	dst Accessor // must be pointer type
+	// invariance: dst.type is pointer to src.type
+	src *Value
+	dst *Value
 }
 
-func NewStoreInstr(src Accessor, dst Accessor) *StoreInstr {
-	return &StoreInstr{
-		src: src,
-		dst: dst,
-	}
+func NewStoreInstr(src *Value, dst *Value) *StoreInstr {
+	return &StoreInstr{src: src, dst: dst}
 }
 func (i *StoreInstr) ToLLVM() string {
-	return fmt.Sprintf("store %s, %s", NewTyped(i.src).ToLLVM(), NewTyped(i.dst).ToLLVM())
+	return fmt.Sprintf("store %s, %s", i.src.TypedVal(), i.dst.TypedVal())
 }
-func (i *StoreInstr) isInstruction() {}
+func (i *StoreInstr) RetType() Type {
+	return VOID
+}
 
 // ------------ call ------------
 
 type CallInstr struct {
-	dst  *Register
+	// invariance: args match fn.args
 	fn   Function
-	args []Accessor
+	args []*Value
 }
 
-func NewCallInstr(dst *Register, fn Function, args []Accessor) *CallInstr {
-	return &CallInstr{
-		dst:  dst,
-		fn:   fn,
-		args: args,
-	}
+func NewCallInstr(fn Function, args []*Value) *CallInstr {
+	return &CallInstr{fn: fn, args: args}
 }
 func (i *CallInstr) ToLLVM() string {
 	args := make([]string, len(i.args))
 	for j, arg := range i.args {
-		args[j] = NewTyped(arg).ToLLVM()
+		args[j] = arg.TypedVal()
 	}
-	argsStr := strings.Join(args, ", ")
 
-	callStr := fmt.Sprintf("call %s (%s) %s(%s)", i.fn.GetReturnType().ToLLVM(), i.fn.FormatParams(), i.fn.ToLLVM(), argsStr)
-	if i.fn.GetReturnType() == VOID {
-		return callStr
-	} else {
-		return fmt.Sprintf("%s = %s", i.dst.ToLLVM(), callStr)
-	}
+	return fmt.Sprintf(
+		"call %s (%s) %s(%s)",
+		i.fn.GetReturnType().ToLLVM(),
+		i.fn.FormatArgs(),
+		i.fn.ToLLVM(),
+		strings.Join(args, ", "),
+	)
 }
-func (i *CallInstr) isInstruction() {}
-
-// ------------ load array ------------
-
-type LoadStaticStr struct {
-	dst *Register
-	str *StaticStr
+func (i *CallInstr) RetType() Type {
+	return i.fn.GetReturnType()
 }
-
-func NewLoadStaticStr(dst *Register, str *StaticStr) *LoadStaticStr {
-	return &LoadStaticStr{
-		dst: dst,
-		str: str,
-	}
-}
-func (i *LoadStaticStr) ToLLVM() string {
-	len := i.str.len
-	return fmt.Sprintf("%s = getelementptr [%d x i8], [%d x i8]* %s, i32 0, i32 0", i.dst.ToLLVM(), len, len, i.str.ToLLVM())
-}
-func (i *LoadStaticStr) isInstruction() {}
-
-// ------------ br1 ------------
-
-type Br1Instr struct {
-	Next *Block
-}
-
-func NewBr1Instr(next *Block) *Br1Instr {
-	return &Br1Instr{
-		Next: next,
-	}
-}
-func (i *Br1Instr) ToLLVM() string {
-	return fmt.Sprintf("br label %s", i.Next.ToLLVM())
-}
-func (i *Br1Instr) isInstruction() {}
-
-// ------------ br2 ------------
-
-type Br2Instr struct {
-	cond Accessor
-	Then *Block
-	Else *Block
-}
-
-func NewBr2Instr(cond Accessor, Then *Block, Else *Block) *Br2Instr {
-	return &Br2Instr{
-		cond: cond,
-		Then: Then,
-		Else: Else,
-	}
-}
-func (i *Br2Instr) ToLLVM() string {
-	return fmt.Sprintf("br i1 %s, label %s, label %s", i.cond.ToLLVM(), i.Then.ToLLVM(), i.Else.ToLLVM())
-}
-func (i *Br2Instr) isInstruction() {}
-
-// ------------ ret val ------------
-
-type RetValInstr struct {
-	val Accessor
-}
-
-func NewRetValInstr(val Accessor) *RetValInstr {
-	return &RetValInstr{
-		val: val,
-	}
-}
-func (i RetValInstr) ToLLVM() string {
-	return fmt.Sprintf("ret %s", NewTyped(i.val).ToLLVM())
-}
-func (i *RetValInstr) isInstruction() {}
-
-// ------------ ret void ------------
-
-type RetVoidInstr struct{}
-
-func NewRetVoidInstr() *RetVoidInstr {
-	return &RetVoidInstr{}
-}
-func (i RetVoidInstr) ToLLVM() string {
-	return "ret void"
-}
-func (i *RetVoidInstr) isInstruction() {}
-
-// ------------ field access ------------
-
-type FieldAccessInstr struct {
-	dst    *Register
-	src    Accessor
-	offset int
-}
-
-func NewFieldAccessInstr(dst *Register, src Accessor, offset int) *FieldAccessInstr {
-	return &FieldAccessInstr{
-		dst:    dst,
-		src:    src, // must be struct pointer
-		offset: offset,
-	}
-}
-func (i FieldAccessInstr) ToLLVM() string {
-	ty := i.src.GetType().(*Ptr).Deref().(*StructType)
-	return fmt.Sprintf("%s = getelementptr %s, %s, i32 0, i32 %d", i.dst.ToLLVM(), ty.ToLLVM(), NewTyped(i.src).ToLLVM(), i.offset)
-}
-func (i FieldAccessInstr) isInstruction() {}
-
-// ------------ load ------------
-
-type LoadInstr struct {
-	dst *Register
-	src Accessor // must be pointer
-}
-
-func NewLoadInstr(dst *Register, src Accessor) *LoadInstr {
-	return &LoadInstr{
-		dst: dst,
-		src: src,
-	}
-}
-func (i LoadInstr) ToLLVM() string {
-	return fmt.Sprintf("%s = load %s, %s", i.dst.ToLLVM(), i.dst.GetType().ToLLVM(), NewTyped(i.src).ToLLVM())
-}
-func (i LoadInstr) isInstruction() {}
 
 // ------------ bitcast ------------
 
 type BitcastInstr struct {
-	dst *Register
-	src Accessor
+	src *Value
+	dst Type
 }
 
-func NewBitcastInstr(dst *Register, src Accessor) *BitcastInstr {
-	return &BitcastInstr{
-		dst: dst,
-		src: src,
-	}
+func NewBitcastInstr(src *Value, dst Type) *BitcastInstr {
+	return &BitcastInstr{src: src, dst: dst}
 }
 func (i BitcastInstr) ToLLVM() string {
-	return fmt.Sprintf("%s = bitcast %s to %s", i.dst.ToLLVM(), NewTyped(i.src).ToLLVM(), i.dst.GetType().ToLLVM())
+	return fmt.Sprintf("bitcast %s to %s", i.src.TypedVal(), i.dst.ToLLVM())
 }
-func (i BitcastInstr) isInstruction() {}
-
-// ------------ icmp ------------
-
-type IcmpInstr struct {
-	dst  *Register
-	op   string
-	src1 Accessor
-	src2 Accessor
+func (i BitcastInstr) RetType() Type {
+	return i.dst
 }
-
-func NewIcmpInstr(dst *Register, op string, src1 Accessor, src2 Accessor) *IcmpInstr {
-	return &IcmpInstr{
-		dst:  dst,
-		op:   op,
-		src1: src1,
-		src2: src2,
-	}
-}
-func (i IcmpInstr) ToLLVM() string {
-	return fmt.Sprintf("%s = icmp %s %s %s, %s", i.dst.ToLLVM(), i.op, i.src1.GetType().ToLLVM(), i.src1.ToLLVM(), i.src2.ToLLVM())
-}
-func (i IcmpInstr) isInstruction() {}
 
 // ------------ binary operation ------------
 
 type BinOpInstr struct {
-	dst  *Register
-	op   string
-	src1 Accessor
-	src2 Accessor
+	// invariance: op1.type == op2.type
+	op  string
+	op1 *Value
+	op2 *Value
+	ty  Type
 }
 
-func NewBinOpInstr(dst *Register, op string, src1 Accessor, src2 Accessor) *BinOpInstr {
-	return &BinOpInstr{
-		dst:  dst,
-		op:   op,
-		src1: src1,
-		src2: src2,
-	}
+func NewBinOpInstr(op string, op1 *Value, op2 *Value) *BinOpInstr {
+	return &BinOpInstr{op: op, op1: op1, op2: op2, ty: op1.ty}
 }
 func (i BinOpInstr) ToLLVM() string {
-	return fmt.Sprintf("%s = %s %s %s, %s", i.dst.ToLLVM(), i.op, i.dst.GetType().ToLLVM(), i.src1.ToLLVM(), i.src2.ToLLVM())
+	return fmt.Sprintf(
+		"%s %s %s, %s",
+		i.op,
+		i.ty.ToLLVM(),
+		i.op1.Val(),
+		i.op2.Val(),
+	)
 }
-func (i BinOpInstr) isInstruction() {}
+func (i BinOpInstr) RetType() Type {
+	return i.ty
+}
+
+// ------------ icmp ------------
+
+type IcmpInstr struct {
+	// invariance: op1.type == op2.type
+	op  string
+	op1 *Value
+	op2 *Value
+	ty  Type
+}
+
+func NewIcmpInstr(op string, op1 *Value, op2 *Value) *IcmpInstr {
+	return &IcmpInstr{op: op, op1: op1, op2: op2, ty: op1.ty}
+}
+func (i IcmpInstr) ToLLVM() string {
+	return fmt.Sprintf("icmp %s %s %s, %s", i.op, i.ty.ToLLVM(), i.op1.Val(), i.op2.Val())
+}
+func (i IcmpInstr) RetType() Type {
+	return I1
+}
+
+// ------------ ret ------------
+
+type RetValInstr struct {
+	val *Value
+}
+
+func NewRetInstr(val *Value) *RetValInstr {
+	return &RetValInstr{val: val}
+}
+func (i RetValInstr) ToLLVM() string {
+	if i.val.Type() == VOID {
+		return "ret void"
+	} else {
+		return fmt.Sprintf("ret %s", i.val.TypedVal())
+	}
+
+}
+func (i *RetValInstr) RetType() Type {
+	return VOID
+}
+
+// ------------ br1 ------------
+
+type Br1Instr struct {
+	lb *Block
+}
+
+func NewBr1Instr(lb *Block) *Br1Instr {
+	return &Br1Instr{lb: lb}
+}
+func (i *Br1Instr) ToLLVM() string {
+	return fmt.Sprintf("br label %s", i.lb.ToLLVM())
+}
+func (i *Br1Instr) RetType() Type {
+	return VOID
+}
+
+// ------------ br2 ------------
+
+type Br2Instr struct {
+	cond *Value
+	lb1  *Block
+	lb2  *Block
+}
+
+func NewBr2Instr(cond *Value, lb1 *Block, lb2 *Block) *Br2Instr {
+	return &Br2Instr{cond: cond, lb1: lb1, lb2: lb2}
+}
+func (i *Br2Instr) ToLLVM() string {
+	return fmt.Sprintf("br %s, label %s, label %s", i.cond.TypedVal(), i.lb1.ToLLVM(), i.lb2.ToLLVM())
+}
+func (i *Br2Instr) RetType() Type {
+	return VOID
+}
+
+// ------------ getelementptr ------------
+
+type GetElementPtrInstr struct {
+	src    *Value // src.type must be pointer
+	offset int
+	ty     Type
+}
+
+func NewGetElementPtrInstr(src *Value, offset int) *GetElementPtrInstr {
+	innerTy := src.Type().(*Ptr).Deref()
+	var ty Type
+	switch innerTy := innerTy.(type) {
+	case *StructType:
+		ty = innerTy.fields[offset]
+	case *ArrayType:
+		ty = innerTy.ty
+	default:
+		panic("not a compound type")
+	}
+
+	return &GetElementPtrInstr{
+		src:    src, // must be struct pointer
+		offset: offset,
+		ty:     ty,
+	}
+}
+func (i *GetElementPtrInstr) ToLLVM() string {
+	return fmt.Sprintf(
+		"getelementptr %s, %s, %s, %s",
+		i.src.Type().(*Ptr).Deref().ToLLVM(),
+		i.src.TypedVal(),
+		I32_ZERO.TypedVal(),
+		I32.Const(i.offset).TypedVal(),
+	)
+}
+func (i *GetElementPtrInstr) RetType() Type {
+	return i.ty
+}

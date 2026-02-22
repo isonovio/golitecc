@@ -1,8 +1,8 @@
 package st
 
 import (
-	"bytes"
 	"fmt"
+	"strings"
 )
 
 type SymbolTable interface {
@@ -27,7 +27,7 @@ type GlobalTable struct {
 }
 
 func (t *GlobalTable) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	for _, entry := range t.vars {
 		out.WriteString(entry.String() + "\n")
 	}
@@ -110,7 +110,7 @@ func NewLocalTable(parent SymbolTable) *LocalTable {
 	}
 }
 func (t *LocalTable) String() string {
-	var out bytes.Buffer
+	var out strings.Builder
 	for _, entry := range t.vars {
 		out.WriteString("    " + entry.String() + "\n")
 	}
