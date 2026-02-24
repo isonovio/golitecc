@@ -1,5 +1,7 @@
 package arm
 
+import "strings"
+
 // Register AArch64 Registers
 //
 //	 _______________________________________________________
@@ -53,7 +55,9 @@ package arm
 type Register string
 
 const (
-	XZR = "XZR" //GLOBAL '0' register.  Always read as 0 and ignore writes  https://developer.arm.com/documentation/102374/0103/Registers-in-AArch64---other-registers
+	// XZR 64 bit Global '0'; ignore writes.  https://developer.arm.com/documentation/102374/0103/Registers-in-AArch64---other-registers
+	XZR = "xzr"
+	X0  = "x0"
 	X1  = "x1"
 	X2  = "x2"
 	X3  = "x3"
@@ -69,7 +73,9 @@ const (
 	X13 = "x13"
 	X14 = "x14"
 	X15 = "x15"
+	// X16 Temporary Register.  --DO NOT USE--
 	X16 = "x16"
+	// X17 Temporary Register.  --DO NOT USE--
 	X17 = "x17"
 	X18 = "x18"
 	X19 = "x19"
@@ -82,7 +88,30 @@ const (
 	X26 = "x26"
 	X27 = "x27"
 	X28 = "x28"
+	// X29 FramePointer.  --DO NOT USE--
 	X29 = "x29"
+	// X30 LinkRegister.  --DO NOT WRITE--
 	X30 = "x30"
-	X31 = "x31"
+	// SP Stack Pointer
+	SP = "sp"
+	// PC Program Counter
+	PC = "pc"
 )
+
+func (r Register) String() string {
+	return string(r)
+}
+
+func IsRegister(op string) bool {
+	op = strings.ToLower(op)
+	switch op {
+	case XZR,
+		X0, X1, X2, X3, X4, X5, X6, X7, X8, X9,
+		X10, X11, X12, X13, X14, X15,
+		X16, X17, X18, X19, X20, X21, X22, X23, X24, X25, X26, X27, X28, X29, X30,
+		SP, PC:
+		return true
+	default:
+		return false
+	}
+}
