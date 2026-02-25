@@ -271,24 +271,19 @@ func TestRegister_Physical(t *testing.T) {
 
 func TestRegister_AllMethods(t *testing.T) {
 	// Integration test: create a register and verify all getter methods
-	name := "%_integration_test"
-	start := 42
-	end := 100
-	physical := arm.X5
+	r := NewRegister("%_integration_test", 42, 100, arm.X5)
 
-	r := NewRegister(name, start, end, physical)
-
-	if r.Name() != name {
-		t.Errorf("Name() = %v, want %v", r.Name(), name)
+	if r.Name() != "%_integration_test" {
+		t.Errorf("Name() = %v, want %v", r.Name(), "%_integration_test")
 	}
-	if r.Start() != start {
-		t.Errorf("Start() = %v, want %v", r.Start(), start)
+	if r.Start() != 42 {
+		t.Errorf("Start() = %v, want %v", r.Start(), 42)
 	}
-	if r.End() != end {
-		t.Errorf("End() = %v, want %v", r.End(), end)
+	if r.End() != 100 {
+		t.Errorf("End() = %v, want %v", r.End(), 100)
 	}
-	if r.Physical() != physical {
-		t.Errorf("Physical() = %v, want %v", r.Physical(), physical)
+	if r.Physical() != arm.X5 {
+		t.Errorf("Physical() = %v, want %v", r.Physical(), arm.X5)
 	}
 
 	expectedString := `*liveness.Register{name: "%_integration_test", start/end: (42, 100), physical: "x5"}`
@@ -296,4 +291,3 @@ func TestRegister_AllMethods(t *testing.T) {
 		t.Errorf("String() = %v, want %v", r.String(), expectedString)
 	}
 }
-

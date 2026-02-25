@@ -29,3 +29,15 @@ func HasErrors(errs []*CompilerError) bool {
 	}
 	return false
 }
+func (err *CompilerError) Line() int {
+	return err.line
+}
+func (err *CompilerError) Col() int {
+	return err.col
+}
+func (err *CompilerError) Msg() string {
+	return err.msg
+}
+func (err *CompilerError) Phase() CompilerPhase {
+	return err.phase
+}

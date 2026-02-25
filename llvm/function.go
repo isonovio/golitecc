@@ -2,6 +2,8 @@ package llvm
 
 import (
 	"fmt"
+	"golite/arm"
+	"golite/liveness"
 	"strings"
 )
 
@@ -10,6 +12,13 @@ type Function interface {
 	GetReturnType() Type
 	FormatArgs() string
 }
+
+var RETURN_VAR = "_retval"
+
+var CMALLOC = NewExternFunc("malloc", &Ptr{I8}, []Type{I32}, false)
+var CFREE = NewExternFunc("free", VOID, []Type{&Ptr{I8}}, false)
+var CPRINTF = NewExternFunc("printf", I32, []Type{&Ptr{I8}}, true)
+var CSCANF = NewExternFunc("scanf", I32, []Type{&Ptr{I8}}, true)
 
 // ------------ function: internal ------------
 
@@ -21,9 +30,9 @@ type InternFunc struct {
 	blocks    []*Block
 
 	registerCnt int
+	livens      *liveness.DeletionStack
+	instruction []*arm.Instruction
 }
-
-var RETURN_VAR = "_retval"
 
 func NewInterFunc(id string, retTy Type) *InternFunc {
 	return &InternFunc{
@@ -192,11 +201,6 @@ func (f *ExternFunc) FormatArgs() string {
 	}
 	return strings.Join(params, ", ")
 }
-
-var CMALLOC = NewExternFunc("malloc", &Ptr{I8}, []Type{I32}, false)
-var CFREE = NewExternFunc("free", VOID, []Type{&Ptr{I8}}, false)
-var CPRINTF = NewExternFunc("printf", I32, []Type{&Ptr{I8}}, true)
-var CSCANF = NewExternFunc("scanf", I32, []Type{&Ptr{I8}}, true)
 
 // ------------ clause: declare function ------------
 

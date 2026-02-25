@@ -1,3 +1,5 @@
 package llvm
 
-func (fn *InternFunc) LinearizeCode()
+func (fn *InternFunc) LinearizeCode() {
+	panic("not implemented")
+}

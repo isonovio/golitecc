@@ -1,3 +1,5 @@
 package llvm
 
-func (fn *InternFunc) ToSSA()
+func (fn *InternFunc) ToSSA() {
+	panic("not implemented")
+}

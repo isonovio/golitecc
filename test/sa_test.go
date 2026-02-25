@@ -102,32 +102,33 @@ func testSingleSAFile(t *testing.T, tc saTestCase) {
 
 	// Run the compiler
 	args := &compiler.Args{
-		InputSourcePath: tc.goliteFile,
-		ShowTokens:      false,
-		ShowAST:         false,
-		ShowNames:       false,
-		TargetTriplet:   "",
+		InputSourcePath:     tc.goliteFile,
+		ShowTokens:          false,
+		ShowAST:             false,
+		ShowNames:           false,
+		TargetTriple:        "",
+		InputSourceFilename: tc.goliteFile,
 	}
 
-	phase, compilerErrors := compiler.Exec(args)
+	Phase, compilerErrors := compiler.Exec(args)
 
-	// Filter to only semantic analysis phase errors
+	// Filter to only semantic analysis Phase errors
 	saErrors := filterToSAPhase(compilerErrors)
 
 	// Compare errors
 	if err := compareErrors(expectedErrors, saErrors); err != nil {
 		//TODO: Need to check this out.
-		t.Logf("Error mismatch in %s (phase: %s):\n%v\nExpected %d errors, got %d errors",
-			tc.goliteFile, context.CompilerPhaseString(phase), err, len(expectedErrors), len(saErrors))
+		t.Logf("Error mismatch in %s (Phase: %s):\n%v\nExpected %d errors, got %d errors",
+			tc.goliteFile, context.CompilerPhaseString(Phase), err, len(expectedErrors), len(saErrors))
 		t.Logf("Expected errors:\n%s", expectedContent)
 		t.Logf("Compiler errors:")
 		for _, e := range saErrors {
-			t.Logf("  <%d,%d> %s", e.Line, e.Column, e.Msg)
+			t.Logf("  <%d,%d> %s", e.Line(), e.Col(), e.Msg())
 		}
 	}
 }
 
-// filterToSAPhase filters compiler errors to only semantic analysis phases
+// filterToSAPhase filters compiler errors to only semantic analysis Phase()s
 func filterToSAPhase(errors []*context.CompilerError) []*context.CompilerError {
 	saPhases := map[context.CompilerPhase]bool{
 		context.SYMBOL_RESOLVER: true,
@@ -138,7 +139,7 @@ func filterToSAPhase(errors []*context.CompilerError) []*context.CompilerError {
 
 	var filtered []*context.CompilerError
 	for _, e := range errors {
-		if saPhases[e.Phase] {
+		if saPhases[e.Phase()] {
 			filtered = append(filtered, e)
 		}
 	}
@@ -147,19 +148,19 @@ func filterToSAPhase(errors []*context.CompilerError) []*context.CompilerError {
 
 // parsedError represents a parsed error from expected output
 type parsedError struct {
-	line      int
-	column    int
+	Line      int
+	Col       int
 	errorType string
 }
 
 // parseExpectedErrors parses expected output format:
 // "semantic error(3:9): redeclaration of variable (a). Other declaration at (4,1)"
-// Extracts: line, column, and error type (everything up to first ":")
+// Extracts: Line(), Col(), and error type (everything up to first ":")
 func parseExpectedErrors(content string) []parsedError {
 	var errors []parsedError
 
-	// Regex to match: "semantic error(line:column): message"
-	// We want to extract line, column, and error type
+	// Regex to match: "semantic error(Line():Col()): message"
+	// We want to extract Line(), Col(), and error type
 	re := regexp.MustCompile(`semantic error\((\d+):(\d+)\):\s*([^.\n]+)`)
 
 	for _, line := range strings.Split(content, "\n") {
@@ -170,14 +171,14 @@ func parseExpectedErrors(content string) []parsedError {
 
 		matches := re.FindStringSubmatch(line)
 		if len(matches) >= 4 {
-			var lineNum, colNum int
-			_, _ = fmt.Sscanf(matches[1], "%d", &lineNum)
+			var LineNum, colNum int
+			_, _ = fmt.Sscanf(matches[1], "%d", &LineNum)
 			_, _ = fmt.Sscanf(matches[2], "%d", &colNum)
 			errorType := strings.TrimSpace(matches[3])
 
 			errors = append(errors, parsedError{
-				line:      lineNum,
-				column:    colNum,
+				Line:      LineNum,
+				Col:       colNum,
 				errorType: errorType,
 			})
 		}
@@ -187,8 +188,8 @@ func parseExpectedErrors(content string) []parsedError {
 }
 
 // compareErrors compares expected and actual errors
-// Checks: line number, column number, and error type text match
-// Uses fuzzy matching for location format (handles both "line:col" and "<line,col>" formats)
+// Checks: Line() number, Col() number, and error type text match
+// Uses fuzzy matching for location format (handles both "Line():col" and "<Line(),col>" formats)
 func compareErrors(expected []parsedError, actual []*context.CompilerError) error {
 	if len(expected) != len(actual) {
 		return fmt.Errorf("error count mismatch: expected %d, got %d", len(expected), len(actual))
@@ -198,25 +199,25 @@ func compareErrors(expected []parsedError, actual []*context.CompilerError) erro
 		exp := expected[i]
 		act := actual[i]
 
-		// Check line and column match exactly with fuzzy location format matching
-		if !fuzzyLocationMatch(exp.line, exp.column, act.Line, act.Column) {
+		// Check Line() and Col() match exactly with fuzzy location format matching
+		if !fuzzyLocationMatch(exp.Line, exp.Col, act.Line(), act.Col()) {
 			return fmt.Errorf("error %d location mismatch: expected (%d:%d), got (%d:%d)",
-				i, exp.line, exp.column, act.Line, act.Column)
+				i, exp.Line, exp.Col, act.Line(), act.Col())
 		}
 
 		// Check that error type is in the actual message
 		// This allows for flexibility in the exact wording
-		if !strings.Contains(strings.ToLower(act.Msg), strings.ToLower(exp.errorType)) {
+		if !strings.Contains(strings.ToLower(act.Msg()), strings.ToLower(exp.errorType)) {
 			return fmt.Errorf("error %d type mismatch: expected '%s', got '%s'",
-				i, exp.errorType, act.Msg)
+				i, exp.errorType, act.Msg())
 		}
 	}
 
 	return nil
 }
 
-// fuzzyLocationMatch compares line and column numbers, allowing for format variations
+// fuzzyLocationMatch compares Line() and Col() numbers, allowing for format variations
 // (e.g., "24:1" vs "<24,1>", "(24:1)", etc.)
-func fuzzyLocationMatch(expLine, expCol, actLine, actCol int) bool {
+func fuzzyLocationMatch(expLine int, expCol int, actLine int, actCol int) bool {
 	return expLine == actLine && expCol == actCol
 }
