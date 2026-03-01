@@ -1,3 +1,3 @@
 package llvm
 
-func (fn *InternFunc) ToArm()
+func (fn *InternFunc) ToArm() {}

@@ -115,13 +115,21 @@ func (n *PrintStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 }
 
 func (n *ReadStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
-	fmtStrReg := fn.NewRegister(llvm.NewPtrType(llvm.I8))
+	// scan into global variable
 	getelementptr := llvm.NewGetElementPtrInstr(p.ScanFmtStr, 0)
+	fmtStrReg := fn.NewRegister(llvm.NewPtrType(llvm.I8))
 	b.AddInstr(llvm.NewAssignInstr(fmtStrReg, getelementptr))
 
-	lval := n.lval.ResolveLVal(st, p, fn, b)
+	// load global variable into register
+	b.AddInstr(llvm.NewCallInstr(llvm.CSCANF, []*llvm.Value{fmtStrReg, p.ScanAddr}))
+	load := llvm.NewLoadInstr(p.ScanAddr)
+	scanReg := fn.NewRegister(llvm.I64)
+	b.AddInstr(llvm.NewAssignInstr(scanReg, load))
 
-	b.AddInstr(llvm.NewCallInstr(llvm.CSCANF, []*llvm.Value{fmtStrReg, lval}))
+	// restore register into lvalue
+	lval := n.lval.ResolveLVal(st, p, fn, b)
+	b.AddInstr(llvm.NewStoreInstr(scanReg, lval))
+
 	return b
 }
 

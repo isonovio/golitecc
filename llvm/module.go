@@ -17,6 +17,7 @@ type Module struct {
 
 	// internal
 	ScanFmtStr *Value
+	ScanAddr   *Value
 }
 
 func NewModule(sourceFilename string, targetTriple string) *Module {
@@ -29,9 +30,11 @@ func NewModule(sourceFilename string, targetTriple string) *Module {
 		InternFuncs:    make(map[string]*InternFunc),
 		ExternFuncs:    make(map[string]*ExternFunc),
 		ScanFmtStr:     nil,
+		ScanAddr:       nil,
 	}
 
 	p.ScanFmtStr = p.AddStaticStr("%d")
+	p.ScanAddr = p.AddGlobalVar(".scan", I64)
 	p.AddExternFunc(CMALLOC)
 	p.AddExternFunc(CFREE)
 	p.AddExternFunc(CPRINTF)
@@ -52,11 +55,12 @@ func (m *Module) GetStructType(id string) *StructType {
 	m.Structs[id] = ty
 	return ty
 }
-func (m *Module) AddGlobalVar(id string, ty Type) {
+func (m *Module) AddGlobalVar(id string, ty Type) *Value {
 	val := fmt.Sprintf("@%s", id)
 	ptrTy := NewPtrType(ty)
 	v := NewValue(ptrTy, val)
 	m.GlobalVars[id] = v
+	return v
 }
 func (m *Module) AddStaticStr(str string) *Value {
 	id := len(m.StaticStrs)

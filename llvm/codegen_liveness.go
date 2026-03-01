@@ -2,7 +2,7 @@ package llvm
 
 import "golite/arm"
 
-func (fn *InternFunc) ComputeLiveness()
+func (fn *InternFunc) ComputeLiveness() {}
 
 type Register struct {
 	name        string
