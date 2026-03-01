@@ -32,7 +32,7 @@ func (fn *InternFunc) LinearizeBlocks() {
 	visited := make([]bool, n)
 	visited[0] = true
 	order := make([]*Block, n)
-	start := fn.blocks[0]
+	start := fn.GetEntryBlock()
 	stack := []frame{{b: start, i: len(start.children) - 1}}
 
 	for len(stack) > 0 {

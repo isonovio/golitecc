@@ -14,11 +14,12 @@ type Function interface {
 // ------------ function: internal ------------
 
 type InternFunc struct {
-	id        string
-	retTy     Type
-	args      []*Value
-	localVars map[string]*Value // duplicates params
-	blocks    []*Block
+	id         string
+	retTy      Type
+	args       []*Value
+	localVars  map[string]*Value // duplicates params
+	blocks     []*Block
+	entryBlock *Block
 
 	registerCnt int
 }
@@ -26,14 +27,18 @@ type InternFunc struct {
 var RETURN_VAR = "_retval"
 
 func NewInterFunc(id string, retTy Type) *InternFunc {
-	return &InternFunc{
+	fn := &InternFunc{
 		id:          id,
 		retTy:       retTy,
 		args:        make([]*Value, 0),
 		localVars:   make(map[string]*Value),
 		blocks:      make([]*Block, 0),
+		entryBlock:  nil,
 		registerCnt: 0,
 	}
+	entryBlock := fn.NewBlock([]*Block{})
+	fn.entryBlock = entryBlock
+	return fn
 }
 func (f *InternFunc) ToLLVM() string {
 	return fmt.Sprintf("@%s", f.id)
@@ -57,6 +62,9 @@ func (f *InternFunc) NewBlock(parents []*Block) *Block {
 	id := len(f.blocks)
 	f.blocks = append(f.blocks, NewBlock(id, parents))
 	return f.blocks[id]
+}
+func (f *InternFunc) GetEntryBlock() *Block {
+	return f.entryBlock
 }
 func (f *InternFunc) AddParam(id string, ty Type) (*Value, *Value) {
 	argName := fmt.Sprintf("%%.%s", id)
