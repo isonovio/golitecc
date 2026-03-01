@@ -78,6 +78,9 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 
 	AST_LOWERER := ir.NewAstLowerer(args.InputSourceFilename, args.TargetTriple, st)
 	llvmProgram := AST_LOWERER.Exec(ast)
+
+	llvmProgram.Process()
+
 	SaveToFile(llvmProgram.OutputFilename(), llvmProgram.ToLLVM())
 
 	return context.LLVM, nil
