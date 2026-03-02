@@ -1,0 +1,8 @@
+func main() {
+    for (true) {
+        if (true) {}
+    }
+    if (true) {
+        for (true) {}
+    }
+}

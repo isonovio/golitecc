@@ -23,11 +23,12 @@ var CSCANF = NewExternFunc("scanf", I32, []Type{&Ptr{I8}}, true)
 // ------------ function: internal ------------
 
 type InternFunc struct {
-	id        string
-	retTy     Type
-	args      []*Value
-	localVars map[string]*Value // duplicates params
-	blocks    []*Block
+	id         string
+	retTy      Type
+	args       []*Value
+	localVars  map[string]*Value // duplicates params
+	blocks     []*Block
+	entryBlock *Block
 
 	registerCnt int
 	livens      *liveness.DeletionStack
@@ -35,14 +36,18 @@ type InternFunc struct {
 }
 
 func NewInterFunc(id string, retTy Type) *InternFunc {
-	return &InternFunc{
+	fn := &InternFunc{
 		id:          id,
 		retTy:       retTy,
 		args:        make([]*Value, 0),
 		localVars:   make(map[string]*Value),
 		blocks:      make([]*Block, 0),
+		entryBlock:  nil,
 		registerCnt: 0,
 	}
+	entryBlock := fn.NewBlock()
+	fn.entryBlock = entryBlock
+	return fn
 }
 func (f *InternFunc) ToLLVM() string {
 	return fmt.Sprintf("@%s", f.id)
@@ -62,10 +67,13 @@ func (f *InternFunc) NewRegister(ty Type) *Value {
 	val := fmt.Sprintf("%%.r%d", f.registerCnt)
 	return NewValue(ty, val)
 }
-func (f *InternFunc) NewBlock(parents []*Block) *Block {
+func (f *InternFunc) NewBlock() *Block {
 	id := len(f.blocks)
-	f.blocks = append(f.blocks, NewBlock(id, parents))
+	f.blocks = append(f.blocks, NewBlock(id))
 	return f.blocks[id]
+}
+func (f *InternFunc) GetEntryBlock() *Block {
+	return f.entryBlock
 }
 func (f *InternFunc) AddParam(id string, ty Type) (*Value, *Value) {
 	argName := fmt.Sprintf("%%.%s", id)
@@ -127,17 +135,20 @@ func (d *DefFunc) ToLLVM() string {
 // ------------ block ------------
 
 type Block struct {
-	id       int
-	instrs   []Instruction
-	parents  []*Block
-	children []*Block
+	id         int
+	instrs     []Instruction
+	terminator Instruction
+	parents    []*Block
+	children   []*Block
 }
 
-func NewBlock(id int, parents []*Block) *Block {
+func NewBlock(id int) *Block {
 	return &Block{
-		id:       id,
-		parents:  parents,
-		children: make([]*Block, 0),
+		id:         id,
+		instrs:     []Instruction{},
+		terminator: nil,
+		parents:    []*Block{},
+		children:   []*Block{},
 	}
 }
 func (b *Block) ToLLVM() string {
@@ -149,8 +160,15 @@ func (b *Block) ToLabel() string {
 func (b *Block) AddInstr(i Instruction) {
 	b.instrs = append(b.instrs, i)
 }
+func (b *Block) SetTerminator(i Instruction) {
+	if b.terminator != nil {
+		panic("block already has terminator")
+	}
+	b.terminator = i
+}
 func (b *Block) AddChild(child *Block) {
 	b.children = append(b.children, child)
+	child.parents = append(child.parents, b)
 }
 
 // ------------ clause: define block ------------
@@ -161,9 +179,14 @@ type DefBlock struct {
 
 func (d *DefBlock) ToLLVM() string {
 	var b strings.Builder
-	b.WriteString(fmt.Sprintf("  %s:\n", d.b.ToLabel()))
+	fmt.Fprintf(&b, "  %s:\n", d.b.ToLabel())
 	for _, instr := range d.b.instrs {
-		b.WriteString(fmt.Sprintf("    %s\n", instr.ToLLVM()))
+		fmt.Fprintf(&b, "    %s\n", instr.ToLLVM())
+	}
+	if d.b.terminator == nil {
+		fmt.Fprintf(&b, "NOTERMINATOR\n")
+	} else {
+		fmt.Fprintf(&b, "    %s\n", d.b.terminator.ToLLVM())
 	}
 	return b.String()
 }

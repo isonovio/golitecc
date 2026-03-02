@@ -13,14 +13,17 @@ type LLVMProvider interface {
 // ------------ program ------------
 
 func (n *Program) ResolveLLVM(st st.SymbolTable, p *llvm.Module) {
-	for _, decl := range n.typeDefs {
-		decl.ResolveLLVM(st, p)
+	for _, def := range n.typeDefs {
+		def.ResolveLLVM(st, p)
 	}
 	for _, decl := range n.varDecls {
 		decl.ResolveLLVM(st, p)
 	}
-	for _, decl := range n.funcDefs {
-		decl.ResolveLLVM(st, p)
+	for _, def := range n.funcDefs {
+		def.ResolveLLVMDeclare(st, p)
+	}
+	for _, def := range n.funcDefs {
+		def.ResolveLLVMDefine(st, p)
 	}
 }
 
@@ -46,7 +49,7 @@ func (n *VarDecl) ResolveLLVM(st st.SymbolTable, p *llvm.Module) {
 	}
 }
 
-func (n *FuncDef) ResolveLLVM(st st.SymbolTable, p *llvm.Module) {
+func (n *FuncDef) ResolveLLVMDeclare(st st.SymbolTable, p *llvm.Module) {
 	entry, _ := st.GetFunc(n.id)
 	var retTy llvm.Type
 	if n.id == "main" {
@@ -56,7 +59,7 @@ func (n *FuncDef) ResolveLLVM(st st.SymbolTable, p *llvm.Module) {
 	}
 
 	fn := p.AddInterFunc(n.id, retTy)
-	b := fn.NewBlock(make([]*llvm.Block, 0))
+	b := fn.GetEntryBlock()
 
 	for _, arg := range n.args {
 		ty := entry.GetArgType(arg.id).ToLLVMType(p)
@@ -77,28 +80,40 @@ func (n *FuncDef) ResolveLLVM(st st.SymbolTable, p *llvm.Module) {
 		}
 	}
 
+}
+
+func (n *FuncDef) ResolveLLVMDefine(st st.SymbolTable, p *llvm.Module) {
+	fn := p.GetFunc(n.id).(*llvm.InternFunc)
+	b := fn.GetEntryBlock()
+
+	returns := false
 	for _, stmt := range n.stmts {
-		b = stmt.ResolveLLVM(st, p, fn, b)
+		b, returns = stmt.ResolveLLVM(st, p, fn, b)
+		if returns {
+			break
+		}
 	}
 
-	if n.id == "main" {
-		b.AddInstr(llvm.NewRetInstr(llvm.I64_ZERO))
-	} else {
-		defaultVal := retTy.Default()
-		b.AddInstr(llvm.NewRetInstr(defaultVal))
+	if !returns {
+		if n.id == "main" {
+			b.SetTerminator(llvm.NewRetInstr(llvm.I64_ZERO))
+		} else {
+			defaultVal := fn.GetReturnType().Default()
+			b.SetTerminator(llvm.NewRetInstr(defaultVal))
+		}
 	}
 }
 
 // ------------ statements ------------
 
-func (n *AssignStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
+func (n *AssignStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
 	lval := n.lval.ResolveLVal(st, p, fn, b)
 	rval := n.rval.ResolveRVal(st, p, fn, b)
 	b.AddInstr(llvm.NewStoreInstr(rval, lval))
-	return b
+	return b, false
 }
 
-func (n *PrintStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
+func (n *PrintStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
 	fmtStr := p.AddStaticStr(n.fmtStr)
 
 	fmtStrReg := fn.NewRegister(llvm.NewPtrType(llvm.I8))
@@ -111,86 +126,121 @@ func (n *PrintStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 		exprs[i+1] = expr.ResolveRVal(st, p, fn, b)
 	}
 	b.AddInstr(llvm.NewCallInstr(llvm.CPRINTF, exprs))
-	return b
+	return b, false
 }
 
-func (n *ReadStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
-	fmtStrReg := fn.NewRegister(llvm.NewPtrType(llvm.I8))
+func (n *ReadStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
+	// scan into global variable
 	getelementptr := llvm.NewGetElementPtrInstr(p.ScanFmtStr, 0)
+	fmtStrReg := fn.NewRegister(llvm.NewPtrType(llvm.I8))
 	b.AddInstr(llvm.NewAssignInstr(fmtStrReg, getelementptr))
 
-	lval := n.lval.ResolveLVal(st, p, fn, b)
+	// load global variable into register
+	b.AddInstr(llvm.NewCallInstr(llvm.CSCANF, []*llvm.Value{fmtStrReg, p.ScanAddr}))
+	load := llvm.NewLoadInstr(p.ScanAddr)
+	scanReg := fn.NewRegister(llvm.I64)
+	b.AddInstr(llvm.NewAssignInstr(scanReg, load))
 
-	b.AddInstr(llvm.NewCallInstr(llvm.CSCANF, []*llvm.Value{fmtStrReg, lval}))
-	return b
+	// restore register into lvalue
+	lval := n.lval.ResolveLVal(st, p, fn, b)
+	b.AddInstr(llvm.NewStoreInstr(scanReg, lval))
+
+	return b, false
 }
 
-func (n *DeleteStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
+func (n *DeleteStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
 	expr := n.expr.ResolveRVal(st, p, fn, b)
 
 	b.AddInstr(llvm.NewCallInstr(llvm.CFREE, []*llvm.Value{expr}))
-	return b
+	return b, false
 }
 
-func (n *CondStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
-	thenBlock := fn.NewBlock([]*llvm.Block{b})
+func (n *CondStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
+	thenBlock := fn.NewBlock()
 	b.AddChild(thenBlock)
-	elseBlock := fn.NewBlock([]*llvm.Block{b})
+	elseBlock := fn.NewBlock()
 	b.AddChild(elseBlock)
 	cond := n.cond.ResolveRVal(st, p, fn, b)
-	b.AddInstr(llvm.NewBr2Instr(cond, thenBlock, elseBlock))
+	b.SetTerminator(llvm.NewBr2Instr(cond, thenBlock, elseBlock))
 
+	thenReturns := false
 	for _, stmt := range n.brThen {
-		thenBlock = stmt.ResolveLLVM(st, p, fn, thenBlock)
+		thenBlock, thenReturns = stmt.ResolveLLVM(st, p, fn, thenBlock)
+		if thenReturns {
+			break
+		}
 	}
+	elseReturns := false
 	for _, stmt := range n.brElse {
-		elseBlock = stmt.ResolveLLVM(st, p, fn, elseBlock)
+		elseBlock, elseReturns = stmt.ResolveLLVM(st, p, fn, elseBlock)
+		if elseReturns {
+			break
+		}
 	}
 
-	nextBlock := fn.NewBlock([]*llvm.Block{thenBlock, elseBlock})
-	thenBlock.AddChild(nextBlock)
-	thenBlock.AddInstr(llvm.NewBr1Instr(nextBlock))
-	elseBlock.AddChild(nextBlock)
-	elseBlock.AddInstr(llvm.NewBr1Instr(nextBlock))
+	if thenReturns && elseReturns {
+		return nil, true
+	} else if thenReturns {
+		nextBlock := fn.NewBlock()
+		elseBlock.AddChild(nextBlock)
+		elseBlock.SetTerminator(llvm.NewBr1Instr(nextBlock))
+		return nextBlock, false
+	} else if elseReturns {
+		nextBlock := fn.NewBlock()
+		thenBlock.AddChild(nextBlock)
+		thenBlock.SetTerminator(llvm.NewBr1Instr(nextBlock))
+		return nextBlock, false
+	} else {
+		nextBlock := fn.NewBlock()
+		thenBlock.AddChild(nextBlock)
+		thenBlock.SetTerminator(llvm.NewBr1Instr(nextBlock))
+		elseBlock.AddChild(nextBlock)
+		elseBlock.SetTerminator(llvm.NewBr1Instr(nextBlock))
+		return nextBlock, false
+	}
 
-	return nextBlock
 }
 
-func (n *LoopStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
-	entryBlock := fn.NewBlock([]*llvm.Block{b})
+func (n *LoopStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
+	entryBlock := fn.NewBlock()
 	b.AddChild(entryBlock)
-	b.AddInstr(llvm.NewBr1Instr(entryBlock))
+	b.SetTerminator(llvm.NewBr1Instr(entryBlock))
 
-	loopBlock := fn.NewBlock([]*llvm.Block{entryBlock})
+	loopBlock := fn.NewBlock()
 	entryBlock.AddChild(loopBlock)
-	exitBlock := fn.NewBlock([]*llvm.Block{entryBlock})
+	exitBlock := fn.NewBlock()
 	entryBlock.AddChild(exitBlock)
 	cond := n.cond.ResolveRVal(st, p, fn, entryBlock)
-	entryBlock.AddInstr(llvm.NewBr2Instr(cond, loopBlock, exitBlock))
+	entryBlock.SetTerminator(llvm.NewBr2Instr(cond, loopBlock, exitBlock))
 
+	loopReturns := false
 	for _, stmt := range n.body {
-		loopBlock = stmt.ResolveLLVM(st, p, fn, loopBlock)
+		loopBlock, loopReturns = stmt.ResolveLLVM(st, p, fn, loopBlock)
+		if loopReturns {
+			break
+		}
+	}
+	if !loopReturns {
+		loopBlock.AddChild(entryBlock)
+		loopBlock.SetTerminator(llvm.NewBr1Instr(entryBlock))
 	}
 
-	loopBlock.AddChild(entryBlock)
-	loopBlock.AddInstr(llvm.NewBr1Instr(entryBlock))
-
-	return exitBlock
+	return exitBlock, false
 }
 
-func (n *ReturnStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
+func (n *ReturnStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
 	if n.expr == nil {
-		b.AddInstr(llvm.NewRetInstr(llvm.VOID_VAL))
+		b.SetTerminator(llvm.NewRetInstr(llvm.VOID_VAL))
 	} else {
 		val := n.expr.ResolveRVal(st, p, fn, b)
-		b.AddInstr(llvm.NewRetInstr(val))
+		b.SetTerminator(llvm.NewRetInstr(val))
 	}
-	return b
+	return nil, true
 }
 
-func (n *InvocStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block {
+func (n *InvocStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
 	n.expr.ResolveRVal(st, p, fn, b)
-	return b
+	return b, false
 }
 
 // ------------ expressions ------------

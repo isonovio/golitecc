@@ -19,7 +19,8 @@ type Statement interface {
 	// returns whether the statement shortcuts the scope
 	ResolveReturns() bool
 	// return the block to be used by the next instruction
-	ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Block
+	// return whether the block returns; if returns, the block is nil
+	ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool)
 }
 
 // ------------ AssignStmt ------------

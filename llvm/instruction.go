@@ -8,6 +8,13 @@ import (
 type Instruction interface {
 	Clause
 	RetType() Type
+
+	// ToSSA
+	// returns the updated instruction and a boolean
+	// if the boolean is false, the instruction is deleted
+	// dst: the place the result of the instruction is stored
+	// vars: result of dataflow analysis
+	ResolveSSA(dst *Value, vars VarMap) (Instruction, bool)
 }
 
 // ------------ assignment ------------
@@ -41,10 +48,10 @@ type AllocaInstr struct {
 func NewAllocaInstr(ty Type) *AllocaInstr {
 	return &AllocaInstr{ty: ty}
 }
-func (i AllocaInstr) ToLLVM() string {
+func (i *AllocaInstr) ToLLVM() string {
 	return fmt.Sprintf("alloca %s", i.ty.ToLLVM())
 }
-func (i AllocaInstr) RetType() Type {
+func (i *AllocaInstr) RetType() Type {
 	return NewPtrType(i.ty)
 }
 
@@ -57,10 +64,10 @@ type LoadInstr struct {
 func NewLoadInstr(src *Value) *LoadInstr {
 	return &LoadInstr{src: src}
 }
-func (i LoadInstr) ToLLVM() string {
+func (i *LoadInstr) ToLLVM() string {
 	return fmt.Sprintf("load %s, %s", i.RetType().ToLLVM(), i.src.TypedVal())
 }
-func (i LoadInstr) RetType() Type {
+func (i *LoadInstr) RetType() Type {
 	return i.src.Type().(*Ptr).Deref()
 }
 
@@ -122,10 +129,10 @@ type BitcastInstr struct {
 func NewBitcastInstr(src *Value, dst Type) *BitcastInstr {
 	return &BitcastInstr{src: src, dst: dst}
 }
-func (i BitcastInstr) ToLLVM() string {
+func (i *BitcastInstr) ToLLVM() string {
 	return fmt.Sprintf("bitcast %s to %s", i.src.TypedVal(), i.dst.ToLLVM())
 }
-func (i BitcastInstr) RetType() Type {
+func (i *BitcastInstr) RetType() Type {
 	return i.dst
 }
 
@@ -142,7 +149,7 @@ type BinOpInstr struct {
 func NewBinOpInstr(op string, op1 *Value, op2 *Value) *BinOpInstr {
 	return &BinOpInstr{op: op, op1: op1, op2: op2, ty: op1.ty}
 }
-func (i BinOpInstr) ToLLVM() string {
+func (i *BinOpInstr) ToLLVM() string {
 	return fmt.Sprintf(
 		"%s %s %s, %s",
 		i.op,
@@ -151,7 +158,7 @@ func (i BinOpInstr) ToLLVM() string {
 		i.op2.Val(),
 	)
 }
-func (i BinOpInstr) RetType() Type {
+func (i *BinOpInstr) RetType() Type {
 	return i.ty
 }
 
@@ -168,23 +175,23 @@ type IcmpInstr struct {
 func NewIcmpInstr(op string, op1 *Value, op2 *Value) *IcmpInstr {
 	return &IcmpInstr{op: op, op1: op1, op2: op2, ty: op1.ty}
 }
-func (i IcmpInstr) ToLLVM() string {
+func (i *IcmpInstr) ToLLVM() string {
 	return fmt.Sprintf("icmp %s %s %s, %s", i.op, i.ty.ToLLVM(), i.op1.Val(), i.op2.Val())
 }
-func (i IcmpInstr) RetType() Type {
+func (i *IcmpInstr) RetType() Type {
 	return I1
 }
 
 // ------------ ret ------------
 
-type RetValInstr struct {
+type RetInstr struct {
 	val *Value
 }
 
-func NewRetInstr(val *Value) *RetValInstr {
-	return &RetValInstr{val: val}
+func NewRetInstr(val *Value) *RetInstr {
+	return &RetInstr{val: val}
 }
-func (i RetValInstr) ToLLVM() string {
+func (i *RetInstr) ToLLVM() string {
 	if i.val.Type() == VOID {
 		return "ret void"
 	} else {
@@ -192,7 +199,7 @@ func (i RetValInstr) ToLLVM() string {
 	}
 
 }
-func (i *RetValInstr) RetType() Type {
+func (i *RetInstr) RetType() Type {
 	return VOID
 }
 
@@ -267,4 +274,64 @@ func (i *GetElementPtrInstr) ToLLVM() string {
 }
 func (i *GetElementPtrInstr) RetType() Type {
 	return i.ty
+}
+
+// ------------ phi ------------
+
+type PhiInstr struct {
+	phi Phi // length must be > 0
+}
+
+func NewPhiInstr(phi Phi) *PhiInstr {
+	if len(phi) == 0 {
+		panic("phi must have at least one value")
+	}
+	return &PhiInstr{phi: phi}
+}
+func (i *PhiInstr) ToLLVM() string {
+	labels := []string{}
+	for b, v := range i.phi {
+		str := fmt.Sprintf("[%s, %s]", v.Val(), b.ToLLVM())
+		labels = append(labels, str)
+	}
+	labelsStr := strings.Join(labels, ", ")
+
+	return fmt.Sprintf("phi %s %s", i.RetType().ToLLVM(), labelsStr)
+}
+func (i *PhiInstr) RetType() Type {
+	return phiType(i.phi)
+}
+
+type Phi map[*Block]*Value
+
+// if all values are the same, return theSameValue, true
+// otherwise, return false
+// assumes that phi is not empty
+func phiAllSame(phi Phi) (*Value, bool) {
+	var first *Value
+	hasFirst := false
+
+	for _, v := range phi {
+		if !hasFirst {
+			first = v
+			hasFirst = true
+			continue
+		}
+		if v != first {
+			return nil, false
+		}
+	}
+	if hasFirst {
+		return first, true
+	}
+	panic("phi is empty")
+}
+
+// returns the type of values in a phi
+// assumes that phi is not empty
+func phiType(phi Phi) Type {
+	for _, v := range phi {
+		return v.ty
+	}
+	panic("phi is empty")
 }
