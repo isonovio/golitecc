@@ -1,23 +1,34 @@
 package liveness
 
 import (
+	"golite/arm"
 	"slices"
 )
 
 // DeletionStack
 // A sorted stack of registers assignments.
 type DeletionStack struct {
+	availableRegisters []arm.Register
+
 	livenessDeletionStack []*Register
 
-	sorted bool
+	stackPointer arm.Register
+	sorted       bool
 }
 
 // NewDeletionStack
 //
 //	Builds a new DeletionStack.
 func NewDeletionStack() *DeletionStack {
+	var avail []arm.Register
+	avail = append(avail, arm.XZR,
+		arm.X0, arm.X1, arm.X2, arm.X3, arm.X4, arm.X5, arm.X6, arm.X7, arm.X9,
+		arm.X10, arm.X11, arm.X12, arm.X13, arm.X14, arm.X15, arm.X19, arm.X20, arm.X21, arm.X22,
+		arm.X23, arm.X24, arm.X25, arm.X26, arm.X27, arm.X28)
 	return &DeletionStack{
 		livenessDeletionStack: make([]*Register, 0),
+		availableRegisters:    avail,
+		stackPointer:          arm.SP,
 		sorted:                false,
 	}
 }

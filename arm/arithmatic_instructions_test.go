@@ -17,28 +17,28 @@ func TestAddInstruction(t *testing.T) {
 			destination: X0,
 			op1:         "x1",
 			op2:         "x2",
-			wantOutput:  "ADD x0, x1, x2\t\t\t; x0 = x1 + x2",
+			wantOutput:  "ADD x0, x1, x2\t\t\t@ x0 = x1 + x2",
 		},
 		{
 			name:        "register + literal",
 			destination: X1,
 			op1:         "x2",
 			op2:         "42",
-			wantOutput:  "ADD x1, x2, #42\t\t\t; x1 = x2 + #42",
+			wantOutput:  "ADD x1, x2, #42\t\t\t@ x1 = x2 + #42",
 		},
 		{
 			name:        "literal + register",
 			destination: X3,
 			op1:         "100",
 			op2:         "x4",
-			wantOutput:  "ADD x3, #100, x4\t\t\t; x3 = #100 + x4",
+			wantOutput:  "ADD x3, #100, x4\t\t\t@ x3 = #100 + x4",
 		},
 		{
 			name:        "literal + literal",
 			destination: X5,
 			op1:         "10",
 			op2:         "20",
-			wantOutput:  "ADD x5, #10, #20\t\t\t; x5 = #10 + #20",
+			wantOutput:  "ADD x5, #10, #20\t\t\t@ x5 = #10 + #20",
 		},
 	}
 
@@ -69,7 +69,7 @@ func TestAddInstructionDetailed(t *testing.T) {
 			op2:         "x2",
 			llvmOp1:     "%_r1",
 			llvmOp2:     "%_r2",
-			wantOutput:  "ADD x0, x1, x2\t\t\t; x0 = x1 + x2",
+			wantOutput:  "ADD x0, x1, x2\t\t\t@ x0 = x1 + x2",
 		},
 		{
 			name:        "LLVM register and literal",
@@ -78,7 +78,7 @@ func TestAddInstructionDetailed(t *testing.T) {
 			op2:         "5",
 			llvmOp1:     "%_r4",
 			llvmOp2:     "5",
-			wantOutput:  "ADD x3, x4, #5\t\t\t; x3 = x4 + #5",
+			wantOutput:  "ADD x3, x4, #5\t\t\t@ x3 = x4 + #5",
 		},
 	}
 
@@ -105,28 +105,28 @@ func TestSubInstruction(t *testing.T) {
 			destination: X0,
 			op1:         "x1",
 			op2:         "x2",
-			wantOutput:  "SUB x0, x1, x2\t\t\t; x0 = x1 + x2",
+			wantOutput:  "SUB x0, x1, x2\t\t\t@ x0 = x1 + x2",
 		},
 		{
 			name:        "register - literal",
 			destination: X1,
 			op1:         "x2",
 			op2:         "42",
-			wantOutput:  "SUB x1, x2, #42\t\t\t; x1 = x2 + #42",
+			wantOutput:  "SUB x1, x2, #42\t\t\t@ x1 = x2 + #42",
 		},
 		{
 			name:        "literal - register",
 			destination: X3,
 			op1:         "100",
 			op2:         "x4",
-			wantOutput:  "SUB x3, #100, x4\t\t\t; x3 = #100 + x4",
+			wantOutput:  "SUB x3, #100, x4			@ x3 = #100 + x4",
 		},
 		{
 			name:        "literal - literal",
 			destination: X5,
 			op1:         "50",
 			op2:         "20",
-			wantOutput:  "SUB x5, #50, #20\t\t\t; x5 = #50 + #20",
+			wantOutput:  "SUB x5, #50, #20			@ x5 = #50 + #20",
 		},
 	}
 
@@ -157,7 +157,7 @@ func TestSubInstructionDetailed(t *testing.T) {
 			op2:         "x2",
 			llvmOp1:     "%_r1",
 			llvmOp2:     "%_r2",
-			wantOutput:  "SUB x0, x1, x2\t\t\t; x0 = x1 + x2",
+			wantOutput:  "SUB x0, x1, x2			@ x0 = x1 + x2",
 		},
 		{
 			name:        "LLVM register and literal",
@@ -166,7 +166,7 @@ func TestSubInstructionDetailed(t *testing.T) {
 			op2:         "10",
 			llvmOp1:     "%_r4",
 			llvmOp2:     "10",
-			wantOutput:  "SUB x3, x4, #10\t\t\t; x3 = x4 + #10",
+			wantOutput:  "SUB x3, x4, #10			@ x3 = x4 + #10",
 		},
 	}
 
@@ -193,28 +193,28 @@ func TestMulInstruction(t *testing.T) {
 			destination: X0,
 			op1:         "x1",
 			op2:         "x2",
-			wantOutput:  "MUL x0, x1, x2\t\t\t; x0 = x1 + x2",
+			wantOutput:  "MUL x0, x1, x2			@ x0 = x1 + x2",
 		},
 		{
 			name:        "register * literal",
 			destination: X1,
 			op1:         "x2",
 			op2:         "5",
-			wantOutput:  "MUL x1, x2, #5\t\t\t; x1 = x2 + #5",
+			wantOutput:  "MUL x1, x2, #5			@ x1 = x2 + #5",
 		},
 		{
 			name:        "literal * register",
 			destination: X3,
 			op1:         "3",
 			op2:         "x4",
-			wantOutput:  "MUL x3, #3, x4\t\t\t; x3 = #3 + x4",
+			wantOutput:  "MUL x3, #3, x4			@ x3 = #3 + x4",
 		},
 		{
 			name:        "literal * literal",
 			destination: X5,
 			op1:         "7",
 			op2:         "8",
-			wantOutput:  "MUL x5, #7, #8\t\t\t; x5 = #7 + #8",
+			wantOutput:  "MUL x5, #7, #8			@ x5 = #7 + #8",
 		},
 	}
 
@@ -245,7 +245,7 @@ func TestMulInstructionDetailed(t *testing.T) {
 			op2:         "x2",
 			llvmOp1:     "%_r1",
 			llvmOp2:     "%_r2",
-			wantOutput:  "MUL x0, x1, x2\t\t\t; x0 = x1 + x2",
+			wantOutput:  "MUL x0, x1, x2			@ x0 = x1 + x2",
 		},
 		{
 			name:        "LLVM register and literal",
@@ -254,7 +254,7 @@ func TestMulInstructionDetailed(t *testing.T) {
 			op2:         "3",
 			llvmOp1:     "%_r4",
 			llvmOp2:     "3",
-			wantOutput:  "MUL x3, x4, #3\t\t\t; x3 = x4 + #3",
+			wantOutput:  "MUL x3, x4, #3			@ x3 = x4 + #3",
 		},
 	}
 
@@ -281,28 +281,28 @@ func TestDivInstruction(t *testing.T) {
 			destination: X0,
 			op1:         "x1",
 			op2:         "x2",
-			wantOutput:  "SDIV x0, x1, x2\t\t\t; x0 = x1 + x2",
+			wantOutput:  "SDIV x0, x1, x2			@ x0 = x1 + x2",
 		},
 		{
 			name:        "register / literal",
 			destination: X1,
 			op1:         "x2",
 			op2:         "4",
-			wantOutput:  "SDIV x1, x2, #4\t\t\t; x1 = x2 + #4",
+			wantOutput:  "SDIV x1, x2, #4			@ x1 = x2 + #4",
 		},
 		{
 			name:        "literal / register",
 			destination: X3,
 			op1:         "100",
 			op2:         "x4",
-			wantOutput:  "SDIV x3, #100, x4\t\t\t; x3 = #100 + x4",
+			wantOutput:  "SDIV x3, #100, x4			@ x3 = #100 + x4",
 		},
 		{
 			name:        "literal / literal",
 			destination: X5,
 			op1:         "64",
 			op2:         "8",
-			wantOutput:  "SDIV x5, #64, #8\t\t\t; x5 = #64 + #8",
+			wantOutput:  "SDIV x5, #64, #8			@ x5 = #64 + #8",
 		},
 	}
 
@@ -333,7 +333,7 @@ func TestDivInstructionDetailed(t *testing.T) {
 			op2:         "x2",
 			llvmOp1:     "%_r1",
 			llvmOp2:     "%_r2",
-			wantOutput:  "SDIV x0, x1, x2\t\t\t; x0 = x1 + x2",
+			wantOutput:  "SDIV x0, x1, x2			@ x0 = x1 + x2",
 		},
 		{
 			name:        "LLVM register and literal",
@@ -342,7 +342,7 @@ func TestDivInstructionDetailed(t *testing.T) {
 			op2:         "2",
 			llvmOp1:     "%_r4",
 			llvmOp2:     "2",
-			wantOutput:  "SDIV x3, x4, #2\t\t\t; x3 = x4 + #2",
+			wantOutput:  "SDIV x3, x4, #2			@ x3 = x4 + #2",
 		},
 	}
 
@@ -371,7 +371,7 @@ func TestSMAddLInstruction(t *testing.T) {
 			op1:         "x1",
 			op2:         "x2",
 			op3:         "x3",
-			wantOutput:  "SMADDL x0, x1, x2, x3\t\t\t; x0 = (x1 * x2) + x3",
+			wantOutput:  "SMADDL x0, x1, x2, x3			@ x0 = (x1 * x2) + x3",
 		},
 		{
 			name:        "register * literal + register",
@@ -379,7 +379,7 @@ func TestSMAddLInstruction(t *testing.T) {
 			op1:         "x2",
 			op2:         "5",
 			op3:         "x4",
-			wantOutput:  "SMADDL x1, x2, #5, x4\t\t\t; x1 = (x2 * #5) + x4",
+			wantOutput:  "SMADDL x1, x2, #5, x4			@ x1 = (x2 * #5) + x4",
 		},
 		{
 			name:        "literal * register + literal",
@@ -387,7 +387,7 @@ func TestSMAddLInstruction(t *testing.T) {
 			op1:         "3",
 			op2:         "x6",
 			op3:         "10",
-			wantOutput:  "SMADDL x5, #3, x6, #10\t\t\t; x5 = (#3 * x6) + #10",
+			wantOutput:  "SMADDL x5, #3, x6, #10			@ x5 = (#3 * x6) + #10",
 		},
 		{
 			name:        "all literals",
@@ -395,7 +395,7 @@ func TestSMAddLInstruction(t *testing.T) {
 			op1:         "2",
 			op2:         "4",
 			op3:         "8",
-			wantOutput:  "SMADDL x7, #2, #4, #8\t\t\t; x7 = (#2 * #4) + #8",
+			wantOutput:  "SMADDL x7, #2, #4, #8			@ x7 = (#2 * #4) + #8",
 		},
 	}
 
@@ -430,7 +430,7 @@ func TestSMAddLInstructionDetailed(t *testing.T) {
 			llvmOp1:     "%_r1",
 			llvmOp2:     "%_r2",
 			llvmOp3:     "%_r3",
-			wantOutput:  "SMADDL x0, x1, x2, x3\t\t\t; x0 = (#%_r1 * #%_r2) + #%_r3",
+			wantOutput:  "SMADDL x0, x1, x2, x3			@ x0 = (#%_r1 * #%_r2) + #%_r3",
 		},
 		{
 			name:        "LLVM mixed",
@@ -441,7 +441,7 @@ func TestSMAddLInstructionDetailed(t *testing.T) {
 			llvmOp1:     "%_r5",
 			llvmOp2:     "3",
 			llvmOp3:     "%_r6",
-			wantOutput:  "SMADDL x4, x5, #3, x6\t\t\t; x4 = (#%_r5 * #3) + #%_r6",
+			wantOutput:  "SMADDL x4, x5, #3, x6			@ x4 = (#%_r5 * #3) + #%_r6",
 		},
 	}
 
@@ -470,7 +470,7 @@ func TestSMSubLInstruction(t *testing.T) {
 			op1:         "x1",
 			op2:         "x2",
 			op3:         "x3",
-			wantOutput:  "SMSUBL x0, x1, x2, x3\t\t\t; x0 = (x1 * x2) + x3",
+			wantOutput:  "SMSUBL x0, x1, x2, x3			@ x0 = (x1 * x2) + x3",
 		},
 		{
 			name:        "register * literal - register",
@@ -478,7 +478,7 @@ func TestSMSubLInstruction(t *testing.T) {
 			op1:         "x2",
 			op2:         "5",
 			op3:         "x4",
-			wantOutput:  "SMSUBL x1, x2, #5, x4\t\t\t; x1 = (x2 * #5) + x4",
+			wantOutput:  "SMSUBL x1, x2, #5, x4			@ x1 = (x2 * #5) + x4",
 		},
 		{
 			name:        "literal * register - literal",
@@ -486,7 +486,7 @@ func TestSMSubLInstruction(t *testing.T) {
 			op1:         "3",
 			op2:         "x6",
 			op3:         "10",
-			wantOutput:  "SMSUBL x5, #3, x6, #10\t\t\t; x5 = (#3 * x6) + #10",
+			wantOutput:  "SMSUBL x5, #3, x6, #10			@ x5 = (#3 * x6) + #10",
 		},
 		{
 			name:        "all literals",
@@ -494,7 +494,7 @@ func TestSMSubLInstruction(t *testing.T) {
 			op1:         "2",
 			op2:         "4",
 			op3:         "8",
-			wantOutput:  "SMSUBL x7, #2, #4, #8\t\t\t; x7 = (#2 * #4) + #8",
+			wantOutput:  "SMSUBL x7, #2, #4, #8			@ x7 = (#2 * #4) + #8",
 		},
 	}
 
@@ -529,7 +529,7 @@ func TestSMSubLInstructionDetailed(t *testing.T) {
 			llvmOp1:     "%_r1",
 			llvmOp2:     "%_r2",
 			llvmOp3:     "%_r3",
-			wantOutput:  "SMSUBL x0, x1, x2, x3\t\t\t; x0 = (#%_r1 * #%_r2) + #%_r3",
+			wantOutput:  "SMSUBL x0, x1, x2, x3			@ x0 = (#%_r1 * #%_r2) + #%_r3",
 		},
 		{
 			name:        "LLVM mixed",
@@ -540,7 +540,7 @@ func TestSMSubLInstructionDetailed(t *testing.T) {
 			llvmOp1:     "%_r5",
 			llvmOp2:     "3",
 			llvmOp3:     "%_r6",
-			wantOutput:  "SMSUBL x4, x5, #3, x6\t\t\t; x4 = (#%_r5 * #3) + #%_r6",
+			wantOutput:  "SMSUBL x4, x5, #3, x6			@ x4 = (#%_r5 * #3) + #%_r6",
 		},
 	}
 
@@ -579,7 +579,7 @@ func TestReduceToMultiplyAdd(t *testing.T) {
 				llvmOp2:     "x3",
 			},
 			destination: X4,
-			wantOutput:  "SMADDL x4, x1, x2, x3\t\t\t; x4 = ( * ) + ",
+			wantOutput:  "SMADDL x4, x1, x2, x3			@ x4 = ( * ) + ",
 		},
 		{
 			name: "with literals",
@@ -598,7 +598,7 @@ func TestReduceToMultiplyAdd(t *testing.T) {
 				llvmOp2:     "#10",
 			},
 			destination: X7,
-			wantOutput:  "SMADDL x7, x6, #5, #10\t\t\t; x7 = ( * ) + ",
+			wantOutput:  "SMADDL x7, x6, #5, #10			@ x7 = ( * ) + ",
 		},
 	}
 
@@ -637,7 +637,7 @@ func TestReduceToMultiplySub(t *testing.T) {
 				llvmOp2:     "x3",
 			},
 			destination: X4,
-			wantOutput:  "SMSUBL x4, x1, x2, x3\t\t\t; x4 = ( * ) + ",
+			wantOutput:  "SMSUBL x4, x1, x2, x3			@ x4 = ( * ) + ",
 		},
 		{
 			name: "with literals",
@@ -656,7 +656,7 @@ func TestReduceToMultiplySub(t *testing.T) {
 				llvmOp2:     "#10",
 			},
 			destination: X7,
-			wantOutput:  "SMSUBL x7, x6, #5, #10\t\t\t; x7 = ( * ) + ",
+			wantOutput:  "SMSUBL x7, x6, #5, #10			@ x7 = ( * ) + ",
 		},
 	}
 

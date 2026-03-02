@@ -26,7 +26,7 @@ func NewAddInstructionDetailed(destination Register, op1 string, op2 string, llv
 	return &AddInstruction{destination, op1, op2, llvmOp1, llvmOp2}
 }
 func (i *AddInstruction) String() string {
-	return fmt.Sprintf("ADD %s, %s, %s\t\t\t; %s = %s + %s", i.destination, i.op1,
+	return fmt.Sprintf("ADD %s, %s, %s\t\t\t@ %s = %s + %s", i.destination, i.op1,
 		i.op2, i.destination, i.op1, i.op2)
 }
 
@@ -49,7 +49,7 @@ func NewSubInstructionDetailed(destination Register, op1 string, op2 string, llv
 	return &SubInstruction{destination, op1, op2, llvmOp1, llvmOp2}
 }
 func (i *SubInstruction) String() string {
-	return fmt.Sprintf("SUB %s, %s, %s\t\t\t; %s = %s + %s", i.destination, i.op1,
+	return fmt.Sprintf("SUB %s, %s, %s\t\t\t@ %s = %s + %s", i.destination, i.op1,
 		i.op2, i.destination, i.op1, i.op2)
 }
 
@@ -73,7 +73,7 @@ func NewMulInstructionDetailed(destination Register, op1 string, op2 string, llv
 	return &MulInstruction{destination, op1, op2, llvmOp1, llvmOp2}
 }
 func (i *MulInstruction) String() string {
-	return fmt.Sprintf("MUL %s, %s, %s\t\t\t; %s = %s + %s", i.destination, i.op1,
+	return fmt.Sprintf("MUL %s, %s, %s\t\t\t@ %s = %s + %s", i.destination, i.op1,
 		i.op2, i.destination, i.op1, i.op2)
 }
 
@@ -101,7 +101,7 @@ func NewSMAddLInstructionDetailed(destination Register, op1 string, op2 string, 
 	return &SMAddLInstruction{destination, op1, op2, op3, llvmOp1, llvmOp2, llvmOp3}
 }
 func (i *SMAddLInstruction) String() string {
-	return fmt.Sprintf("SMADDL %s, %s, %s, %s\t\t\t; %s = (%s * %s) + %s", i.destination, i.op1,
+	return fmt.Sprintf("SMADDL %s, %s, %s, %s\t\t\t@ %s = (%s * %s) + %s", i.destination, i.op1,
 		i.op2, i.op3, i.destination, i.llvmOp1, i.llvmOp2, i.llvmOp3)
 }
 
@@ -144,7 +144,7 @@ func NewSMSubLInstructionDetailed(destination Register, op1 string, op2 string, 
 	return &SMSubLInstruction{destination, op1, op2, op3, llvmOp1, llvmOp2, llvmOp3}
 }
 func (i *SMSubLInstruction) String() string {
-	return fmt.Sprintf("SMSUBL %s, %s, %s, %s\t\t\t; %s = (%s * %s) + %s", i.destination, i.op1,
+	return fmt.Sprintf("SMSUBL %s, %s, %s, %s\t\t\t@ %s = (%s * %s) + %s", i.destination, i.op1,
 		i.op2, i.op3, i.destination, i.llvmOp1, i.llvmOp2, i.llvmOp3)
 }
 
@@ -183,6 +183,6 @@ func NewDivInstructionDetailed(destination Register, op1 string, op2 string, llv
 	return &DivInstruction{destination, op1, op2, llvmOp1, llvmOp2}
 }
 func (i *DivInstruction) String() string {
-	return fmt.Sprintf("SDIV %s, %s, %s\t\t\t; %s = %s + %s", i.destination, i.op1,
+	return fmt.Sprintf("SDIV %s, %s, %s\t\t\t@ %s = %s + %s", i.destination, i.op1,
 		i.op2, i.destination, i.op1, i.op2)
 }
