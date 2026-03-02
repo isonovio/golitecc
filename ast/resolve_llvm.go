@@ -58,7 +58,7 @@ func (n *FuncDef) ResolveLLVMDeclare(st st.SymbolTable, p *llvm.Module) {
 		retTy = entry.GetRetType().ToLLVMType(p)
 	}
 
-	fn := p.AddInterFunc(n.id, retTy)
+	fn := p.AddInternFunc(n.id, retTy)
 	b := fn.GetEntryBlock()
 
 	for _, arg := range n.args {

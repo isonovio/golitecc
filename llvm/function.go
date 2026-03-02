@@ -35,7 +35,7 @@ type InternFunc struct {
 	instruction []*arm.Instruction
 }
 
-func NewInterFunc(id string, retTy Type) *InternFunc {
+func NewInternFunc(id string, retTy Type) *InternFunc {
 	fn := &InternFunc{
 		id:          id,
 		retTy:       retTy,

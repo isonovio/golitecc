@@ -70,8 +70,8 @@ func (m *Module) AddStaticStr(str string) *Value {
 func (m *Module) AddExternFunc(fn *ExternFunc) {
 	m.ExternFuncs[fn.id] = fn
 }
-func (m *Module) AddInterFunc(id string, retTy Type) *InternFunc {
-	fn := NewInterFunc(id, retTy)
+func (m *Module) AddInternFunc(id string, retTy Type) *InternFunc {
+	fn := NewInternFunc(id, retTy)
 	m.InternFuncs[id] = fn
 	return fn
 }
