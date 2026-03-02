@@ -4,6 +4,7 @@ func (m *Module) Process() {
 	for _, fn := range m.InternFuncs {
 		fn.RemoveCriticalEdges()
 		fn.LinearizeBlocks()
+		fn.ToSSA()
 	}
 }
 
