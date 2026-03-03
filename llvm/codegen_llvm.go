@@ -1,6 +1,6 @@
 package llvm
 
-func (m *Module) Process() {
+func (m *Module) ToSSA() {
 	for _, fn := range m.InternFuncs {
 		fn.RemoveCriticalEdges()
 		fn.LinearizeBlocks()
