@@ -19,11 +19,17 @@ This build script:
 2. Compiles the compiler into a binary named `golitecc`
 
 ## Running
-Usage: `[-l] [-ast] [-names] [-target=<target-triple>] <input-file>`
-- `-l`: Print the token stream
-- `-ast`: Print the AST
-- `-names`: Print the symbol table
-- `-target=<target-triple>`: Specify the target triple, which defaults to `x86_64-linux-gnu`
+Usage: `[-l] [-ast] [-names] [-llvm-stack|-S] [-target=<target-triple>] <input-file>`
+- compiler:
+    - `-l`: Print the token stream
+    - `-ast`: Print the AST
+    - `-names`: Print the symbol table
+- compilation target: 
+    - default: Compile to SSA-register-based LLVM IR code
+    - `-llvm-stack`: Compile to stack-based LLVM IR code
+    - `-S`: Compile to ARM64 assembly code
+- architecture
+    - `-target=<target-triple>`: Specify the target triple, which defaults to `x86_64-linux-gnu`
 
 ## Benchmarking Examples
 The `benchmarks` directory contains a set of grammatical and ungrammatical Golite programs to test the compiler's correctness.

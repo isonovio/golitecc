@@ -3,34 +3,40 @@ package context
 type CompilerPhase int
 
 const (
-	LEXER CompilerPhase = iota
+	NONE CompilerPhase = iota
+	LEXER
 	PARSER
 	SYMBOL_RESOLVER
 	NAME_RESOLVER
 	TYPE_RESOLVER
 	RETURN_RESOLVER
-	LLVM
-	NONE
+	IR_LOWERING
+	TO_SSA
+	CODE_GEN
 )
 
 func CompilerPhaseString(phase CompilerPhase) string {
 	switch phase {
+	case NONE:
+		return "none"
 	case LEXER:
 		return "lexer"
 	case PARSER:
 		return "parser"
 	case SYMBOL_RESOLVER:
-		return "symbol_resolver"
+		return "symbol-resolver"
 	case NAME_RESOLVER:
-		return "name_resolver"
+		return "name-resolver"
 	case TYPE_RESOLVER:
-		return "type_resolver"
+		return "type-resolver"
 	case RETURN_RESOLVER:
-		return "return_resolver"
-	case LLVM:
-		return "llvm"
-	case NONE:
-		return "none"
+		return "return-resolver"
+	case IR_LOWERING:
+		return "ir-lowering"
+	case TO_SSA:
+		return "to-ssa"
+	case CODE_GEN:
+		return "code-gen"
 	default:
 		panic("Invalid phase found")
 	}

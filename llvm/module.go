@@ -137,8 +137,8 @@ func (m *Module) ToLLVM() string {
 	return b.String()
 }
 
-func (m *Module) ToArm() *arm.Program {
-	arm_program := arm.NewProgram()
+func (m *Module) ToArm(filename string) *arm.Program {
+	arm_program := arm.NewProgram(filename)
 
 	for _, staticString := range m.StaticStrs {
 		arm_staticString := arm.NewStaticString(staticString.CString(), m.LivenessStack.GetNextStaticStringPostfix())

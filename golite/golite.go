@@ -13,13 +13,14 @@ func main() {
 	compiler.Exec(args)
 }
 
-const usage = "[-l] [-ast] [-names] [-target=<target-triple>] <input-file>"
+const usage = "[-l] [-ast] [-names] [-llvm-stack|-S] [-target=<target-triple>] <input-file>"
 
 func parseArgs(osArgs []string) *compiler.Args {
 	args := compiler.Args{
 		InputSourcePath:     "",
 		InputSourceFilename: "",
 		TargetTriple:        "x86_64-linux-gnu",
+		TargetFormat:        compiler.LlvmIrSsa,
 		ShowTokens:          false,
 		ShowAST:             false,
 		ShowNames:           false,
@@ -32,6 +33,10 @@ func parseArgs(osArgs []string) *compiler.Args {
 			args.ShowAST = true
 		} else if arg == "-names" {
 			args.ShowNames = true
+		} else if arg == "-llvm-stack" {
+			args.TargetFormat = compiler.LlvmIrStack
+		} else if arg == "-S" {
+			args.TargetFormat = compiler.Arm
 		} else if target, ok := strings.CutPrefix(arg, "-target="); ok {
 			args.TargetTriple = target
 		} else {

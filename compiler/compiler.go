@@ -10,81 +10,110 @@ import (
 	"os"
 )
 
+type TargetFormat int
+
+const (
+	LlvmIrStack TargetFormat = iota
+	LlvmIrSsa
+	Arm
+)
+
 type Args struct {
 	InputSourcePath     string
 	InputSourceFilename string
 	TargetTriple        string
+	TargetFormat        TargetFormat
 	ShowTokens          bool
 	ShowAST             bool
 	ShowNames           bool
 }
 
 func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
-	LEXER := lexer.NewLexer(args.InputSourcePath)
-	if len(LEXER.GetErrors()) > 0 {
-		return context.LEXER, LEXER.GetErrors()
+	phase := context.NONE
+
+	phase = context.LEXER
+	Lexer := lexer.NewLexer(args.InputSourcePath)
+	if len(Lexer.GetErrors()) > 0 {
+		return phase, Lexer.GetErrors()
 	}
 	if args.ShowTokens {
-		LEXER.ShowTokens()
+		Lexer.ShowTokens()
 	}
 
-	PARSER := parser.NewParser(LEXER)
-	ast := PARSER.Parse()
-	if len(PARSER.GetErrors()) > 0 {
-		return context.PARSER, PARSER.GetErrors()
+	phase = context.PARSER
+	Parser := parser.NewParser(Lexer)
+	ast := Parser.Parse()
+	if len(Parser.GetErrors()) > 0 {
+		return phase, Parser.GetErrors()
 	}
 	if args.ShowAST && ast != nil {
 		fmt.Println(ast)
 	}
 
-	SYMBOL_RESOLVER := sa.NewSymbolResolver(PARSER.GetErrors())
-	st := SYMBOL_RESOLVER.Exec(ast)
-	if errs := SYMBOL_RESOLVER.GetErrors(); len(errs) > 0 {
+	phase = context.SYMBOL_RESOLVER
+	SymbolResolver := sa.NewSymbolResolver(Parser.GetErrors())
+	st := SymbolResolver.Exec(ast)
+	if errs := SymbolResolver.GetErrors(); len(errs) > 0 {
 		for _, err := range errs {
 			fmt.Println(err)
 		}
-		return context.SYMBOL_RESOLVER, errs
+		return phase, errs
 	}
 
-	NAME_RESOLVER := sa.NewNameResolver(SYMBOL_RESOLVER.GetErrors(), st)
-	NAME_RESOLVER.Exec(ast)
-	if errs := NAME_RESOLVER.GetErrors(); len(errs) > 0 {
+	NameResolver := sa.NewNameResolver(SymbolResolver.GetErrors(), st)
+	NameResolver.Exec(ast)
+	if errs := NameResolver.GetErrors(); len(errs) > 0 {
 		for _, err := range errs {
 			fmt.Println(err)
 		}
-		return context.NAME_RESOLVER, errs
+		return phase, errs
 	}
 	if args.ShowNames && st != nil {
 		fmt.Println(st)
 	}
 
-	TYPE_RESOLVER := sa.NewTypeResolver(NAME_RESOLVER.GetErrors(), st)
-	TYPE_RESOLVER.Exec(ast)
-	if errs := TYPE_RESOLVER.GetErrors(); len(errs) > 0 {
+	phase = context.TYPE_RESOLVER
+	TypeResolver := sa.NewTypeResolver(NameResolver.GetErrors(), st)
+	TypeResolver.Exec(ast)
+	if errs := TypeResolver.GetErrors(); len(errs) > 0 {
 		for _, err := range errs {
 			fmt.Println(err)
 		}
-		return context.TYPE_RESOLVER, errs
+		return phase, errs
 	}
 
-	RETURN_RESOLVER := sa.NewReturnResolver(TYPE_RESOLVER.GetErrors())
-	RETURN_RESOLVER.Exec(ast)
-	if errs := RETURN_RESOLVER.GetErrors(); len(errs) > 0 {
+	phase = context.RETURN_RESOLVER
+	ReturnResolver := sa.NewReturnResolver(TypeResolver.GetErrors())
+	ReturnResolver.Exec(ast)
+	if errs := ReturnResolver.GetErrors(); len(errs) > 0 {
 		for _, err := range errs {
 			fmt.Println(err)
 		}
-		return context.RETURN_RESOLVER, errs
+		return phase, errs
 	}
 
-	AST_LOWERER := ir.NewAstLowerer(args.InputSourceFilename, args.TargetTriple, st)
-	llvmProgram := AST_LOWERER.Exec(ast)
+	phase = context.IR_LOWERING
+	AstLowerer := ir.NewAstLowerer(args.InputSourceFilename, args.TargetTriple, st)
+	llvmProgram := AstLowerer.Exec(ast)
+	if args.TargetFormat == LlvmIrStack {
+		SaveToFile(llvmProgram.OutputFilename(), llvmProgram.ToLLVM())
+		return phase, nil
+	}
 
-	llvmProgram.Process()
-	print(llvmProgram.ToArm().ToArm())
+	phase = context.TO_SSA
+	llvmProgram.ToSSA()
+	if args.TargetFormat == LlvmIrSsa {
+		SaveToFile(llvmProgram.OutputFilename(), llvmProgram.ToLLVM())
+		return phase, nil
+	}
 
-	SaveToFile(llvmProgram.OutputFilename(), llvmProgram.ToLLVM())
+	phase = context.CODE_GEN
+	armProgram := llvmProgram.ToArm(args.InputSourceFilename)
+	if args.TargetFormat == Arm {
+		SaveToFile(armProgram.OutputFilename(), armProgram.ToArm())
+	}
 
-	return context.LLVM, nil
+	return phase, nil
 }
 
 func SaveToFile(filename string, text string) error {

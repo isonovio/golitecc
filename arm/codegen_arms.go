@@ -113,7 +113,8 @@ func (s *StaticString) LoadOffset(i int) string {
 }
 
 type Program struct {
-	arch string
+	arch        string
+	armFilename string
 
 	functions       []*Function
 	globalVariables []*GlobalVariable
@@ -125,9 +126,10 @@ func (p *Program) String() string {
 	panic("implement me")
 }
 
-func NewProgram() *Program {
+func NewProgram(filename string) *Program {
 	return &Program{
 		arch:            "armv8-a",
+		armFilename:     filename + ".s",
 		functions:       []*Function{},
 		globalVariables: []*GlobalVariable{},
 		staticStrings:   []*StaticString{},
@@ -148,6 +150,10 @@ func (p *Program) AddStaticString(staticString *StaticString) {
 
 func (p *Program) GetStaticString() []*StaticString {
 	return p.staticStrings
+}
+
+func (p *Program) OutputFilename() string {
+	return p.armFilename
 }
 
 func (arm_p *Program) ToArm() string {
