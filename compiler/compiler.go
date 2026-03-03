@@ -80,7 +80,7 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 	llvmProgram := AST_LOWERER.Exec(ast)
 
 	llvmProgram.Process()
-	print(llvmProgram.ToArm().String())
+	print(llvmProgram.ToArm().ToArm())
 
 	SaveToFile(llvmProgram.OutputFilename(), llvmProgram.ToLLVM())
 

@@ -55,8 +55,7 @@ import "strings"
 type Register string
 
 func (r Register) ToArm() string {
-	//TODO implement me
-	panic("implement me")
+	return r.String()
 }
 
 func IntToRegister(i int) Register {

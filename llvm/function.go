@@ -108,6 +108,10 @@ func (f *InternFunc) GetVar(id string, m *Module) *Value {
 	}
 	panic("variable not found")
 }
+func (f *InternFunc) GetStackPointerGrowthSize() int {
+	overflow := len(f.localVars) % 2
+	return (len(f.localVars) + overflow) * 8
+}
 
 // ------------ clause: define function ------------
 

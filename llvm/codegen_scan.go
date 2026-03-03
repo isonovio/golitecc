@@ -3,7 +3,7 @@ package llvm
 import "golite/arm"
 
 func (fn *InternFunc) ToArm() *arm.Function {
-	var arm_func = arm.NewFunction(fn.id)
+	var arm_func = arm.NewFunction(fn.id, fn.GetStackPointerGrowthSize())
 
 	//Add all entries to the function (maintaining at least some order)
 	arm_func.AddSegment(fn.entryBlock.ToLabel())

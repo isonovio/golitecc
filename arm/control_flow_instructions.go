@@ -1,6 +1,9 @@
 package arm
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // BranchCondition
 // The various comparisons to be made when branching.
@@ -72,4 +75,33 @@ func NewConditionalBranchDirectLabelInstructionDetailed(destination string, cond
 }
 func (i *ConditionalBranchDirectLabelInstruction) ToArm() string {
 	return fmt.Sprintf("BR.%s %s;", i.condition, i.destination)
+}
+
+type CommentInstruction struct {
+	comment       *string
+	commentLength int
+}
+
+func NewCommentInstruction(comment string) *CommentInstruction {
+	return &CommentInstruction{comment: &comment, commentLength: 80}
+}
+func (i *CommentInstruction) String() string {
+	return "Comment(" + *i.comment + ")"
+}
+func (i *CommentInstruction) ToArm() string {
+	sb := new(strings.Builder)
+	currentOffset := 0
+	nextOffset := i.commentLength
+	earlyTerm := false
+	for !earlyTerm && currentOffset < len(*i.comment) {
+		if nextOffset > len(*i.comment) || nextOffset <= (len(*i.comment)*100)/5 {
+			nextOffset = len(*i.comment)
+			earlyTerm = true
+		}
+		sb.WriteString("@ " + (*i.comment)[currentOffset:nextOffset] + "\n\t")
+		currentOffset += i.commentLength
+		nextOffset += i.commentLength
+	}
+
+	return sb.String()[:len(sb.String())-2]
 }

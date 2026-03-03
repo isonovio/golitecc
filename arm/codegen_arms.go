@@ -2,20 +2,34 @@ package arm
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 )
 
 type Function struct {
-	name         string
-	segments     map[string][]Instruction
-	segmentOrder []string
+	name                 string
+	segments             map[string][]Instruction
+	segmentOrder         []string
+	preambleInstructions []Instruction
 }
 
-func NewFunction(name string) *Function {
+func NewFunction(name string, stackPointerOffset int) *Function {
+	preambleInstructions := make([]Instruction, 0)
+	//We always alloca space on the sp in case we need it (at the start) but we may not ever use it.  This is a good
+	// Optimization point for the future.
+	preambleInstructions = append(preambleInstructions,
+		NewCommentInstruction("We are always allocating space on the stack pointer, in case we need it in the future."),
+		NewSubInstruction(SP, SP, strconv.Itoa(stackPointerOffset), false))
+	preambleInstructions = append(preambleInstructions,
+		NewCommentInstruction("We further allocate space for the current sp and fp, in preparation of copying the current stack pointer into sp."),
+		NewSubInstruction(SP, SP, strconv.Itoa(16), false))
+	preambleInstructions = append(preambleInstructions, NewStorePairInstruction(X29, X30))
+	preambleInstructions = append(preambleInstructions, NewMoveInstruction(X29, SP))
 	return &Function{
-		name:         name,
-		segments:     make(map[string][]Instruction),
-		segmentOrder: make([]string, 0),
+		name:                 name,
+		segments:             make(map[string][]Instruction),
+		segmentOrder:         make([]string, 0),
+		preambleInstructions: preambleInstructions,
 	}
 }
 func (fn *Function) AddSegment(name string) []Instruction {
@@ -35,6 +49,9 @@ func (fn *Function) ToArm() string {
 
 	//Function Header - And Jump to init block
 	sb.WriteString(fmt.Sprintf("%s:\n", fn.name))
+	for _, preamble := range fn.preambleInstructions {
+		sb.WriteString("\t" + preamble.ToArm() + "\n")
+	}
 	sb.WriteString(fmt.Sprintf("\tb .%s\n", fn.segmentOrder[0]))
 
 	for _, segment := range fn.segmentOrder {
@@ -91,6 +108,10 @@ func (s *StaticString) ToArm() string {
 	return sb.String()
 }
 
+func (s *StaticString) LoadOffset(i int) string {
+	return fmt.Sprintf(":lo%d:%s", i, s.callName)
+}
+
 type Program struct {
 	arch string
 
@@ -99,7 +120,7 @@ type Program struct {
 	staticStrings   []*StaticString
 }
 
-func (p *Program) ToArm() string {
+func (p *Program) String() string {
 	//TODO implement me
 	panic("implement me")
 }
@@ -129,7 +150,7 @@ func (p *Program) GetStaticString() []*StaticString {
 	return p.staticStrings
 }
 
-func (arm_p *Program) String() string {
+func (arm_p *Program) ToArm() string {
 	sb := strings.Builder{}
 	sb.WriteString(fmt.Sprintf(".arch %s\n\n", arm_p.arch))
 
@@ -142,13 +163,14 @@ func (arm_p *Program) String() string {
 	// Text
 	sb.WriteString(".text\n")
 	for _, funcl := range arm_p.functions {
-		sb.WriteString(funcl.String())
+		sb.WriteString(funcl.ToArm())
 		sb.WriteString("\n")
 	}
 
 	sb.WriteString("@ Static Strings\n\n")
 	for _, sstr := range arm_p.staticStrings {
-		sb.WriteString(sstr.String())
+		sb.WriteString(sstr.ToArm())
+		sb.WriteString("\n")
 	}
 	return sb.String()
 }

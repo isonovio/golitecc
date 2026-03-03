@@ -98,10 +98,41 @@ func NewCPrintfProcedureInstructionLoadNonStandard(sstr *StaticString, source Re
 	return &CPrintfProcedureInstruction{
 		sstr:               sstr,
 		adrpString:         NewAddressPointerInstruction(source, sstr.callName),
-		adrpAdd:            NewAddInstruction(source, source.String(), fmt.Sprintf(":lo12:%s", sstr.callName), false),
+		adrpAdd:            NewAddInstruction(source, source.ToArm(), sstr.LoadOffset(12), false),
 		adrpParamaterMoves: moves,
 	}
 }
 func (i *CPrintfProcedureInstruction) String() string {
 	return "CPrintfProcedureInstruction(" + i.sstr.String() + ", ...)"
+}
+
+type CReadfProcedureInstruction struct {
+	sstr        *StaticString
+	destination Register
+
+	adrpString  *AddressPointerInstruction
+	adrpAddPrep *AddInstruction
+	adrpAddPost *AddInstruction
+}
+
+// NewCReadfProcedureInstruction
+// Storage Address is the place to place the value.  It's either a raw register, or the SP with a non-zero offset.
+func NewCReadfProcedureInstruction(storageAddress Register, offset string, readString *StaticString) *CReadfProcedureInstruction {
+	return &CReadfProcedureInstruction{
+		sstr:        readString,
+		destination: storageAddress,
+		adrpString:  NewAddressPointerInstruction(X0, readString.callName),
+		adrpAddPrep: NewAddInstruction(X0, X0, readString.LoadOffset(12), false),
+		adrpAddPost: NewAddInstruction(X1, storageAddress.ToArm(), offset, false),
+	}
+}
+func (i *CReadfProcedureInstruction) ToArm() string {
+	sb := strings.Builder{}
+	sb.WriteString("\t" + i.adrpString.String() + "\n")
+	sb.WriteString("\t" + i.adrpAddPrep.String() + "\n")
+	sb.WriteString("\t" + i.adrpAddPost.String() + "\n")
+	return sb.String()
+}
+func (i *CReadfProcedureInstruction) String() string {
+	return "CReadfProcedureInstruction"
 }

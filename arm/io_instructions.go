@@ -152,3 +152,18 @@ func NewPushInstruction(op1 string, message string) *PushInstruction {
 func (i *PushInstruction) ToArm() string {
 	return fmt.Sprintf("PUSH %s, %s\t\t\t@ %s", i.destination, i.op1, i.llvmOp1)
 }
+
+type StorePairInstruction struct {
+	reg1 Register
+	reg2 Register
+}
+
+func NewStorePairInstruction(reg1 Register, reg2 Register) *StorePairInstruction {
+	return &StorePairInstruction{reg1, reg2}
+}
+func (i *StorePairInstruction) String() string {
+	return string("StorePairInstruction(" + i.reg1 + " " + i.reg2 + ")")
+}
+func (i *StorePairInstruction) ToArm() string {
+	return fmt.Sprintf("STP %s, %s [%s]", i.reg1, i.reg2, SP)
+}

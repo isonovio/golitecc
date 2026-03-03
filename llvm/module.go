@@ -144,7 +144,10 @@ func (m *Module) ToArm() *arm.Program {
 		arm_staticString := arm.NewStaticString(staticString.CString(), m.LivenessStack.GetNextStaticStringPostfix())
 		m.LivenessStack.AddStaticString(arm_staticString)
 		arm_program.AddStaticString(arm_staticString)
+	}
 
+	for _, function := range m.InternFuncs {
+		arm_program.AddFunction(function.ToArm())
 	}
 
 	return arm_program
