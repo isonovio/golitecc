@@ -94,8 +94,8 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 	}
 
 	phase = context.IR_LOWERING
-	AST_LOWERER := ir.NewAstLowerer(args.InputSourceFilename, args.TargetTriple, st)
-	llvmProgram := AST_LOWERER.Exec(ast)
+	AstLowerer := ir.NewAstLowerer(args.InputSourceFilename, args.TargetTriple, st)
+	llvmProgram := AstLowerer.Exec(ast)
 	if args.TargetFormat == LlvmIrStack {
 		SaveToFile(llvmProgram.OutputFilename(), llvmProgram.ToLLVM())
 		return phase, nil
