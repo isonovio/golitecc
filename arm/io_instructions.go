@@ -14,6 +14,11 @@ type LoadInstruction struct {
 	llvmOp1     string
 }
 
+func (i *LoadInstruction) String() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewLoadInstruction(destination Register, op1 string) *LoadInstruction {
 	return NewLoadInstructionDetailed(destination, op1, op1)
 }
@@ -21,7 +26,7 @@ func NewLoadInstructionDetailed(destination Register, op1 string, llvmOp1 string
 	op1, llvmOp1 = ConvertLlvmLiteralToArmLiteral(op1, llvmOp1)
 	return &LoadInstruction{destination, op1, llvmOp1}
 }
-func (i *LoadInstruction) String() string {
+func (i *LoadInstruction) ToArm() string {
 	return fmt.Sprintf("LDR %s, [%s]\t\t\t@ load %s, %s", i.destination, i.op1, i.destination, i.llvmOp1)
 }
 
@@ -35,6 +40,11 @@ type LoadPreIndexedInstruction struct {
 	byteOffset  string
 }
 
+func (i *LoadPreIndexedInstruction) String() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewLoadPreIndexedInstruction(destination Register, op1 string, byteOffset string) *LoadPreIndexedInstruction {
 	return NewLoadPreIndexedInstructionDetailed(destination, op1, op1, byteOffset)
 }
@@ -43,7 +53,7 @@ func NewLoadPreIndexedInstructionDetailed(destination Register, op1 string, llvm
 	_, llvmOp1 = ConvertLlvmLiteralToArmLiteral("", llvmOp1)
 	return &LoadPreIndexedInstruction{destination, op1, llvmOp1, byteOffset}
 }
-func (i *LoadPreIndexedInstruction) String() string {
+func (i *LoadPreIndexedInstruction) ToArm() string {
 	return fmt.Sprintf("LDR %s, [%s, %s]!\t\t\t@ load %s, %s+%s", i.destination, i.op1, i.byteOffset, i.destination, i.llvmOp1, i.byteOffset)
 }
 
@@ -56,6 +66,11 @@ type StoreInstruction struct {
 	llvmOp1     string
 }
 
+func (i *StoreInstruction) String() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewStoreInstruction(destination Register, op1 string) *StoreInstruction {
 	return NewStoreInstructionDetailed(destination, op1, op1)
 }
@@ -63,7 +78,7 @@ func NewStoreInstructionDetailed(destination Register, op1 string, llvmOp1 strin
 	op1, llvmOp1 = ConvertLlvmLiteralToArmLiteral(op1, llvmOp1)
 	return &StoreInstruction{destination, op1, llvmOp1}
 }
-func (i *StoreInstruction) String() string {
+func (i *StoreInstruction) ToArm() string {
 	return fmt.Sprintf("STR %s, [%s]\t\t\t@ load %s, %s", i.destination, i.op1, i.destination, i.llvmOp1)
 }
 
@@ -76,6 +91,11 @@ type MoveInstruction struct {
 	llvmOp1     string
 }
 
+func (i *MoveInstruction) String() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewMoveInstruction(destination Register, op1 string) *MoveInstruction {
 	return NewMoveInstructionDetailed(destination, op1, op1)
 }
@@ -83,7 +103,7 @@ func NewMoveInstructionDetailed(destination Register, op1 string, llvmOp1 string
 	op1, llvmOp1 = ConvertLlvmLiteralToArmLiteral(op1, llvmOp1)
 	return &MoveInstruction{destination, op1, llvmOp1}
 }
-func (i *MoveInstruction) String() string {
+func (i *MoveInstruction) ToArm() string {
 	return fmt.Sprintf("MOV %s, %s\t\t\t@ mov %s, %s", i.destination, i.op1, i.destination, i.llvmOp1)
 }
 
@@ -94,10 +114,15 @@ type AddressPointerInstruction struct {
 	global      string
 }
 
+func (i *AddressPointerInstruction) String() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewAddressPointerInstruction(destination Register, global string) *AddressPointerInstruction {
 	return &AddressPointerInstruction{destination, global}
 }
-func (i *AddressPointerInstruction) String() string {
+func (i *AddressPointerInstruction) ToArm() string {
 	sb := strings.Builder{}
 	sb.WriteString(fmt.Sprintf("ADRP %s, %s", i.destination, i.global))
 	return sb.String()
@@ -112,6 +137,11 @@ type PushInstruction struct {
 	llvmOp1     string
 }
 
+func (i *PushInstruction) String() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewPushInstruction(op1 string, message string) *PushInstruction {
 	return &PushInstruction{
 		destination: SP,
@@ -119,6 +149,6 @@ func NewPushInstruction(op1 string, message string) *PushInstruction {
 		llvmOp1:     message,
 	}
 }
-func (i *PushInstruction) String() string {
+func (i *PushInstruction) ToArm() string {
 	return fmt.Sprintf("PUSH %s, %s\t\t\t@ %s", i.destination, i.op1, i.llvmOp1)
 }

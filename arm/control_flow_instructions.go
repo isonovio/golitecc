@@ -31,6 +31,11 @@ type BranchDirectLabelInstruction struct {
 	destination *string
 }
 
+func (i *BranchDirectLabelInstruction) String() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewBranchDirectLabelInstruction(label string) *BranchDirectLabelInstruction {
 	return NewBranchDirectLabelInstructionDetailed(label)
 }
@@ -39,7 +44,7 @@ func NewBranchDirectLabelInstructionDetailed(label string) *BranchDirectLabelIns
 		destination: &label,
 	}
 }
-func (i *BranchDirectLabelInstruction) String() string {
+func (i *BranchDirectLabelInstruction) ToArm() string {
 	return fmt.Sprintf("BR %s;\t\t br label %s", i.destination, i.destination)
 }
 
@@ -51,6 +56,11 @@ type ConditionalBranchDirectLabelInstruction struct {
 	condition BranchCondition
 }
 
+func (i *ConditionalBranchDirectLabelInstruction) String() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewConditionalBranchDirectLabelInstruction(destination string, condition BranchCondition) *ConditionalBranchDirectLabelInstruction {
 	return NewConditionalBranchDirectLabelInstructionDetailed(destination, condition)
 }
@@ -60,6 +70,6 @@ func NewConditionalBranchDirectLabelInstructionDetailed(destination string, cond
 		condition:   condition,
 	}
 }
-func (i *ConditionalBranchDirectLabelInstruction) String() string {
+func (i *ConditionalBranchDirectLabelInstruction) ToArm() string {
 	return fmt.Sprintf("BR.%s %s;", i.condition, i.destination)
 }

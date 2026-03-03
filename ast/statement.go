@@ -31,6 +31,11 @@ type AssignStmt struct {
 	rval Expression
 }
 
+func (n *AssignStmt) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewAssignStmt(tok *token.Token, lval LValue, rval Expression) *AssignStmt {
 	return &AssignStmt{tok: tok, lval: lval, rval: rval}
 }
@@ -48,6 +53,11 @@ type PrintStmt struct {
 
 	fmtStr string
 	exprs  []Expression
+}
+
+func (n *PrintStmt) ToArm() string {
+	//TODO implement me
+	panic("implement me")
 }
 
 func NewPrintStmt(tok *token.Token, fmtStr string, exprs []Expression) *PrintStmt {
@@ -77,6 +87,11 @@ type ReadStmt struct {
 	lval LValue
 }
 
+func (r *ReadStmt) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewReadStmt(tok *token.Token, lval LValue) *ReadStmt {
 	return &ReadStmt{tok: tok, lval: lval}
 }
@@ -93,6 +108,11 @@ type DeleteStmt struct {
 	tok *token.Token
 
 	expr Expression
+}
+
+func (n *DeleteStmt) ToArm() string {
+	//TODO implement me
+	panic("implement me")
 }
 
 func NewDeleteStmt(tok *token.Token, expr Expression) *DeleteStmt {
@@ -113,6 +133,11 @@ type CondStmt struct {
 	cond   Expression
 	brThen []Statement
 	brElse []Statement
+}
+
+func (n *CondStmt) ToArm() string {
+	//TODO implement me
+	panic("implement me")
 }
 
 func NewCondStmt(tok *token.Token, cond Expression, brThen, brElse []Statement) *CondStmt {
@@ -146,6 +171,11 @@ type LoopStmt struct {
 	body []Statement
 }
 
+func (n *LoopStmt) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewLoopStmt(tok *token.Token, cond Expression, body []Statement) *LoopStmt {
 	return &LoopStmt{tok: tok, cond: cond, body: body}
 }
@@ -170,6 +200,11 @@ type ReturnStmt struct {
 	expr Expression
 }
 
+func (n *ReturnStmt) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewReturnStmt(tok *token.Token, expr Expression) *ReturnStmt {
 	return &ReturnStmt{tok: tok, expr: expr}
 }
@@ -188,6 +223,11 @@ func (n *ReturnStmt) isStatement() {}
 type InvocStmt struct {
 	tok  *token.Token
 	expr *InvocExpr
+}
+
+func (i *InvocStmt) ToArm() string {
+	//TODO implement me
+	panic("implement me")
 }
 
 func NewInvocStmt(tok *token.Token, expr *InvocExpr) *InvocStmt {

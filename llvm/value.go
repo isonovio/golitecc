@@ -49,8 +49,8 @@ func NewStaticStr(id int, str string) *StaticStr {
 		cstr:    cstr,
 		cstrlen: cstrLen}
 }
-func (s *StaticStr) CString() (string, int) {
-	return s.cstr, s.cstrlen
+func (s *StaticStr) CString() string {
+	return s.cstr
 }
 
 func (s *StaticStr) Declare() string {

@@ -1,20 +1,11 @@
 package llvm
 
-import "golite/arm"
-
 func (m *Module) Process() {
-	arm_program := arm.NewProgram()
-	for _, sstr := range m.StaticStrs {
-		arm_program.AddStaticString(sstr.CString())
-	}
-
 	for _, fn := range m.InternFuncs {
 		fn.RemoveCriticalEdges()
 		fn.LinearizeBlocks()
 		fn.ToSSA()
-		arm_program.AddFunction(fn.ToArm())
 	}
-	print(arm_program.String())
 }
 
 // the implementation of IR lowering guarantees that there are no critical edges

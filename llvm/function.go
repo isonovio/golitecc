@@ -32,7 +32,7 @@ type InternFunc struct {
 	entryBlock *Block
 
 	registerCnt int
-	livens      *liveness.DeletionStack
+	livens      *liveness.LvenessStack
 	instruction []*arm.Instruction
 }
 

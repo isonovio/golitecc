@@ -17,6 +17,10 @@ type CMallocProcedureInstruction struct {
 	postMallocMove *MoveInstruction
 }
 
+func (i *CMallocProcedureInstruction) String() string {
+	return "CMallocProcedureInstruction"
+}
+
 func NewCMallocProcedureInstruction(destination Register, numberOfBytes int, ty string) *CMallocProcedureInstruction {
 	return &CMallocProcedureInstruction{
 		numberOfBytes:  numberOfBytes,
@@ -25,7 +29,7 @@ func NewCMallocProcedureInstruction(destination Register, numberOfBytes int, ty 
 		postMallocMove: NewMoveInstruction(destination, destination.String()),
 	}
 }
-func (i *CMallocProcedureInstruction) String() string {
+func (i *CMallocProcedureInstruction) ToArm() string {
 	sb := strings.Builder{}
 	sb.WriteString(fmt.Sprintf("@ Mallocing %s bytes for %s\n", i.numberOfBytes, i.ty))
 	sb.WriteString(i.prepMallocMove.String() + "\n")
@@ -39,13 +43,17 @@ type CFreeProcedureInstruction struct {
 	prepFreeMove *MoveInstruction
 }
 
+func (i *CFreeProcedureInstruction) String() string {
+	return "CFreeProcedureInstruction"
+}
+
 func NewCFreeProcedureInstruction(register Register) *CFreeProcedureInstruction {
 	return &CFreeProcedureInstruction{
 		source:       register,
 		prepFreeMove: NewMoveInstruction(X0, register.String()),
 	}
 }
-func (i *CFreeProcedureInstruction) String() string {
+func (i *CFreeProcedureInstruction) ToArm() string {
 	sb := strings.Builder{}
 	sb.WriteString(i.prepFreeMove.String() + "\n")
 	sb.WriteString("\tbl free\n")
@@ -59,6 +67,16 @@ type CPrintfProcedureInstruction struct {
 	adrpString         *AddressPointerInstruction
 	adrpAdd            *AddInstruction
 	adrpParamaterMoves []Instruction
+}
+
+func (i *CPrintfProcedureInstruction) ToArm() string {
+	sb := strings.Builder{}
+	sb.WriteString(i.adrpString.String() + "\n")
+	sb.WriteString("\t" + i.adrpAdd.String() + "\n")
+	for _, instr := range i.adrpParamaterMoves {
+		sb.WriteString("\t" + instr.String() + "\n")
+	}
+	return sb.String()
 }
 
 func NewCPrintfProcedureInstruction(sstr *StaticString, parameters ...Register) *CPrintfProcedureInstruction {
@@ -85,11 +103,5 @@ func NewCPrintfProcedureInstructionLoadNonStandard(sstr *StaticString, source Re
 	}
 }
 func (i *CPrintfProcedureInstruction) String() string {
-	sb := strings.Builder{}
-	sb.WriteString(i.adrpString.String() + "\n")
-	sb.WriteString("\t" + i.adrpAdd.String() + "\n")
-	for _, instr := range i.adrpParamaterMoves {
-		sb.WriteString("\t" + instr.String() + "\n")
-	}
-	return sb.String()
+	return "CPrintfProcedureInstruction(" + i.sstr.String() + ", ...)"
 }

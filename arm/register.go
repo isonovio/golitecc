@@ -54,6 +54,11 @@ import "strings"
 //	|_____________________________________________________|
 type Register string
 
+func (r Register) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func IntToRegister(i int) Register {
 	switch i {
 	case 0:

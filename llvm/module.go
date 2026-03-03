@@ -2,6 +2,8 @@ package llvm
 
 import (
 	"fmt"
+	"golite/arm"
+	"golite/liveness"
 	"strings"
 )
 
@@ -14,6 +16,8 @@ type Module struct {
 	StaticStrs     []*StaticStr
 	InternFuncs    map[string]*InternFunc
 	ExternFuncs    map[string]*ExternFunc
+
+	LivenessStack *liveness.LvenessStack
 
 	// internal
 	ScanFmtStr *Value
@@ -29,6 +33,7 @@ func NewModule(sourceFilename string, targetTriple string) *Module {
 		StaticStrs:     make([]*StaticStr, 0),
 		InternFuncs:    make(map[string]*InternFunc),
 		ExternFuncs:    make(map[string]*ExternFunc),
+		LivenessStack:  liveness.NewLvenessStack(),
 		ScanFmtStr:     nil,
 		ScanAddr:       nil,
 	}
@@ -130,4 +135,17 @@ func (m *Module) ToLLVM() string {
 	}
 
 	return b.String()
+}
+
+func (m *Module) ToArm() *arm.Program {
+	arm_program := arm.NewProgram()
+
+	for _, staticString := range m.StaticStrs {
+		arm_staticString := arm.NewStaticString(staticString.CString(), m.LivenessStack.GetNextStaticStringPostfix())
+		m.LivenessStack.AddStaticString(arm_staticString)
+		arm_program.AddStaticString(arm_staticString)
+
+	}
+
+	return arm_program
 }

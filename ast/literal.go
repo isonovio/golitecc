@@ -19,6 +19,11 @@ type IntLit struct {
 	val int
 }
 
+func (i *IntLit) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewIntLit(tok *token.Token, val int) *IntLit {
 	return &IntLit{tok: tok, val: val}
 }
@@ -42,6 +47,11 @@ type BoolLit struct {
 	val bool
 }
 
+func (b *BoolLit) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewBoolLit(tok *token.Token, val bool) *BoolLit {
 	return &BoolLit{tok: tok, val: val}
 }
@@ -62,6 +72,11 @@ func (*BoolLit) isLiteral() {}
 type NilLit struct {
 	tok *token.Token
 	ty  internal.Type
+}
+
+func (n *NilLit) ToArm() string {
+	//TODO implement me
+	panic("implement me")
 }
 
 func NewNilLit(tok *token.Token) *NilLit {

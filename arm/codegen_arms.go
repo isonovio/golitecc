@@ -26,8 +26,7 @@ func (fn *Function) AddSegment(name string) []Instruction {
 func (fn *Function) AddInstruction(i Instruction, segment string) {
 	fn.segments[segment] = append(fn.segments[segment], i)
 }
-
-func (fn *Function) String() string {
+func (fn *Function) ToArm() string {
 	sb := strings.Builder{}
 	//Preamble
 	sb.WriteString(fmt.Sprintf("\t.type %s %%function\n", fn.name))
@@ -49,6 +48,9 @@ func (fn *Function) String() string {
 
 	return sb.String()
 }
+func (fn *Function) String() string {
+	return fmt.Sprintf("arm.Function{%s}", fn.name)
+}
 
 type GlobalVariable struct {
 	Name string
@@ -56,6 +58,12 @@ type GlobalVariable struct {
 
 func NewGlobalVariable(name string) *GlobalVariable {
 	return &GlobalVariable{Name: name}
+}
+func (gv *GlobalVariable) String() string {
+	return gv.Name
+}
+func (gv *GlobalVariable) ToArm() string {
+	return gv.Name
 }
 
 type StaticString struct {
@@ -72,6 +80,9 @@ func NewStaticString(value string, nameOffset int) *StaticString {
 	}
 }
 func (s *StaticString) String() string {
+	return s.callName
+}
+func (s *StaticString) ToArm() string {
 	sb := strings.Builder{}
 
 	sb.WriteString(fmt.Sprintf("%s:\n", s.callName))
@@ -86,6 +97,11 @@ type Program struct {
 	functions       []*Function
 	globalVariables []*GlobalVariable
 	staticStrings   []*StaticString
+}
+
+func (p *Program) ToArm() string {
+	//TODO implement me
+	panic("implement me")
 }
 
 func NewProgram() *Program {
@@ -105,8 +121,8 @@ func (p *Program) AddGlobalVariable(globalVariable *GlobalVariable) {
 	p.globalVariables = append(p.globalVariables, globalVariable)
 }
 
-func (p *Program) AddStaticString(declare string, length int) {
-	p.staticStrings = append(p.staticStrings, NewStaticString(declare, len(p.staticStrings)))
+func (p *Program) AddStaticString(staticString *StaticString) {
+	p.staticStrings = append(p.staticStrings, staticString)
 }
 
 func (p *Program) GetStaticString() []*StaticString {
