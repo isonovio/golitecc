@@ -108,6 +108,7 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 		return phase, nil
 	}
 
+	phase = context.CODE_GEN
 	if args.TargetFormat == Arm {
 		panic("Not implemented")
 	}
