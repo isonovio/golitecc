@@ -15,18 +15,23 @@ type AddInstruction struct {
 	op2         string
 	llvmOp1     string
 	llvmOp2     string
+	comparison  bool
 }
 
-func NewAddInstruction(destination Register, op1 string, op2 string) *AddInstruction {
-	return NewAddInstructionDetailed(destination, op1, op2, op1, op2)
+func NewAddInstruction(destination Register, op1 string, op2 string, comparison bool) *AddInstruction {
+	return NewAddInstructionDetailed(destination, op1, op2, op1, op2, comparison)
 }
-func NewAddInstructionDetailed(destination Register, op1 string, op2 string, llvmOp1 string, llvmOp2 string) *AddInstruction {
+func NewAddInstructionDetailed(destination Register, op1 string, op2 string, llvmOp1 string, llvmOp2 string, comparison bool) *AddInstruction {
 	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
 	llvmOp1, llvmOp2 = ConvertLlvmLiteralToArmLiteral(llvmOp1, llvmOp2)
-	return &AddInstruction{destination, op1, op2, llvmOp1, llvmOp2}
+	return &AddInstruction{destination, op1, op2, llvmOp1, llvmOp2, comparison}
 }
 func (i *AddInstruction) String() string {
-	return fmt.Sprintf("ADD %s, %s, %s\t\t\t@ %s = %s + %s", i.destination, i.op1,
+	var s string = ""
+	if i.comparison {
+		s = "S"
+	}
+	return fmt.Sprintf("ADD%s %s, %s, %s\t\t\t@ %s = %s + %s", s, i.destination, i.op1,
 		i.op2, i.destination, i.op1, i.op2)
 }
 
@@ -38,18 +43,23 @@ type SubInstruction struct {
 	op2         string
 	llvmOp1     string
 	llvmOp2     string
+	comparison  bool
 }
 
-func NewSubInstruction(destination Register, op1 string, op2 string) *SubInstruction {
-	return NewSubInstructionDetailed(destination, op1, op2, op1, op2)
+func NewSubInstruction(destination Register, op1 string, op2 string, comparison bool) *SubInstruction {
+	return NewSubInstructionDetailed(destination, op1, op2, op1, op2, comparison)
 }
-func NewSubInstructionDetailed(destination Register, op1 string, op2 string, llvmOp1 string, llvmOp2 string) *SubInstruction {
+func NewSubInstructionDetailed(destination Register, op1 string, op2 string, llvmOp1 string, llvmOp2 string, comparison bool) *SubInstruction {
 	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
 	llvmOp1, llvmOp2 = ConvertLlvmLiteralToArmLiteral(llvmOp1, llvmOp2)
-	return &SubInstruction{destination, op1, op2, llvmOp1, llvmOp2}
+	return &SubInstruction{destination, op1, op2, llvmOp1, llvmOp2, comparison}
 }
 func (i *SubInstruction) String() string {
-	return fmt.Sprintf("SUB %s, %s, %s\t\t\t@ %s = %s + %s", i.destination, i.op1,
+	var s string = ""
+	if i.comparison {
+		s = "S"
+	}
+	return fmt.Sprintf("SUB%s %s, %s, %s\t\t\t@ %s = %s + %s", s, i.destination, i.op1,
 		i.op2, i.destination, i.op1, i.op2)
 }
 

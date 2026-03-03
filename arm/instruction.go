@@ -2,6 +2,7 @@ package arm
 
 type Instruction interface {
 	String() string
+
 }
 
 func ConvertLlvmLiteralToArmLiteral(op1 string, op2 string) (string, string) {

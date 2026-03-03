@@ -122,7 +122,7 @@ func (m *Module) ToLLVM() string {
 	}
 	b.WriteString("\n")
 
-	b.WriteString("; Function Declartions:\n")
+	b.WriteString("; Function Declarations:\n")
 	for _, f := range m.ExternFuncs {
 		decl := &DeclFunc{f}
 		b.WriteString(decl.ToLLVM())

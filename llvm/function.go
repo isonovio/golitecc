@@ -11,6 +11,7 @@ type Function interface {
 	Clause
 	GetReturnType() Type
 	FormatArgs() string
+	GetBaseName() string
 }
 
 var RETURN_VAR = "_retval"
@@ -33,6 +34,10 @@ type InternFunc struct {
 	registerCnt int
 	livens      *liveness.DeletionStack
 	instruction []*arm.Instruction
+}
+
+func (i *InternFunc) GetBaseName() string {
+	return i.id
 }
 
 func NewInternFunc(id string, retTy Type) *InternFunc {
@@ -198,6 +203,10 @@ type ExternFunc struct {
 	retTy             Type
 	paramsTy          []Type
 	hasTrailingParams bool
+}
+
+func (f *ExternFunc) GetBaseName() string {
+	return f.id
 }
 
 func NewExternFunc(id string, retTy Type, paramsTy []Type, hasTrailingParams bool) *ExternFunc {

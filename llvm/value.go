@@ -31,6 +31,9 @@ func ValueEqual(a, b *Value) bool {
 type StaticStr struct {
 	ptr *Value
 	raw *Value
+
+	cstr    string
+	cstrlen int
 }
 
 func NewStaticStr(id int, str string) *StaticStr {
@@ -42,7 +45,12 @@ func NewStaticStr(id int, str string) *StaticStr {
 	ptrVal := fmt.Sprintf("@.str.%d", id)
 	ptr := NewValue(ptrTy, ptrVal)
 
-	return &StaticStr{ptr: ptr, raw: raw}
+	return &StaticStr{ptr: ptr, raw: raw,
+		cstr:    cstr,
+		cstrlen: cstrLen}
+}
+func (s *StaticStr) CString() (string, int) {
+	return s.cstr, s.cstrlen
 }
 
 func (s *StaticStr) Declare() string {

@@ -1,4 +1,24 @@
 package llvm
 
-func (fn *InternFunc) ToArm() {
+import "golite/arm"
+
+func (fn *InternFunc) ToArm() *arm.Function {
+	var arm_func = arm.NewFunction(fn.id)
+
+	//Add all entries to the function (maintaining at least some order)
+	arm_func.AddSegment(fn.entryBlock.ToLabel())
+	for _, block := range fn.blocks {
+		if block != fn.entryBlock {
+			arm_func.AddSegment(block.ToLabel())
+		}
+	}
+
+	//Convert the instructions
+	for _, block := range fn.blocks {
+		var label string = block.ToLabel()
+		for _, i := range block.instrs {
+			arm_func.AddInstruction(i.ResolveArm(fn.livens), label)
+		}
+	}
+	return arm_func
 }

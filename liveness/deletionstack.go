@@ -11,6 +11,7 @@ type DeletionStack struct {
 	availableRegisters []arm.Register
 
 	livenessDeletionStack []*Register
+	staticStringMap       map[string]arm.StaticString
 
 	stackPointer arm.Register
 	sorted       bool
@@ -47,6 +48,17 @@ func (t *DeletionStack) Insert(register *Register) {
 	t.livenessDeletionStack = append(t.livenessDeletionStack, register)
 }
 
+func (t *DeletionStack) AllocateNewRegister() arm.Register {
+	var a arm.Register
+	if len(t.availableRegisters) > 0 {
+		a = t.availableRegisters[0]
+		t.availableRegisters = t.availableRegisters[1:]
+	} else {
+		a = t.stackPointer
+	}
+	return a
+}
+
 // RemoveNext
 //
 // Will greedily remove the next available register in deletion order.
@@ -60,6 +72,7 @@ func (t *DeletionStack) RemoveNext() *Register {
 	}
 
 	var reg *Register = t.livenessDeletionStack[0]
+	t.availableRegisters = append(t.availableRegisters, reg.physical)
 	t.livenessDeletionStack = t.livenessDeletionStack[1:]
 	return reg
 }
@@ -90,4 +103,14 @@ func (t *DeletionStack) Len() int {
 // Is the stack currently sorted.
 func (t *DeletionStack) IsSorted() bool {
 	return t.sorted
+}
+
+func (t *DeletionStack) GetNextRegister() arm.Register {
+	//TODO
+	return arm.X1
+}
+
+func (t *DeletionStack) GetRegisterFor(args string) arm.Register {
+	//TODO
+	return arm.X1
 }

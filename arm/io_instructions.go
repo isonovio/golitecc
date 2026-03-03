@@ -1,6 +1,9 @@
 package arm
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // LoadInstruction
 // Loads a 64 bit word into register by taking a starting pointer (op1) and adding a byte offset in memory.
@@ -73,7 +76,7 @@ type MoveInstruction struct {
 	llvmOp1     string
 }
 
-func NewMoveInstructionInstruction(destination Register, op1 string) *MoveInstruction {
+func NewMoveInstruction(destination Register, op1 string) *MoveInstruction {
 	return NewMoveInstructionDetailed(destination, op1, op1)
 }
 func NewMoveInstructionDetailed(destination Register, op1 string, llvmOp1 string) *MoveInstruction {
@@ -82,4 +85,40 @@ func NewMoveInstructionDetailed(destination Register, op1 string, llvmOp1 string
 }
 func (i *MoveInstruction) String() string {
 	return fmt.Sprintf("MOV %s, %s\t\t\t@ mov %s, %s", i.destination, i.op1, i.destination, i.llvmOp1)
+}
+
+// AddressPointerInstruction
+// Gets the address for the global variable
+type AddressPointerInstruction struct {
+	destination Register
+	global      string
+}
+
+func NewAddressPointerInstruction(destination Register, global string) *AddressPointerInstruction {
+	return &AddressPointerInstruction{destination, global}
+}
+func (i *AddressPointerInstruction) String() string {
+	sb := strings.Builder{}
+	sb.WriteString(fmt.Sprintf("ADRP %s, %s", i.destination, i.global))
+	return sb.String()
+}
+
+// PushInstruction
+// Stores a 64 bit word onto the stack at the next available offset.
+// Use for register -> stack moves.
+type PushInstruction struct {
+	destination Register
+	op1         string
+	llvmOp1     string
+}
+
+func NewPushInstruction(op1 string, message string) *PushInstruction {
+	return &PushInstruction{
+		destination: SP,
+		op1:         op1,
+		llvmOp1:     message,
+	}
+}
+func (i *PushInstruction) String() string {
+	return fmt.Sprintf("PUSH %s, %s\t\t\t@ %s", i.destination, i.op1, i.llvmOp1)
 }

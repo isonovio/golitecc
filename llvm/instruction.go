@@ -2,6 +2,8 @@ package llvm
 
 import (
 	"fmt"
+	"golite/arm"
+	"golite/liveness"
 	"strings"
 )
 
@@ -15,6 +17,7 @@ type Instruction interface {
 	// dst: the place the result of the instruction is stored
 	// vars: result of dataflow analysis
 	ResolveSSA(dst *Value, vars VarMap) (Instruction, bool)
+	ResolveArm(livens *liveness.DeletionStack) arm.Instruction
 }
 
 // ------------ assignment ------------
@@ -23,6 +26,11 @@ type AssignInstr struct {
 	// invariance: dst.type must match src.retTy
 	dst *Value
 	src Instruction
+}
+
+func (i *AssignInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	//panic("not implemented")
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
 }
 
 func NewAssignInstr(dst *Value, src Instruction) *AssignInstr {
@@ -45,6 +53,11 @@ type AllocaInstr struct {
 	ty Type
 }
 
+func (i *AllocaInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	//TODO implement me
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
+}
+
 func NewAllocaInstr(ty Type) *AllocaInstr {
 	return &AllocaInstr{ty: ty}
 }
@@ -59,6 +72,11 @@ func (i *AllocaInstr) RetType() Type {
 
 type LoadInstr struct {
 	src *Value // must be pointer
+}
+
+func (i *LoadInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
+	//panic("not implemented")
 }
 
 func NewLoadInstr(src *Value) *LoadInstr {
@@ -80,6 +98,11 @@ type StoreInstr struct {
 	dst *Value
 }
 
+// Assumes there esists in the liveness table the
+func (i *StoreInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
+}
+
 func NewStoreInstr(src *Value, dst *Value) *StoreInstr {
 	return &StoreInstr{src: src, dst: dst}
 }
@@ -96,6 +119,32 @@ type CallInstr struct {
 	// invariance: args match fn.args
 	fn   Function
 	args []*Value
+}
+
+func (i *CallInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	switch i.fn.GetBaseName() {
+	case "malloc":
+		return arm.NewCMallocProcedureInstruction(livens.GetNextRegister(), i.RetType().ByteSize(), i.RetType().ToLLVM())
+	case "free":
+		return arm.NewCFreeProcedureInstruction(arm.X30)
+		//TODO:
+		//return arm.NewCFreeProcedureInstruction(livens.ToTable()[i.fn.FormatArgs()].Physical())
+	case "printf":
+		parms := make([]arm.Register, 0)
+		for _, args := range i.args {
+			parms = append(parms, livens.GetRegisterFor(args.val))
+		}
+		//TODO: FIX
+		return arm.NewCPrintfProcedureInstructionLoadNonStandard(
+			arm.NewStaticString("Hello, world", 1),
+			parms[0],
+			parms[1:]...)
+	case "scanf":
+
+	default:
+		//Oh hey, not a c-func!
+	}
+	return nil
 }
 
 func NewCallInstr(fn Function, args []*Value) *CallInstr {
@@ -126,6 +175,11 @@ type BitcastInstr struct {
 	dst Type
 }
 
+func (i *BitcastInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	//TODO implement me
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
+}
+
 func NewBitcastInstr(src *Value, dst Type) *BitcastInstr {
 	return &BitcastInstr{src: src, dst: dst}
 }
@@ -144,6 +198,11 @@ type BinOpInstr struct {
 	op1 *Value
 	op2 *Value
 	ty  Type
+}
+
+func (i *BinOpInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	//TODO implement me
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
 }
 
 func NewBinOpInstr(op string, op1 *Value, op2 *Value) *BinOpInstr {
@@ -172,6 +231,11 @@ type IcmpInstr struct {
 	ty  Type
 }
 
+func (i *IcmpInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	//TODO implement me
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
+}
+
 func NewIcmpInstr(op string, op1 *Value, op2 *Value) *IcmpInstr {
 	return &IcmpInstr{op: op, op1: op1, op2: op2, ty: op1.ty}
 }
@@ -186,6 +250,11 @@ func (i *IcmpInstr) RetType() Type {
 
 type RetInstr struct {
 	val *Value
+}
+
+func (i *RetInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	//TODO implement me
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
 }
 
 func NewRetInstr(val *Value) *RetInstr {
@@ -209,6 +278,10 @@ type Br1Instr struct {
 	lb *Block
 }
 
+func (i *Br1Instr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	return arm.NewBranchDirectLabelInstruction(i.lb.ToLabel())
+}
+
 func NewBr1Instr(lb *Block) *Br1Instr {
 	return &Br1Instr{lb: lb}
 }
@@ -227,6 +300,11 @@ type Br2Instr struct {
 	lb2  *Block
 }
 
+func (i *Br2Instr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	//TODO implement me
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
+}
+
 func NewBr2Instr(cond *Value, lb1 *Block, lb2 *Block) *Br2Instr {
 	return &Br2Instr{cond: cond, lb1: lb1, lb2: lb2}
 }
@@ -243,6 +321,11 @@ type GetElementPtrInstr struct {
 	src    *Value // src.type must be pointer
 	offset int
 	ty     Type
+}
+
+func (i *GetElementPtrInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	//TODO implement me
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
 }
 
 func NewGetElementPtrInstr(src *Value, offset int) *GetElementPtrInstr {
@@ -280,6 +363,11 @@ func (i *GetElementPtrInstr) RetType() Type {
 
 type PhiInstr struct {
 	phi Phi // length must be > 0
+}
+
+func (i *PhiInstr) ResolveArm(livens *liveness.DeletionStack) arm.Instruction {
+	//TODO implement me
+	return arm.NewMoveInstruction(arm.X13, arm.X5)
 }
 
 func NewPhiInstr(phi Phi) *PhiInstr {
