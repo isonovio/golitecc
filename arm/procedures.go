@@ -136,3 +136,21 @@ func (i *CReadfProcedureInstruction) ToArm() string {
 func (i *CReadfProcedureInstruction) String() string {
 	return "CReadfProcedureInstruction"
 }
+
+// IfElseProcedureInstruction
+// If / Else procedure store
+type IfElseProcedureInstruction struct {
+	conditionInstructions []Instruction
+	thenInstructions      []Instruction
+	elseInstructions      []Instruction
+	thenLabel             string
+	elseLabel             string
+}
+
+// IfProcedureInstruction
+// If / Else procedure store
+type IfProcedureInstruction struct {
+	conditionInstructions []Instruction
+	thenInstructions      []Instruction
+	slipLabel             string
+}

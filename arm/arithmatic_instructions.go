@@ -227,6 +227,8 @@ func (i *DivInstruction) ToArm() string {
 		i.op2, i.destination, i.op1, i.op2)
 }
 
+// BinaryInstruction
+//	Add a binary based instruction
 type BinaryInstruction struct {
 	destination Register
 	op1         string

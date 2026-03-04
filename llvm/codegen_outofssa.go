@@ -110,9 +110,9 @@ func (fn *InternFunc) OutOfSSA() *OOSFunc {
 			}
 			oosBlock.AddInstr(i)
 		}
-		for _, i := range movs[b] {
-			oosBlock.AddInstr(i)
-		}
+		//for _, i := range movs[b] {
+		//	oosBlock.AddInstr(i)
+		//}
 		oosBlock.AddInstr(b.terminator)
 	}
 

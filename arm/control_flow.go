@@ -36,6 +36,7 @@ func ConvertToBranchCondition(op string) BranchCondition {
 // @note - Can be an address.  Please do not do this - (Mark)
 type BranchDirectLabelInstruction struct {
 	destination *string
+	comment     any
 }
 
 func (i *BranchDirectLabelInstruction) String() string {
@@ -44,15 +45,16 @@ func (i *BranchDirectLabelInstruction) String() string {
 }
 
 func NewBranchDirectLabelInstruction(label string) *BranchDirectLabelInstruction {
-	return NewBranchDirectLabelInstructionDetailed(label)
+	return NewBranchDirectLabelInstructionDetailed(label, "")
 }
-func NewBranchDirectLabelInstructionDetailed(label string) *BranchDirectLabelInstruction {
+func NewBranchDirectLabelInstructionDetailed(label string, comment string) *BranchDirectLabelInstruction {
 	return &BranchDirectLabelInstruction{
 		destination: &label,
+		comment:     comment,
 	}
 }
 func (i *BranchDirectLabelInstruction) ToArm() string {
-	return fmt.Sprintf("BR %s;\t\t br label %s", i.destination, i.destination)
+	return fmt.Sprintf("BR %s\t\t\t@ %s", i.destination, i.comment)
 }
 
 // ConditionalBranchDirectLabelInstruction
@@ -78,7 +80,7 @@ func NewConditionalBranchDirectLabelInstructionDetailed(destination string, cond
 	}
 }
 func (i *ConditionalBranchDirectLabelInstruction) ToArm() string {
-	return fmt.Sprintf("BR.%s %s;", i.condition, i.destination)
+	return fmt.Sprintf("BR.%s %s", i.condition, i.destination)
 }
 
 type CommentInstruction struct {
@@ -128,4 +130,7 @@ func (i *ReturnInstruction) ToArm() string {
 }
 func (i *ReturnInstruction) String() string {
 	return "Return " + i.ret.String()
+}
+
+type CompareInstruction struct {
 }

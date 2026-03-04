@@ -11,6 +11,8 @@ type Function struct {
 	segments             map[string][]Instruction
 	segmentOrder         []string
 	preambleInstructions []Instruction
+	epilogueInstructions []Instruction
+	returnInstruction    Instruction
 }
 
 func NewFunction(name string, stackPointerOffset int) *Function {
@@ -22,14 +24,23 @@ func NewFunction(name string, stackPointerOffset int) *Function {
 		NewSubInstruction(SP, SP, strconv.Itoa(stackPointerOffset), false))
 	preambleInstructions = append(preambleInstructions,
 		NewCommentInstruction("We further allocate space for the current sp and fp, in preparation of copying the current stack pointer into sp."),
-		NewSubInstruction(SP, SP, strconv.Itoa(16), false))
-	preambleInstructions = append(preambleInstructions, NewStorePairInstruction(X29, X30))
-	preambleInstructions = append(preambleInstructions, NewMoveInstruction(X29, SP))
+		NewSubInstruction(SP, SP, strconv.Itoa(16), false),
+		NewStorePairInstruction(X29, X30,
+			fmt.Sprintf("Storing x29 and x30 before engaging the function")),
+		NewMoveInstructionDetailed(X29, SP, "Aligning the frame pointer with the current function"))
+
+	epilogueInstructions := make([]Instruction, 0)
+	epilogueInstructions = append(epilogueInstructions,
+		NewCommentInstruction("Done to restore the stack pointer at the end of the function."),
+		NewLoadPairInstruction(X29, X30, "Loading old stack pointer and frame pointer back off the stack."),
+		NewAddInstruction(SP, SP, strconv.Itoa(stackPointerOffset), false))
 	return &Function{
 		name:                 name,
 		segments:             make(map[string][]Instruction),
 		segmentOrder:         make([]string, 0),
 		preambleInstructions: preambleInstructions,
+		epilogueInstructions: epilogueInstructions,
+		returnInstruction:    nil,
 	}
 }
 func (fn *Function) AddSegment(name string) []Instruction {
@@ -40,7 +51,17 @@ func (fn *Function) AddSegment(name string) []Instruction {
 func (fn *Function) AddInstruction(segment string, i ...Instruction) {
 	fn.segments[segment] = append(fn.segments[segment], i...)
 }
+func (fn *Function) SetReturnInstruction(ret Instruction) {
+	fn.returnInstruction = ret
+}
+func (fn *Function) SetDefaultReturnInstruction() {
+	fn.returnInstruction = NewDefaultReturnInstruction()
+}
 func (fn *Function) ToArm() string {
+	if fn.returnInstruction == nil {
+		panic("No returnInstruction was set for " + fn.name + ".  Instead of doing inference, you must explicitly fix this." +
+			"Use SetDefaultReturnInstruction() to set this function with a return VOID.")
+	}
 	sb := strings.Builder{}
 	//Preamble
 	sb.WriteString(fmt.Sprintf("\t.type %s %%function\n", fn.name))
@@ -59,6 +80,10 @@ func (fn *Function) ToArm() string {
 		for _, instruction := range fn.segments[segment] {
 			sb.WriteString(fmt.Sprintf("\t%s\n", instruction.ToArm()))
 		}
+	}
+
+	for _, epilogue := range fn.epilogueInstructions {
+		sb.WriteString("\t" + epilogue.ToArm() + "\n")
 	}
 
 	sb.WriteString(fmt.Sprintf("\t.size %s, (.-%s)\n", fn.name, fn.name))

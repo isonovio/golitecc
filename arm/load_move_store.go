@@ -11,7 +11,7 @@ import (
 type LoadInstruction struct {
 	destination Register
 	op1         string
-	llvmOp1     string
+	comment     string
 }
 
 func (i *LoadInstruction) String() string {
@@ -20,14 +20,14 @@ func (i *LoadInstruction) String() string {
 }
 
 func NewLoadInstruction(destination Register, op1 string) *LoadInstruction {
-	return NewLoadInstructionDetailed(destination, op1, op1)
+	return NewLoadInstructionDetailed(destination, op1, "")
 }
-func NewLoadInstructionDetailed(destination Register, op1 string, llvmOp1 string) *LoadInstruction {
-	op1, llvmOp1 = ConvertLlvmLiteralToArmLiteral(op1, llvmOp1)
-	return &LoadInstruction{destination, op1, llvmOp1}
+func NewLoadInstructionDetailed(destination Register, op1 string, comment string) *LoadInstruction {
+	op1, _ = ConvertLlvmLiteralToArmLiteral(op1, op1)
+	return &LoadInstruction{destination, op1, comment}
 }
 func (i *LoadInstruction) ToArm() string {
-	return fmt.Sprintf("LDR %s, [%s]\t\t\t@ load %s, %s", i.destination, i.op1, i.destination, i.llvmOp1)
+	return fmt.Sprintf("LDR %s, [%s]\t\t\t@ %s", i.destination, i.op1, i.comment)
 }
 
 // LoadPreIndexedInstruction
@@ -36,7 +36,7 @@ func (i *LoadInstruction) ToArm() string {
 type LoadPreIndexedInstruction struct {
 	destination Register
 	op1         string
-	llvmOp1     string
+	comment     string
 	byteOffset  string
 }
 
@@ -46,15 +46,14 @@ func (i *LoadPreIndexedInstruction) String() string {
 }
 
 func NewLoadPreIndexedInstruction(destination Register, op1 string, byteOffset string) *LoadPreIndexedInstruction {
-	return NewLoadPreIndexedInstructionDetailed(destination, op1, op1, byteOffset)
+	return NewLoadPreIndexedInstructionDetailed(destination, op1, "", byteOffset)
 }
-func NewLoadPreIndexedInstructionDetailed(destination Register, op1 string, llvmOp1 string, byteOffset string) *LoadPreIndexedInstruction {
+func NewLoadPreIndexedInstructionDetailed(destination Register, op1 string, comment string, byteOffset string) *LoadPreIndexedInstruction {
 	op1, byteOffset = ConvertLlvmLiteralToArmLiteral(op1, byteOffset)
-	_, llvmOp1 = ConvertLlvmLiteralToArmLiteral("", llvmOp1)
-	return &LoadPreIndexedInstruction{destination, op1, llvmOp1, byteOffset}
+	return &LoadPreIndexedInstruction{destination, op1, comment, byteOffset}
 }
 func (i *LoadPreIndexedInstruction) ToArm() string {
-	return fmt.Sprintf("LDR %s, [%s, %s]!\t\t\t@ load %s, %s+%s", i.destination, i.op1, i.byteOffset, i.destination, i.llvmOp1, i.byteOffset)
+	return fmt.Sprintf("LDR %s, [%s, %s]!\t\t\t@ %s", i.destination, i.op1, i.byteOffset, i.comment)
 }
 
 // StoreInstruction
@@ -63,7 +62,7 @@ func (i *LoadPreIndexedInstruction) ToArm() string {
 type StoreInstruction struct {
 	destination Register
 	op1         string
-	llvmOp1     string
+	comment     string
 }
 
 func (i *StoreInstruction) String() string {
@@ -72,14 +71,14 @@ func (i *StoreInstruction) String() string {
 }
 
 func NewStoreInstruction(destination Register, op1 string) *StoreInstruction {
-	return NewStoreInstructionDetailed(destination, op1, op1)
+	return NewStoreInstructionDetailed(destination, op1, "")
 }
-func NewStoreInstructionDetailed(destination Register, op1 string, llvmOp1 string) *StoreInstruction {
-	op1, llvmOp1 = ConvertLlvmLiteralToArmLiteral(op1, llvmOp1)
-	return &StoreInstruction{destination, op1, llvmOp1}
+func NewStoreInstructionDetailed(destination Register, op1 string, comment string) *StoreInstruction {
+	op1, _ = ConvertLlvmLiteralToArmLiteral(op1, "")
+	return &StoreInstruction{destination, op1, comment}
 }
 func (i *StoreInstruction) ToArm() string {
-	return fmt.Sprintf("STR %s, [%s]\t\t\t@ load %s, %s", i.destination, i.op1, i.destination, i.llvmOp1)
+	return fmt.Sprintf("STR %s, [%s]\t\t\t@ %s", i.destination, i.op1, i.comment)
 }
 
 // MoveInstruction
@@ -88,7 +87,7 @@ func (i *StoreInstruction) ToArm() string {
 type MoveInstruction struct {
 	destination Register
 	op1         string
-	llvmOp1     string
+	comment     string
 }
 
 func (i *MoveInstruction) String() string {
@@ -97,14 +96,14 @@ func (i *MoveInstruction) String() string {
 }
 
 func NewMoveInstruction(destination Register, op1 string) *MoveInstruction {
-	return NewMoveInstructionDetailed(destination, op1, op1)
+	return NewMoveInstructionDetailed(destination, op1, "")
 }
-func NewMoveInstructionDetailed(destination Register, op1 string, llvmOp1 string) *MoveInstruction {
-	op1, llvmOp1 = ConvertLlvmLiteralToArmLiteral(op1, llvmOp1)
-	return &MoveInstruction{destination, op1, llvmOp1}
+func NewMoveInstructionDetailed(destination Register, op1 string, comment string) *MoveInstruction {
+	op1, _ = ConvertLlvmLiteralToArmLiteral(op1, "")
+	return &MoveInstruction{destination, op1, comment}
 }
 func (i *MoveInstruction) ToArm() string {
-	return fmt.Sprintf("MOV %s, %s\t\t\t@ mov %s, %s", i.destination, i.op1, i.destination, i.llvmOp1)
+	return fmt.Sprintf("MOV %s, %s\t\t\t@ %s", i.destination, i.op1, i.comment)
 }
 
 // AddressPointerInstruction
@@ -112,6 +111,7 @@ func (i *MoveInstruction) ToArm() string {
 type AddressPointerInstruction struct {
 	destination Register
 	global      string
+	comment     string
 }
 
 func (i *AddressPointerInstruction) String() string {
@@ -120,11 +120,14 @@ func (i *AddressPointerInstruction) String() string {
 }
 
 func NewAddressPointerInstruction(destination Register, global string) *AddressPointerInstruction {
-	return &AddressPointerInstruction{destination, global}
+	return NewAddressPointerInstructionDetailed(destination, global, "")
+}
+func NewAddressPointerInstructionDetailed(destination Register, global string, comment string) *AddressPointerInstruction {
+	return &AddressPointerInstruction{destination, global, comment}
 }
 func (i *AddressPointerInstruction) ToArm() string {
 	sb := strings.Builder{}
-	sb.WriteString(fmt.Sprintf("ADRP %s, %s", i.destination, i.global))
+	sb.WriteString(fmt.Sprintf("ADRP %s, %s\t\t\t@ %s", i.destination, i.global, i.comment))
 	return sb.String()
 }
 
@@ -134,7 +137,7 @@ func (i *AddressPointerInstruction) ToArm() string {
 type PushInstruction struct {
 	destination Register
 	op1         string
-	llvmOp1     string
+	comment     string
 }
 
 func (i *PushInstruction) String() string {
@@ -146,39 +149,45 @@ func NewPushInstruction(op1 string, message string) *PushInstruction {
 	return &PushInstruction{
 		destination: SP,
 		op1:         op1,
-		llvmOp1:     message,
+		comment:     message,
 	}
 }
 func (i *PushInstruction) ToArm() string {
-	return fmt.Sprintf("PUSH %s, %s\t\t\t@ %s", i.destination, i.op1, i.llvmOp1)
+	return fmt.Sprintf("PUSH %s, %s\t\t\t@ %s", i.destination, i.op1, i.comment)
 }
 
 type StorePairInstruction struct {
-	reg1 Register
-	reg2 Register
+	reg1    Register
+	reg2    Register
+	comment string
 }
 
-func NewStorePairInstruction(reg1 Register, reg2 Register) *StorePairInstruction {
-	return &StorePairInstruction{reg1, reg2}
+func NewStorePairInstruction(reg1 Register, reg2 Register, comment string) *StorePairInstruction {
+	return &StorePairInstruction{reg1, reg2, comment}
 }
 func (i *StorePairInstruction) String() string {
 	return string("StorePairInstruction(" + i.reg1 + " " + i.reg2 + ")")
 }
 func (i *StorePairInstruction) ToArm() string {
-	return fmt.Sprintf("STP %s, %s [%s]", i.reg1, i.reg2, SP)
+	return fmt.Sprintf("STP %s, %s [%s]\t\t\t@ %s",
+		i.reg1,
+		i.reg2,
+		SP,
+		i.comment)
 }
 
 type LoadPairInstruction struct {
-	reg1 Register
-	reg2 Register
+	reg1    Register
+	reg2    Register
+	comment string
 }
 
-func NewLoadPairInstruction(reg1 Register, reg2 Register) *LoadPairInstruction {
-	return &LoadPairInstruction{reg1, reg2}
+func NewLoadPairInstruction(reg1 Register, reg2 Register, comment string) *LoadPairInstruction {
+	return &LoadPairInstruction{reg1, reg2, comment}
 }
 func (i *LoadPairInstruction) String() string {
 	return string("LoadPairInstruction(" + i.reg1 + " " + i.reg2 + ")")
 }
 func (i *LoadPairInstruction) ToArm() string {
-	return fmt.Sprintf("LDP %s, %s, [%s], #16", i.reg1, i.reg2, SP)
+	return fmt.Sprintf("LDP %s, %s, [%s], #16\t\t\t@ %s", i.reg1, i.reg2, SP, i.comment)
 }

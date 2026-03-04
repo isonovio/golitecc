@@ -20,5 +20,11 @@ func (fn *InternFunc) ToArm() *arm.Function {
 			arm_func.AddInstruction(label, i.ResolveArm(fn.livens)...)
 		}
 	}
+
+	if fn.retTy == VOID {
+		arm_func.SetDefaultReturnInstruction()
+	} else {
+		arm_func.SetReturnInstruction(arm.NewReturnInstruction(arm.X0))
+	}
 	return arm_func
 }

@@ -258,9 +258,11 @@ type IcmpInstr struct {
 }
 
 func (i *IcmpInstr) ResolveArm(livens *liveness.LvenessStack) []arm.Instruction {
-	//TODO implement me
-	return append(make([]arm.Instruction, 0),
-		arm.NewCommentInstruction("Implement me "+i.ToLLVM()))
+	lst := make([]arm.Instruction, 0)
+	lst = append(lst,
+		arm.NewCommentInstruction("impliment "+i.ToLLVM()))
+	//arm.NewCompareInstruction(arm.X0, i.op1.Val(), i.op2.val, true))
+	return lst
 }
 
 func NewIcmpInstr(op string, op1 *Value, op2 *Value) *IcmpInstr {
@@ -308,7 +310,7 @@ type Br1Instr struct {
 
 func (i *Br1Instr) ResolveArm(livens *liveness.LvenessStack) []arm.Instruction {
 	return append(make([]arm.Instruction, 0),
-		arm.NewBranchDirectLabelInstruction(i.lb.ToLabel()))
+		arm.NewBranchDirectLabelInstructionDetailed(i.lb.ToLabel(), i.ToLLVM()))
 }
 
 func NewBr1Instr(lb *Block) *Br1Instr {

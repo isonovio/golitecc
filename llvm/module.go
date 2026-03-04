@@ -140,6 +140,12 @@ func (m *Module) ToLLVM() string {
 func (m *Module) ToArm(filename string) *arm.Program {
 	arm_program := arm.NewProgram(filename)
 
+	for _, glovalVar := range m.GlobalVars {
+		if glovalVar.Val() != "@.scan" {
+			arm_program.AddGlobalVariable(arm.NewGlobalVariable(glovalVar.Val()))
+		}
+	}
+
 	for _, staticString := range m.StaticStrs {
 		arm_staticString := arm.NewStaticString(staticString.CString(), m.LivenessStack.GetNextStaticStringPostfix())
 		m.LivenessStack.AddStaticString(arm_staticString)
