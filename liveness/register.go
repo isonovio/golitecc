@@ -14,8 +14,7 @@ type Register struct {
 }
 
 func (r *Register) ToArm() string {
-	//TODO implement me
-	panic("implement me")
+	return fmt.Sprintf("%s", r.physical)
 }
 
 func NewRegister(name string, start int, end int, physical arm.Register) *Register {

@@ -27,6 +27,10 @@ const (
 	NV = "NV"
 )
 
+func ConvertToBranchCondition(op string) BranchCondition {
+	return EQ
+}
+
 // BranchDirectLabelInstruction
 // Instructs the PC to branch NOW to the label.
 // @note - Can be an address.  Please do not do this - (Mark)

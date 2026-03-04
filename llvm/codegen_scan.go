@@ -17,7 +17,7 @@ func (fn *InternFunc) ToArm() *arm.Function {
 	for _, block := range fn.blocks {
 		var label string = block.ToLabel()
 		for _, i := range block.instrs {
-			arm_func.AddInstruction(i.ResolveArm(fn.livens), label)
+			arm_func.AddInstruction(label, i.ResolveArm(fn.livens)...)
 		}
 	}
 	return arm_func

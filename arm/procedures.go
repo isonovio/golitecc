@@ -32,9 +32,9 @@ func NewCMallocProcedureInstruction(destination Register, numberOfBytes int, ty 
 func (i *CMallocProcedureInstruction) ToArm() string {
 	sb := strings.Builder{}
 	sb.WriteString(fmt.Sprintf("@ Mallocing %s bytes for %s\n", i.numberOfBytes, i.ty))
-	sb.WriteString(i.prepMallocMove.String() + "\n")
+	sb.WriteString(i.prepMallocMove.ToArm() + "\n")
 	sb.WriteString("\tbl malloc\t\t\t@ Uses the number of bytes stored in X0 as target size\n")
-	sb.WriteString(i.postMallocMove.String() + "\n")
+	sb.WriteString(i.postMallocMove.ToArm() + "\n")
 	return sb.String()
 }
 
@@ -50,12 +50,12 @@ func (i *CFreeProcedureInstruction) String() string {
 func NewCFreeProcedureInstruction(register Register) *CFreeProcedureInstruction {
 	return &CFreeProcedureInstruction{
 		source:       register,
-		prepFreeMove: NewMoveInstruction(X0, register.String()),
+		prepFreeMove: NewMoveInstruction(X0, register.ToArm()),
 	}
 }
 func (i *CFreeProcedureInstruction) ToArm() string {
 	sb := strings.Builder{}
-	sb.WriteString(i.prepFreeMove.String() + "\n")
+	sb.WriteString(i.prepFreeMove.ToArm() + "\n")
 	sb.WriteString("\tbl free\n")
 	return sb.String()
 }
@@ -72,9 +72,9 @@ type CPrintfProcedureInstruction struct {
 func (i *CPrintfProcedureInstruction) ToArm() string {
 	sb := strings.Builder{}
 	sb.WriteString(i.adrpString.String() + "\n")
-	sb.WriteString("\t" + i.adrpAdd.String() + "\n")
+	sb.WriteString("\t" + i.adrpAdd.ToArm() + "\n")
 	for _, instr := range i.adrpParamaterMoves {
-		sb.WriteString("\t" + instr.String() + "\n")
+		sb.WriteString("\t" + instr.ToArm() + "\n")
 	}
 	return sb.String()
 }
@@ -89,9 +89,9 @@ func NewCPrintfProcedureInstructionLoadNonStandard(sstr *StaticString, source Re
 	}
 	for i, src_reg := range parameters {
 		if i < 9 {
-			moves = append(moves, NewMoveInstruction(IntToRegister(i+1), src_reg.String()))
+			moves = append(moves, NewMoveInstruction(IntToRegister(i+1), src_reg.ToArm()))
 		} else {
-			moves = append(moves, NewPushInstruction(SP, src_reg.String()))
+			moves = append(moves, NewPushInstruction(SP, src_reg.ToArm()))
 		}
 	}
 
@@ -128,9 +128,9 @@ func NewCReadfProcedureInstruction(storageAddress Register, offset string, readS
 }
 func (i *CReadfProcedureInstruction) ToArm() string {
 	sb := strings.Builder{}
-	sb.WriteString("\t" + i.adrpString.String() + "\n")
-	sb.WriteString("\t" + i.adrpAddPrep.String() + "\n")
-	sb.WriteString("\t" + i.adrpAddPost.String() + "\n")
+	sb.WriteString("\t" + i.adrpString.ToArm() + "\n")
+	sb.WriteString("\t" + i.adrpAddPrep.ToArm() + "\n")
+	sb.WriteString("\t" + i.adrpAddPost.ToArm() + "\n")
 	return sb.String()
 }
 func (i *CReadfProcedureInstruction) String() string {

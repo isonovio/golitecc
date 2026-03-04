@@ -10,6 +10,7 @@ import (
 type LvenessStack struct {
 	availableRegisters []arm.Register
 	registersInUse     []*Register
+	registersInUseMap  map[string]*Register
 	staticStringMap    map[string]*arm.StaticString
 
 	stackPointer arm.Register
@@ -58,6 +59,12 @@ func (t *LvenessStack) LazyAcquireArmRegister() arm.Register {
 		return reg
 	}
 	return arm.SP
+}
+
+func (t *LvenessStack) GetRegister(register string) *Register {
+	//TODO
+	//return t.registersInUseMap[register]
+	return NewRegister(register, 0, -1, arm.X10)
 }
 
 // RemoveNextExpired

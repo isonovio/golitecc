@@ -37,8 +37,8 @@ func (fn *Function) AddSegment(name string) []Instruction {
 	fn.segmentOrder = append(fn.segmentOrder, name)
 	return fn.segments[name]
 }
-func (fn *Function) AddInstruction(i Instruction, segment string) {
-	fn.segments[segment] = append(fn.segments[segment], i)
+func (fn *Function) AddInstruction(segment string, i ...Instruction) {
+	fn.segments[segment] = append(fn.segments[segment], i...)
 }
 func (fn *Function) ToArm() string {
 	sb := strings.Builder{}
@@ -57,7 +57,7 @@ func (fn *Function) ToArm() string {
 	for _, segment := range fn.segmentOrder {
 		sb.WriteString(fmt.Sprintf(".%s:\n", segment))
 		for _, instruction := range fn.segments[segment] {
-			sb.WriteString(fmt.Sprintf("\t%s\n", instruction))
+			sb.WriteString(fmt.Sprintf("\t%s\n", instruction.ToArm()))
 		}
 	}
 

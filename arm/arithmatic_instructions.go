@@ -69,7 +69,7 @@ func (i *SubInstruction) ToArm() string {
 	if i.comparison {
 		s = "S"
 	}
-	return fmt.Sprintf("SUB%s %s, %s, %s\t\t\t@ %s = %s + %s", s, i.destination, i.op1,
+	return fmt.Sprintf("SUB%s %s, %s, %s\t\t\t@ %s = %s - %s", s, i.destination, i.op1,
 		i.op2, i.destination, i.op1, i.op2)
 }
 
@@ -98,7 +98,7 @@ func NewMulInstructionDetailed(destination Register, op1 string, op2 string, llv
 	return &MulInstruction{destination, op1, op2, llvmOp1, llvmOp2}
 }
 func (i *MulInstruction) ToArm() string {
-	return fmt.Sprintf("MUL %s, %s, %s\t\t\t@ %s = %s + %s", i.destination, i.op1,
+	return fmt.Sprintf("MUL %s, %s, %s\t\t\t@ %s = %s * %s", i.destination, i.op1,
 		i.op2, i.destination, i.op1, i.op2)
 }
 
@@ -179,7 +179,7 @@ func NewSMSubLInstructionDetailed(destination Register, op1 string, op2 string, 
 	return &SMSubLInstruction{destination, op1, op2, op3, llvmOp1, llvmOp2, llvmOp3}
 }
 func (i *SMSubLInstruction) ToArm() string {
-	return fmt.Sprintf("SMSUBL %s, %s, %s, %s\t\t\t@ %s = (%s * %s) + %s", i.destination, i.op1,
+	return fmt.Sprintf("SMSUBL %s, %s, %s, %s\t\t\t@ %s = (%s * %s) - %s", i.destination, i.op1,
 		i.op2, i.op3, i.destination, i.llvmOp1, i.llvmOp2, i.llvmOp3)
 }
 
@@ -223,6 +223,39 @@ func NewDivInstructionDetailed(destination Register, op1 string, op2 string, llv
 	return &DivInstruction{destination, op1, op2, llvmOp1, llvmOp2}
 }
 func (i *DivInstruction) ToArm() string {
-	return fmt.Sprintf("SDIV %s, %s, %s\t\t\t@ %s = %s + %s", i.destination, i.op1,
+	return fmt.Sprintf("SDIV %s, %s, %s\t\t\t@ %s = %s / %s", i.destination, i.op1,
 		i.op2, i.destination, i.op1, i.op2)
+}
+
+type BinaryInstruction struct {
+	destination Register
+	op1         string
+	op2         string
+	op          string
+}
+
+func NewBinaryInstruction(destination Register, op1, op2, op string) *BinaryInstruction {
+	return &BinaryInstruction{destination: destination, op1: op1, op2: op2, op: op}
+}
+func (i *BinaryInstruction) String() string {
+	panic("implement me")
+}
+func (i *BinaryInstruction) ToArm() string {
+	var instruction string
+	switch i.op {
+	case "and":
+		instruction = "AND"
+	case "or":
+		instruction = "ORR"
+	case "nor":
+		instruction = "ORN"
+	case "xnor":
+		instruction = "EON"
+	case "xor":
+		instruction = "EOR"
+	default:
+		instruction = "NOP"
+	}
+	return fmt.Sprintf("%s %s, %s, %s",
+		instruction, i.destination.ToArm(), i.op2, i.op1)
 }
