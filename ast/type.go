@@ -21,11 +21,6 @@ type IntType struct {
 	tok *token.Token
 }
 
-func (i *IntType) ToArm() string {
-	//TODO implement me
-	panic("implement me")
-}
-
 func NewIntType(tok *token.Token) *IntType {
 	return &IntType{tok}
 }
@@ -39,11 +34,6 @@ func (i *IntType) isType() {}
 
 type BoolType struct {
 	tok *token.Token
-}
-
-func (b *BoolType) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewBoolType(tok *token.Token) *BoolType {
@@ -61,11 +51,6 @@ type StructPtrType struct {
 	tok *token.Token
 
 	id string
-}
-
-func (s *StructPtrType) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewStructPtrType(tok *token.Token, id string) *StructPtrType {
@@ -86,11 +71,6 @@ type FieldDecl struct {
 
 	id string
 	ty Type
-}
-
-func (n *FieldDecl) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewFieldDecl(tok *token.Token, id string, ty Type) *FieldDecl {

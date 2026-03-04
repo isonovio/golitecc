@@ -1,0 +1,120 @@
+package llvm
+
+import (
+	"fmt"
+	"golite/arm"
+	"slices"
+	"strings"
+)
+
+// ------------ function ------------
+
+type OOSFunc struct {
+	fn        *InternFunc
+	blocks    []*OOSBlock
+	registers map[string]*OOSRegister
+	numInstrs int
+}
+
+func NewOOSFunc(fn *InternFunc) *OOSFunc {
+	return &OOSFunc{fn: fn, blocks: []*OOSBlock{}, registers: map[string]*OOSRegister{}}
+}
+func (fn *OOSFunc) AddBlock(b *Block) *OOSBlock {
+	blockStart := 0
+	if len(fn.blocks) > 0 {
+		blockStart = fn.blocks[len(fn.blocks)-1].end + 1
+	}
+	newBlock := NewOOSBlock(b, blockStart)
+	fn.blocks = append(fn.blocks, newBlock)
+	return newBlock
+}
+func (fn *OOSFunc) String() string {
+	var out strings.Builder
+	fmt.Fprintf(&out, "%s\n", fn.fn.FormatSig())
+	fmt.Fprintf(&out, "  Registers:\n")
+	for _, reg := range fn.RegistersSortedByStart() {
+		fmt.Fprintf(&out, "    %8s: %4d -> %4d | ", reg.name, reg.start, reg.end)
+		if reg.spillOffset == -1 {
+			fmt.Fprintf(&out, "%s\n", reg.physical)
+		} else {
+			fmt.Fprintf(&out, "SPILL %d\n", reg.spillOffset)
+		}
+	}
+	for _, b := range fn.blocks {
+		fmt.Fprintf(&out, "  L%d: %d -> %d\n", b.block.id, b.start, b.end)
+		for _, i := range b.instrs {
+			fmt.Fprintf(&out, "    %4d: %s\n", i.id, i.instr.ToLLVM())
+		}
+	}
+	return out.String()
+}
+func (fn *OOSFunc) ValueToArmValue(v *Value) string {
+	if v.IsRegister() {
+		return fn.registers[v.val].physical.ToArm()
+	} else if v.IsGlobalVar() {
+		return v.GlobalVarToArm()
+	} else {
+		return v.val
+	}
+}
+func (fn *OOSFunc) ValueToArmRegister(v *Value) arm.Register {
+	if v.IsRegister() {
+		if fn.registers[v.val] == nil {
+			panic(v.val + "NIL!!")
+		}
+		return fn.registers[v.val].physical
+	} else {
+		panic(v.val + " is not a register")
+	}
+}
+func (fn *OOSFunc) RegistersSortedByStart() []*OOSRegister {
+	registers := make([]*OOSRegister, 0, len(fn.registers))
+	for _, reg := range fn.registers {
+		registers = append(registers, reg)
+	}
+	slices.SortFunc(registers, func(a, b *OOSRegister) int { return a.start - b.start })
+	return registers
+}
+
+// ------------ block ------------
+
+type OOSBlock struct {
+	block  *Block
+	instrs []*OOSInstr
+	start  int
+	end    int
+}
+
+func NewOOSBlock(b *Block, start int) *OOSBlock {
+	return &OOSBlock{block: b, instrs: []*OOSInstr{}, start: start, end: start - 1}
+}
+func (b *OOSBlock) AddInstr(instr Instruction) {
+	b.end++
+	newInstr := NewOOSInstr(b.end, instr)
+	b.instrs = append(b.instrs, newInstr)
+}
+
+// ------------ instruction ------------
+
+type OOSInstr struct {
+	id    int
+	instr Instruction
+}
+
+func NewOOSInstr(id int, instr Instruction) *OOSInstr {
+	return &OOSInstr{id: id, instr: instr}
+}
+
+// ------------ register ------------
+
+type OOSRegister struct {
+	name        string
+	start       int // -1 for at function start
+	end         int // -1 for not used
+	physical    arm.Register
+	spillOffset int // 0-indexing, -1 for not spilling
+}
+
+func NewOOSRegister(name string, start, end int) *OOSRegister {
+	return &OOSRegister{name: name, start: start, end: end, physical: arm.X10, spillOffset: -1}
+}

@@ -247,3 +247,7 @@ func (i *GetElementPtrInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, b
 func (i *PhiInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
 	return i, true
 }
+
+func (i *MovInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+	panic("mov is a pseudo instruction")
+}

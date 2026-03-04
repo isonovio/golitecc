@@ -2,7 +2,6 @@ package llvm
 
 import (
 	"fmt"
-	"golite/arm"
 	"golite/liveness"
 	"strings"
 )
@@ -39,7 +38,7 @@ func NewModule(sourceFilename string, targetTriple string) *Module {
 	}
 
 	p.ScanFmtStr = p.AddStaticStr("%d")
-	p.ScanAddr = p.AddGlobalVar(".scan", I64)
+	p.ScanAddr = p.AddGlobalVar("_scan", I64)
 	p.AddExternFunc(CMALLOC)
 	p.AddExternFunc(CFREE)
 	p.AddExternFunc(CPRINTF)
@@ -135,26 +134,4 @@ func (m *Module) ToLLVM() string {
 	}
 
 	return b.String()
-}
-
-func (m *Module) ToArm(filename string) *arm.Program {
-	arm_program := arm.NewProgram(filename)
-
-	for _, glovalVar := range m.GlobalVars {
-		if glovalVar.Val() != "@.scan" {
-			arm_program.AddGlobalVariable(arm.NewGlobalVariable(glovalVar.Val()))
-		}
-	}
-
-	for _, staticString := range m.StaticStrs {
-		arm_staticString := arm.NewStaticString(staticString.CString(), m.LivenessStack.GetNextStaticStringPostfix())
-		m.LivenessStack.AddStaticString(arm_staticString)
-		arm_program.AddStaticString(arm_staticString)
-	}
-
-	for _, function := range m.InternFuncs {
-		arm_program.AddFunction(function.ToArm())
-	}
-
-	return arm_program
 }

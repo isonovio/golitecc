@@ -23,7 +23,13 @@ func (v *Value) TypedVal() string {
 	return fmt.Sprintf("%s %s", v.ty.ToLLVM(), v.val)
 }
 func (v *Value) IsRegister() bool {
-	return strings.HasPrefix(v.val, "%.")
+	return strings.HasPrefix(v.val, "%_")
+}
+func (v *Value) IsGlobalVar() bool {
+	return strings.HasPrefix(v.val, "@")
+}
+func (v *Value) GlobalVarToArm() string {
+	return v.val[1:]
 }
 func ValueEqual(a, b *Value) bool {
 	return a.ty == b.ty && a.val == b.val
@@ -34,9 +40,6 @@ func ValueEqual(a, b *Value) bool {
 type StaticStr struct {
 	ptr *Value
 	raw *Value
-
-	cstr    string
-	cstrlen int
 }
 
 func NewStaticStr(id int, str string) *StaticStr {
@@ -45,17 +48,14 @@ func NewStaticStr(id int, str string) *StaticStr {
 	raw := NewValue(rawTy, cstr)
 
 	ptrTy := NewPtrType(rawTy)
-	ptrVal := fmt.Sprintf("@.str.%d", id)
+	ptrVal := fmt.Sprintf("@_str_%d", id)
 	ptr := NewValue(ptrTy, ptrVal)
 
-	return &StaticStr{ptr: ptr, raw: raw,
-		cstr:    cstr,
-		cstrlen: cstrLen}
+	return &StaticStr{ptr: ptr, raw: raw}
 }
 func (s *StaticStr) CString() string {
-	return s.cstr
+	return s.raw.val
 }
-
 func (s *StaticStr) Declare() string {
 	return fmt.Sprintf("%s = private unnamed_addr constant %s", s.ptr.Val(), s.raw.TypedVal())
 }

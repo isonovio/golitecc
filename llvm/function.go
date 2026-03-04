@@ -80,7 +80,7 @@ func (f *InternFunc) FormatSig() string {
 }
 func (f *InternFunc) NewRegister(ty Type) *Value {
 	f.registerCnt += 1
-	val := fmt.Sprintf("%%.r%d", f.registerCnt)
+	val := fmt.Sprintf("%%_r%d", f.registerCnt)
 	return NewValue(ty, val)
 }
 func (f *InternFunc) NewBlock() *Block {
@@ -92,7 +92,7 @@ func (f *InternFunc) GetEntryBlock() *Block {
 	return f.entryBlock
 }
 func (f *InternFunc) AddParam(id string, ty Type) (*Value, *Value) {
-	argName := fmt.Sprintf("%%.%s", id)
+	argName := fmt.Sprintf("%%_%s", id)
 	arg := NewValue(ty, argName)
 	f.args = append(f.args, arg)
 

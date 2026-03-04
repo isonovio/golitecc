@@ -14,11 +14,6 @@ type TypeDef struct {
 	fields []*FieldDecl
 }
 
-func (t *TypeDef) ToArm() string {
-	//TODO implement me
-	panic("implement me")
-}
-
 func NewTypeDef(tok *token.Token, id string, fields []*FieldDecl) *TypeDef {
 	return &TypeDef{
 		tok:    tok,
@@ -47,11 +42,6 @@ type VarDecl struct {
 
 	ids []string
 	ty  Type
-}
-
-func (v *VarDecl) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewVarDecl(tok *token.Token, ids []string, ty Type) *VarDecl {
@@ -88,11 +78,6 @@ type FuncDef struct {
 	retTy    Type
 	varDecls []*VarDecl
 	stmts    []Statement
-}
-
-func (n *FuncDef) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewFuncDef(tok *token.Token, id string, args []*FieldDecl, retType Type, vardecls []*VarDecl, stmts []Statement) *FuncDef {
