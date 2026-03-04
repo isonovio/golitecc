@@ -22,9 +22,12 @@ func (fn *OOSFunc) ComputeLiveness() {
 		b := oosb.block
 		for _, i := range oosb.instrs {
 			defed, useds := i.instr.ResolveLiveness()
+			// by SSA, there can only be one def per register
 			if defed != nil && defed.IsRegister() {
 				defs[b][defed.val] = i.id
 			}
+			// because instructions are traversed in ascending order
+			// we can just overwrite the use location
 			for _, used := range useds {
 				if used.IsRegister() {
 					uses[b][used.val] = i.id
