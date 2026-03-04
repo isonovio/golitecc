@@ -110,7 +110,7 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 
 	phase = context.CODE_GEN
 	if args.TargetFormat == Arm {
-		panic("Not implemented")
+		llvmProgram.CodeGen()
 	}
 
 	return phase, nil
