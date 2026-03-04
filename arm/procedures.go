@@ -61,7 +61,7 @@ func (i *CFreeProcedureInstruction) ToArm() string {
 }
 
 type CPrintfProcedureInstruction struct {
-	sstr        *StaticString
+	sstr        *StaticStr
 	destination Register
 
 	adrpString         *AddressPointerInstruction
@@ -79,10 +79,10 @@ func (i *CPrintfProcedureInstruction) ToArm() string {
 	return sb.String()
 }
 
-func NewCPrintfProcedureInstruction(sstr *StaticString, parameters ...Register) *CPrintfProcedureInstruction {
+func NewCPrintfProcedureInstruction(sstr *StaticStr, parameters ...Register) *CPrintfProcedureInstruction {
 	return NewCPrintfProcedureInstructionLoadNonStandard(sstr, X0, parameters...)
 }
-func NewCPrintfProcedureInstructionLoadNonStandard(sstr *StaticString, source Register, parameters ...Register) *CPrintfProcedureInstruction {
+func NewCPrintfProcedureInstructionLoadNonStandard(sstr *StaticStr, source Register, parameters ...Register) *CPrintfProcedureInstruction {
 	var moves []Instruction = make([]Instruction, 0)
 	if source != X0 {
 		moves = append(moves, NewMoveInstruction(source, X0))
@@ -107,7 +107,7 @@ func (i *CPrintfProcedureInstruction) String() string {
 }
 
 type CReadfProcedureInstruction struct {
-	sstr        *StaticString
+	sstr        *StaticStr
 	destination Register
 
 	adrpString  *AddressPointerInstruction
@@ -117,7 +117,7 @@ type CReadfProcedureInstruction struct {
 
 // NewCReadfProcedureInstruction
 // Storage Address is the place to place the value.  It's either a raw register, or the SP with a non-zero offset.
-func NewCReadfProcedureInstruction(storageAddress Register, offset string, readString *StaticString) *CReadfProcedureInstruction {
+func NewCReadfProcedureInstruction(storageAddress Register, offset string, readString *StaticStr) *CReadfProcedureInstruction {
 	return &CReadfProcedureInstruction{
 		sstr:        readString,
 		destination: storageAddress,

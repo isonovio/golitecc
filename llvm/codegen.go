@@ -10,14 +10,14 @@ func (m *Module) CodeGen(filename string) *arm.Program {
 
 	for _, glovalVar := range m.GlobalVars {
 		if glovalVar.Val() != "@_scan" {
-			armProgram.AddGlobalVariable(arm.NewGlobalVariable(glovalVar.Val()))
+			armProgram.AddGlobalVar(arm.NewGlobalVariable(glovalVar.Val()))
 		}
 	}
 
 	for _, staticString := range m.StaticStrs {
 		armStaticStr := arm.NewStaticString(staticString.CString(), m.LivenessStack.GetNextStaticStringPostfix())
 		m.LivenessStack.AddStaticString(armStaticStr)
-		armProgram.AddStaticString(armStaticStr)
+		armProgram.AddStaticStr(armStaticStr)
 	}
 
 	for _, fn := range m.InternFuncs {
