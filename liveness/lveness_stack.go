@@ -22,12 +22,12 @@ type LvenessStack struct {
 //	Builds a new LvenessStack.
 func NewLvenessStack() *LvenessStack {
 	var avail []arm.Register
-	avail = append(avail, arm.XZR,
-		arm.X0, arm.X1, arm.X2, arm.X3, arm.X4, arm.X5, arm.X6, arm.X7, arm.X9,
+	avail = append(avail, arm.X1, arm.X2, arm.X3, arm.X4, arm.X5, arm.X6, arm.X7, arm.X9,
 		arm.X10, arm.X11, arm.X12, arm.X13, arm.X14, arm.X15, arm.X19, arm.X20, arm.X21, arm.X22,
 		arm.X23, arm.X24, arm.X25, arm.X26, arm.X27, arm.X28)
 	return &LvenessStack{
 		registersInUse:     make([]*Register, 0),
+		registersInUseMap:  make(map[string]*Register),
 		staticStringMap:    make(map[string]*arm.StaticString),
 		availableRegisters: avail,
 		stackPointer:       arm.SP,
@@ -46,6 +46,7 @@ func (t *LvenessStack) Insert(register *Register) {
 		t.sorted = false
 	}
 
+	t.registersInUseMap[register.name] = register
 	t.registersInUse = append(t.registersInUse, register)
 }
 
@@ -62,9 +63,7 @@ func (t *LvenessStack) LazyAcquireArmRegister() arm.Register {
 }
 
 func (t *LvenessStack) GetRegister(register string) *Register {
-	//TODO
-	//return t.registersInUseMap[register]
-	return NewRegister(register, 0, -1, arm.X10)
+	return t.registersInUseMap[register]
 }
 
 // RemoveNextExpired

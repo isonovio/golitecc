@@ -27,6 +27,16 @@ func NewRegister(name string, start int, end int, physical arm.Register) *Regist
 	}
 }
 
+func NewRegisterWithSpill(name string, start int, end int, physical arm.Register, spill int) *Register {
+	return &Register{
+		name:        name,
+		start:       start,
+		end:         end,
+		physical:    physical,
+		spillOffset: spill,
+	}
+}
+
 func (r *Register) String() string {
 	return fmt.Sprintf("*liveness.Register{name: \"%s\", start/end: (%d, %d), physical: \"%s\"}",
 		r.name, r.start, r.end, r.physical)
