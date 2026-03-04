@@ -49,25 +49,6 @@ func (fn *OOSFunc) String() string {
 	}
 	return out.String()
 }
-func (fn *OOSFunc) ValueToArmValue(v *Value) string {
-	if v.IsRegister() {
-		return fn.registers[v.val].physical.ToArm()
-	} else if v.IsGlobalVar() {
-		return v.GlobalVarToArm()
-	} else {
-		return v.val
-	}
-}
-func (fn *OOSFunc) ValueToArmRegister(v *Value) arm.Register {
-	if v.IsRegister() {
-		if fn.registers[v.val] == nil {
-			panic(v.val + "NIL!!")
-		}
-		return fn.registers[v.val].physical
-	} else {
-		panic(v.val + " is not a register")
-	}
-}
 func (fn *OOSFunc) RegistersSortedByStart() []*OOSRegister {
 	registers := make([]*OOSRegister, 0, len(fn.registers))
 	for _, reg := range fn.registers {

@@ -7,7 +7,7 @@ import "fmt"
 type Type interface {
 	Clause
 	ByteSize() int
-	Default() *Value
+	Default() Value
 }
 
 // ------------ type: integral ------------
@@ -25,10 +25,10 @@ func (*I64Type) ToLLVM() string {
 func (*I64Type) ByteSize() int {
 	return 8
 }
-func (ty *I64Type) Const(v int) *Value {
-	return NewValue(I64, fmt.Sprintf("%d", v))
+func (ty *I64Type) Const(v int) *I64Lit {
+	return NewI64Lit(v)
 }
-func (*I64Type) Default() *Value {
+func (*I64Type) Default() Value {
 	return I64_ZERO
 }
 
@@ -43,12 +43,12 @@ func (*I32Type) ToLLVM() string {
 	return "i32"
 }
 func (*I32Type) ByteSize() int {
-	return 4
+	return 8
 }
-func (ty *I32Type) Const(v int) *Value {
-	return NewValue(I32, fmt.Sprintf("%d", v))
+func (ty *I32Type) Const(v int) Value {
+	return NewI32Lit(v)
 }
-func (*I32Type) Default() *Value {
+func (*I32Type) Default() Value {
 	return I32_ZERO
 }
 
@@ -63,12 +63,12 @@ func (*I8Type) ToLLVM() string {
 	return "i8"
 }
 func (*I8Type) ByteSize() int {
-	return 1
+	return 8
 }
-func (ty *I8Type) Const(v int) *Value {
-	return NewValue(I8, fmt.Sprintf("%d", v))
+func (ty *I8Type) Const(v int) Value {
+	return NewI8Lit(v)
 }
-func (*I8Type) Default() *Value {
+func (*I8Type) Default() Value {
 	return I8_ZERO
 }
 
@@ -84,12 +84,12 @@ func (*I1Type) ToLLVM() string {
 	return "i1"
 }
 func (*I1Type) ByteSize() int {
-	return 1
+	return 8
 }
-func (ty *I1Type) Const(v int) *Value {
-	return NewValue(I1, fmt.Sprintf("%d", v))
+func (ty *I1Type) Const(v int) Value {
+	return NewI1Lit(v)
 }
-func (*I1Type) Default() *Value {
+func (*I1Type) Default() Value {
 	return FALSE
 }
 
@@ -108,10 +108,10 @@ func (p *Ptr) ToLLVM() string {
 func (p *Ptr) ByteSize() int {
 	return 8
 }
-func (p *Ptr) Null() *Value {
-	return NewValue(p, "null")
+func (p *Ptr) Null() *PtrLit {
+	return NewPtrLit(p, "null")
 }
-func (p *Ptr) Default() *Value {
+func (p *Ptr) Default() Value {
 	return p.Null()
 }
 func (p *Ptr) Deref() Type {
@@ -146,8 +146,8 @@ func (s *StructType) ToLLVM() string {
 func (s *StructType) ByteSize() int {
 	return s.size
 }
-func (s *StructType) Default() *Value {
-	return NewValue(s, "")
+func (s *StructType) Default() Value {
+	panic("struct type has no default value")
 }
 func (s *StructType) GetId() string {
 	return s.id
@@ -174,8 +174,8 @@ func (ty *ArrayType) ToLLVM() string {
 func (ty *ArrayType) ByteSize() int {
 	return ty.size
 }
-func (ty *ArrayType) Default() *Value {
-	return NewValue(ty, "")
+func (ty *ArrayType) Default() Value {
+	panic("array type has no default value")
 }
 
 // ------------ type: void ------------
@@ -183,7 +183,7 @@ func (ty *ArrayType) Default() *Value {
 type VoidType struct{}
 
 var VOID = &VoidType{}
-var VOID_VAL = VOID.Default()
+var VOID_VAL = NewVoidVal()
 
 func (*VoidType) ToLLVM() string {
 	return "void"
@@ -191,6 +191,6 @@ func (*VoidType) ToLLVM() string {
 func (*VoidType) ByteSize() int {
 	return 0
 }
-func (*VoidType) Default() *Value {
-	return NewValue(VOID, "")
+func (*VoidType) Default() Value {
+	return VOID_VAL
 }

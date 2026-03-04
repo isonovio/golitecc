@@ -23,14 +23,17 @@ func (fn *OOSFunc) ComputeLiveness() {
 		for _, i := range oosb.instrs {
 			defed, useds := i.instr.ResolveLiveness()
 			// by SSA, there can only be one def per register
-			if defed != nil && defed.IsRegister() {
-				defs[b][defed.val] = i.id
+			if defed != nil {
+				if reg, ok := defed.(*Register); ok {
+					defs[b][reg.id] = i.id
+				}
+
 			}
 			// because instructions are traversed in ascending order
 			// we can just overwrite the use location
 			for _, used := range useds {
-				if used.IsRegister() {
-					uses[b][used.val] = i.id
+				if reg, ok := used.(*Register); ok {
+					uses[b][reg.id] = i.id
 				}
 			}
 		}
@@ -84,7 +87,7 @@ func (fn *OOSFunc) ComputeLiveness() {
 	// compute live intervals
 	births := map[string]int{} // register -> location
 	for _, arg := range fn.fn.args {
-		births[arg.val] = -1
+		births[arg.id] = -1
 	}
 	for _, oosb := range fn.blocks {
 		b := oosb.block
@@ -125,7 +128,7 @@ func (fn *OOSFunc) ComputeLiveness() {
 
 // ------------ resolve liveness ------------
 
-func (i *AssignInstr) ResolveLiveness() (*Value, []*Value) {
+func (i *AssignInstr) ResolveLiveness() (Value, []Value) {
 	defed, useds := i.src.ResolveLiveness()
 	if defed != nil {
 		panic("impossible: assigner has def")
@@ -133,54 +136,54 @@ func (i *AssignInstr) ResolveLiveness() (*Value, []*Value) {
 	return i.dst, useds
 }
 
-func (i *AllocaInstr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{}
+func (i *AllocaInstr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{}
 }
 
-func (i *LoadInstr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{i.src}
+func (i *LoadInstr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{i.src}
 }
 
-func (i *StoreInstr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{i.src, i.dst}
+func (i *StoreInstr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{i.src, i.dst}
 }
 
-func (i *CallInstr) ResolveLiveness() (*Value, []*Value) {
+func (i *CallInstr) ResolveLiveness() (Value, []Value) {
 	return nil, i.args
 }
 
-func (i *BitcastInstr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{i.src}
+func (i *BitcastInstr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{i.src}
 }
 
-func (i *BinOpInstr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{i.op1, i.op2}
+func (i *BinOpInstr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{i.op1, i.op2}
 }
 
-func (i *IcmpInstr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{i.op1, i.op2}
+func (i *IcmpInstr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{i.op1, i.op2}
 }
 
-func (i *RetInstr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{i.val}
+func (i *RetInstr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{i.val}
 }
 
-func (i *Br1Instr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{}
+func (i *Br1Instr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{}
 }
 
-func (i *Br2Instr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{i.cond}
+func (i *Br2Instr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{i.cond}
 }
 
-func (i *GetElementPtrInstr) ResolveLiveness() (*Value, []*Value) {
-	return nil, []*Value{i.src}
+func (i *GetElementPtrInstr) ResolveLiveness() (Value, []Value) {
+	return nil, []Value{i.src}
 }
 
-func (i *PhiInstr) ResolveLiveness() (*Value, []*Value) {
+func (i *PhiInstr) ResolveLiveness() (Value, []Value) {
 	panic("phi instruction should not appear in out-of-ssa")
 }
 
-func (i *MovInstr) ResolveLiveness() (*Value, []*Value) {
-	return i.dst, []*Value{i.src}
+func (i *MovInstr) ResolveLiveness() (Value, []Value) {
+	return i.dst, []Value{i.src}
 }

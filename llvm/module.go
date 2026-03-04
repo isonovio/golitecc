@@ -10,14 +10,14 @@ type Module struct {
 	SourceFilename string
 	TargetTriple   string
 	Structs        map[string]*StructType
-	GlobalVars     map[string]*Value
-	StaticStrs     []*StaticStr
+	GlobalVars     map[string]*GlobalVar
+	StaticStrs     map[int]*StaticStr
 	InternFuncs    map[string]*InternFunc
 	ExternFuncs    map[string]*ExternFunc
 
 	// internal
-	ScanFmtStr *Value
-	ScanAddr   *Value
+	ScanFmtStr *GlobalVar
+	ScanAddr   *GlobalVar
 }
 
 func NewModule(sourceFilename string, targetTriple string) *Module {
@@ -25,8 +25,8 @@ func NewModule(sourceFilename string, targetTriple string) *Module {
 		SourceFilename: sourceFilename,
 		TargetTriple:   targetTriple,
 		Structs:        make(map[string]*StructType),
-		GlobalVars:     make(map[string]*Value),
-		StaticStrs:     make([]*StaticStr, 0),
+		GlobalVars:     make(map[string]*GlobalVar),
+		StaticStrs:     make(map[int]*StaticStr),
 		InternFuncs:    make(map[string]*InternFunc),
 		ExternFuncs:    make(map[string]*ExternFunc),
 		ScanFmtStr:     nil,
@@ -55,17 +55,17 @@ func (m *Module) GetStructType(id string) *StructType {
 	m.Structs[id] = ty
 	return ty
 }
-func (m *Module) AddGlobalVar(id string, ty Type) *Value {
-	val := fmt.Sprintf("@%s", id)
+func (m *Module) AddGlobalVar(id string, ty Type) *GlobalVar {
 	ptrTy := NewPtrType(ty)
-	v := NewValue(ptrTy, val)
+	v := NewGlobalVar(id, ptrTy)
 	m.GlobalVars[id] = v
 	return v
 }
-func (m *Module) AddStaticStr(str string) *Value {
+func (m *Module) AddStaticStr(str string) *GlobalVar {
 	id := len(m.StaticStrs)
-	m.StaticStrs = append(m.StaticStrs, NewStaticStr(id, str))
-	return m.StaticStrs[id].ptr
+	s := NewStaticStr(id, str)
+	m.StaticStrs[id] = s
+	return s.ptr
 }
 func (m *Module) AddExternFunc(fn *ExternFunc) {
 	m.ExternFuncs[fn.id] = fn

@@ -1,19 +1,112 @@
 package arm
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
-func Literal(v int) string {
-	return fmt.Sprintf("#%d", v)
+type Value interface {
+	Val() string
 }
 
-func MemLocale(r Register, offset int) string {
-	if offset == 0 {
-		return fmt.Sprintf("[%s]", r)
+// ------------ int literal ------------
+
+type IntLit struct {
+	val int
+}
+
+func NewIntLit(val int) *IntLit {
+	return &IntLit{val: val}
+}
+func NewOffsetLit(val int) *IntLit {
+	return &IntLit{val: val * 8}
+}
+func (i *IntLit) Val() string {
+	return fmt.Sprintf("#%d", i.val)
+}
+
+// ------------ register ------------
+
+func (r Register) Val() string {
+	return string(r)
+}
+
+// ------------ mem locale ------------
+
+type MemLocale struct {
+	base   Value
+	offset int
+}
+
+func NewMemLocale(base Value, offset int) *MemLocale {
+	return &MemLocale{base: base, offset: offset}
+}
+
+func (v *MemLocale) Val() string {
+	if v.offset == 0 {
+		return fmt.Sprintf("[%s]", v.base.Val())
 	} else {
-		return fmt.Sprintf("[%s, %s]", r, Literal(offset*8))
+		return fmt.Sprintf("[%s, %s]", v.base.Val(), NewOffsetLit(v.offset).Val())
 	}
 }
 
-func Lo12(v string) string {
-	return fmt.Sprintf(":lo12:%s", v)
+// ------------ lo12 ------------
+
+type Lo12 struct {
+	base Value
+}
+
+func NewLo12(base Value) *Lo12 {
+	return &Lo12{base: base}
+}
+func (v *Lo12) Val() string {
+	return fmt.Sprintf(":lo12:%s", v.base.Val())
+}
+
+// ------------ global var ------------
+
+type GlobalVar struct {
+	id string
+}
+
+func NewGlobalVar(id string) *GlobalVar {
+	return &GlobalVar{id: id}
+}
+func (v *GlobalVar) Val() string {
+	return v.id
+}
+func (v *GlobalVar) Declare() string {
+	return fmt.Sprintf(".comm %s, 8, 8", v.id)
+}
+
+// ------------ static str ------------
+
+type StaticStr struct {
+	id   string
+	val  string
+	size int
+}
+
+func NewStaticString(id string, val string) *StaticStr {
+	id = fmt.Sprintf(".%s", id)
+	val, size := ToArmString(val)
+	return &StaticStr{id: id, val: val, size: size}
+}
+func ToArmString(s string) (string, int) {
+	s = strings.ReplaceAll(s, "\\n", "\n")
+	s = strings.ReplaceAll(s, "%d", "%ld")
+	len := len(s) + 1
+	s = strings.ReplaceAll(s, "\n", "\\n")
+	return s, len
+}
+func (s *StaticStr) Val() string {
+	return s.id
+}
+func (s *StaticStr) Declare() string {
+	sb := strings.Builder{}
+
+	fmt.Fprintf(&sb, "%s:\n", s.id)
+	fmt.Fprintf(&sb, "        .asciz \"%s\"\n", s.val)
+	fmt.Fprintf(&sb, "        .size \"%s\", %d\n", s.id, s.size)
+	return sb.String()
 }

@@ -24,68 +24,72 @@ func (i *CommentInstr) ToArm() string {
 type BinOp string
 
 const (
-	ADD BinOp = "add"
-	SUB BinOp = "sub"
+	ADD  BinOp = "add"
+	SUB  BinOp = "sub"
+	MUL  BinOp = "mul"
+	SDIV BinOp = "sdiv"
+	AND  BinOp = "and"
+	ORR  BinOp = "orr"
 )
 
 type BinOpInstr struct {
 	op  BinOp
 	dst Register
-	op1 string
-	op2 string
+	op1 Value
+	op2 Value
 }
 
-func NewBinOpInstr(op BinOp, dst Register, op1 string, op2 string) *BinOpInstr {
+func NewBinOpInstr(op BinOp, dst Register, op1 Value, op2 Value) *BinOpInstr {
 	return &BinOpInstr{op: op, dst: dst, op1: op1, op2: op2}
 }
 
 func (i *BinOpInstr) ToArm() string {
-	return fmt.Sprintf("%s %s, %s, %s", i.op, i.dst, i.op1, i.op2)
+	return fmt.Sprintf("%s %s, %s, %s", i.op, i.dst, i.op1.Val(), i.op2.Val())
 }
 
 // ------------ mov ------------
 
 type MovInstr struct {
 	dst Register
-	src string
+	src Value
 }
 
-func NewMovInstr(dst Register, src string) *MovInstr {
+func NewMovInstr(dst Register, src Value) *MovInstr {
 	return &MovInstr{dst: dst, src: src}
 }
 func (i *MovInstr) ToArm() string {
-	return fmt.Sprintf("mov %s, %s", i.dst, i.src)
+	return fmt.Sprintf("mov %s, %s", i.dst, i.src.Val())
 }
 
 // ------------ str ------------
 
 type StrInstr struct {
 	src Register
-	dst string
+	dst Value
 }
 
-func NewStrInstr(src Register, dst string) *StrInstr {
+func NewStrInstr(src Register, dst Value) *StrInstr {
 	return &StrInstr{src: src, dst: dst}
 }
 func (i *StrInstr) ToArm() string {
-	return fmt.Sprintf("str %s, %s", i.src, i.dst)
+	return fmt.Sprintf("str %s, %s", i.src, i.dst.Val())
 }
 
 // ------------ ldr ------------
 
 type LdrInstr struct {
 	dst Register
-	src string
+	src Value
 }
 
-func NewLdrInstr(dst Register, src string) *LdrInstr {
+func NewLdrInstr(dst Register, src Value) *LdrInstr {
 	return &LdrInstr{dst: dst, src: src}
 }
 func (i *LdrInstr) ToArm() string {
-	return fmt.Sprintf("ldr %s, %s", i.dst, i.src)
+	return fmt.Sprintf("ldr %s, %s", i.dst, i.src.Val())
 }
 
-// ------------ ldr ------------
+// ------------ ret ------------
 
 type RetInstr struct{}
 
@@ -94,4 +98,18 @@ func NewRetInstr() *RetInstr {
 }
 func (i *RetInstr) ToArm() string {
 	return "ret"
+}
+
+// ------------ adrp ------------
+
+type AdrpInstr struct {
+	dst Register
+	src Value
+}
+
+func NewAdrpInstr(dst Register, src Value) *AdrpInstr {
+	return &AdrpInstr{dst: dst, src: src}
+}
+func (i *AdrpInstr) ToArm() string {
+	return fmt.Sprintf("adrp %s, %s", i.dst, i.src.Val())
 }
