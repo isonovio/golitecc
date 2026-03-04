@@ -26,9 +26,13 @@ func (fn *OOSFunc) AddBlock(b *Block) *OOSBlock {
 	fn.blocks = append(fn.blocks, newBlock)
 	return newBlock
 }
-func (fn *OOSFunc) ShowInstrs() string {
+func (fn *OOSFunc) String() string {
 	var out strings.Builder
 	fmt.Fprintf(&out, "%s\n", fn.fn.FormatSig())
+	fmt.Fprintf(&out, "  Registers:\n")
+	for _, reg := range fn.registers {
+		fmt.Fprintf(&out, "    %8s: %4d -> %4d\n", reg.name, reg.start, reg.end)
+	}
 	for _, b := range fn.blocks {
 		fmt.Fprintf(&out, "  L%d: %d -> %d\n", b.block.id, b.start, b.end)
 		for _, i := range b.instrs {

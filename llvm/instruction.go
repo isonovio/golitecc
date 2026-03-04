@@ -15,6 +15,11 @@ type Instruction interface {
 	// dst: the place the result of the instruction is stored
 	// vars: result of dataflow analysis
 	ResolveSSA(dst *Value, vars VarMap) (Instruction, bool)
+
+	// ComputeLiveness
+	// returns a possible value defined by the instruction
+	// returns a list of values used by the instruction
+	ResolveLiveness() (*Value, []*Value)
 }
 
 // ------------ assignment ------------

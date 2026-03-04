@@ -22,6 +22,9 @@ func (v *Value) Val() string {
 func (v *Value) TypedVal() string {
 	return fmt.Sprintf("%s %s", v.ty.ToLLVM(), v.val)
 }
+func (v *Value) IsRegister() bool {
+	return strings.HasPrefix(v.val, "%.")
+}
 func ValueEqual(a, b *Value) bool {
 	return a.ty == b.ty && a.val == b.val
 }
