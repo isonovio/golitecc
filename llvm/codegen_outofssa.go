@@ -9,23 +9,51 @@ import (
 
 type OOSFunc struct {
 	fn        *InternFunc
-	instrs    []*OOSInstr
+	blocks    []*OOSBlock
 	registers []*OOSRegister
+	numInstrs int
 }
 
 func NewOOSFunc(fn *InternFunc) *OOSFunc {
-	return &OOSFunc{fn: fn, instrs: []*OOSInstr{}, registers: []*OOSRegister{}}
+	return &OOSFunc{fn: fn, blocks: []*OOSBlock{}, registers: []*OOSRegister{}}
 }
-func (fn *OOSFunc) AddInstr(instr Instruction, block *Block) {
-	fn.instrs = append(fn.instrs, NewOOSInstr(len(fn.instrs), instr, block))
+func (fn *OOSFunc) AddBlock(b *Block) *OOSBlock {
+	blockStart := 0
+	if len(fn.blocks) > 0 {
+		blockStart = fn.blocks[len(fn.blocks)-1].end + 1
+	}
+	newBlock := NewOOSBlock(b, blockStart)
+	fn.blocks = append(fn.blocks, newBlock)
+	return newBlock
 }
 func (fn *OOSFunc) ShowInstrs() string {
 	var out strings.Builder
 	fmt.Fprintf(&out, "%s\n", fn.fn.FormatSig())
-	for _, i := range fn.instrs {
-		fmt.Fprintf(&out, "    L%d %d: %s\n", i.block.id, i.id, i.instr.ToLLVM())
+	for _, b := range fn.blocks {
+		fmt.Fprintf(&out, "  L%d: %d -> %d\n", b.block.id, b.start, b.end)
+		for _, i := range b.instrs {
+			fmt.Fprintf(&out, "    %4d: %s\n", i.id, i.instr.ToLLVM())
+		}
 	}
 	return out.String()
+}
+
+// ------------ block ------------
+
+type OOSBlock struct {
+	block  *Block
+	instrs []*OOSInstr
+	start  int
+	end    int
+}
+
+func NewOOSBlock(b *Block, start int) *OOSBlock {
+	return &OOSBlock{block: b, instrs: []*OOSInstr{}, start: start, end: start - 1}
+}
+func (b *OOSBlock) AddInstr(instr Instruction) {
+	b.end++
+	newInstr := NewOOSInstr(b.end, instr)
+	b.instrs = append(b.instrs, newInstr)
 }
 
 // ------------ instruction ------------
@@ -33,11 +61,10 @@ func (fn *OOSFunc) ShowInstrs() string {
 type OOSInstr struct {
 	id    int
 	instr Instruction
-	block *Block
 }
 
-func NewOOSInstr(id int, instr Instruction, block *Block) *OOSInstr {
-	return &OOSInstr{id: id, instr: instr, block: block}
+func NewOOSInstr(id int, instr Instruction) *OOSInstr {
+	return &OOSInstr{id: id, instr: instr}
 }
 
 // ------------ out of ssa ------------
@@ -70,18 +97,19 @@ func (fn *InternFunc) OutOfSSA() *OOSFunc {
 
 	// linearize instructions
 	for _, b := range fn.blocks {
+		oosBlock := oosFn.AddBlock(b)
 		for _, i := range b.instrs {
 			if assignInstr, ok := i.(*AssignInstr); ok {
 				if _, ok := assignInstr.src.(*PhiInstr); ok {
 					continue
 				}
 			}
-			oosFn.AddInstr(i, b)
+			oosBlock.AddInstr(i)
 		}
 		for _, i := range movs[b] {
-			oosFn.AddInstr(i, b)
+			oosBlock.AddInstr(i)
 		}
-		oosFn.AddInstr(b.terminator, b)
+		oosBlock.AddInstr(b.terminator)
 	}
 
 	return oosFn
