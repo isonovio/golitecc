@@ -11,8 +11,9 @@ We are using out second late 'token' for Milestone 3
 # Instructions
 
 ## Prerequisites
-1) GoLang >= 1.22
+1) GoLang >= 1.21.7
 2) Java JRE >= 1.8
+3) Support for ARM64
 
 ## Building
 ```bash
