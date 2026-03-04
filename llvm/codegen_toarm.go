@@ -1,147 +1,324 @@
 package llvm
 
 import (
+	"fmt"
 	"golite/arm"
 )
 
 // ------------ function ------------
 
-func (oosFn *OOSFunc) ToArm() *arm.Function {
+func (oosFn *OOSFunc) ToArm(armProg *arm.Program) *arm.Function {
 	fn := oosFn.fn
-	var armFn = arm.NewFunction(fn.id, fn.GetStackPointerGrowthSize())
+	armFn := armProg.AddFunc(fn.id)
 
-	//Add all entries to the function (maintaining at least some order)
-	armFn.AddSegment(fn.entryBlock.ToLabel())
-	for _, block := range fn.blocks {
-		if block != fn.entryBlock {
-			armFn.AddSegment(block.ToLabel())
+	// ------------ entry ------------
+
+	entryRegion := armFn.AddRegion(fmt.Sprintf(".Lentry_%s", fn.id))
+
+	stackArgs := 0
+	if len(fn.args) > 8 {
+		stackArgs = len(fn.args) - 8
+	}
+	if stackArgs%2 != 0 {
+		stackArgs++
+	}
+
+	calleeSaved := []arm.Register{}
+	for _, reg := range arm.CalleeSaved {
+		if _, ok := oosFn.usedRegs[reg]; ok {
+			calleeSaved = append(calleeSaved, reg)
+		}
+	}
+	stackCalleeSaved := len(calleeSaved)
+	if stackCalleeSaved%2 != 0 {
+		stackCalleeSaved++
+	}
+
+	stackSpill := oosFn.spill
+	if stackSpill%2 != 0 {
+		stackSpill++
+	}
+
+	stackSize := stackCalleeSaved + stackSpill + 2
+	entryRegion.AddInstr(arm.NewBinOpInstr(arm.SUB, arm.SP, arm.SP, arm.NewImmOffset(stackSize)))
+	entryRegion.AddInstr(arm.NewStrInstr(arm.X29, arm.NewMemLocale(arm.SP, 0)))
+	entryRegion.AddInstr(arm.NewStrInstr(arm.X30, arm.NewMemLocale(arm.SP, 1)))
+	entryRegion.AddInstr(arm.NewMovInstr(arm.X29, arm.SP))
+
+	for i, arg := range fn.args {
+		var src arm.Register
+		if i < 8 {
+			src = arm.ArgRegisters[i]
+		} else {
+			src = arm.Scratch[0]
+			entryRegion.AddInstr(arm.NewLdrInstr(src, arm.NewMemLocale(arm.SP, 2+stackSpill+stackCalleeSaved+i-8)))
+		}
+
+		oosReg := oosFn.registers[arg.id]
+		if oosReg.spillOffset != -1 {
+			entryRegion.AddInstr(arm.NewStrInstr(src, arm.NewMemLocale(arm.SP, 2+oosReg.spillOffset)))
+		} else {
+			entryRegion.AddInstr(arm.NewMovInstr(oosReg.physical, src))
 		}
 	}
 
-	//Convert the instructions
-	for _, block := range fn.blocks {
-		var label string = block.ToLabel()
-		for _, i := range block.instrs {
-			armFn.AddInstruction(label, i.ResolveArm(arm.X0, oosFn)...)
+	for i, reg := range calleeSaved {
+		entryRegion.AddInstr(arm.NewStrInstr(reg, arm.NewMemLocale(arm.SP, 2+stackSpill+i)))
+	}
+
+	// ------------ body ------------
+
+	for _, b := range oosFn.blocks {
+		blockRegion := armFn.AddRegion(fmt.Sprintf(".L%d_%s", b.block.id, fn.id))
+		for _, i := range b.instrs {
+			i.instr.ResolveArm(arm.Scratch[0], oosFn, armProg, blockRegion)
 		}
 	}
 
-	if fn.retTy == VOID {
-		armFn.SetDefaultReturnInstruction()
-	} else {
-		armFn.SetReturnInstruction(arm.NewReturnInstruction(arm.X0))
+	// ------------ exit ------------
+
+	exitRegion := armFn.AddRegion(fmt.Sprintf(".Lexit_%s", fn.id))
+	exitRegion.AddInstr(arm.NewLdrInstr(arm.X29, arm.NewMemLocale(arm.SP, 0)))
+	exitRegion.AddInstr(arm.NewLdrInstr(arm.X30, arm.NewMemLocale(arm.SP, 1)))
+	for i, reg := range calleeSaved {
+		exitRegion.AddInstr(arm.NewLdrInstr(reg, arm.NewMemLocale(arm.SP, 2+stackSpill+i)))
 	}
+	exitRegion.AddInstr(arm.NewBinOpInstr(arm.ADD, arm.SP, arm.SP, arm.NewImmOffset(stackSize)))
+	exitRegion.AddInstr(arm.NewRetInstr())
 
 	return armFn
 }
 
 // ------------ instructions ------------
 
-func (i *AssignInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	return i.src.ResolveArm(fn.ValueToArmRegister(i.dst), fn)
-}
-
-func (i *AllocaInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	comment := arm.NewCommentInstruction("Ignored " + i.ty.ToLLVM() + " since it is handled in preamble")
-	return []arm.Instruction{comment}
-}
-
-func (i *LoadInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	mov := arm.NewMoveInstruction(dst, fn.ValueToArmValue(i.src))
-	return []arm.Instruction{mov}
-}
-
-func (i *StoreInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	// mov := arm.NewMoveInstruction(fn.ValueToArmRegister(i.dst), fn.ValueToArmValue(i.src))
-	// return []arm.Instruction{mov}
-	return append(make([]arm.Instruction, 0),
-		arm.NewCommentInstruction("Implement me "+i.ToLLVM()))
-}
-
-func (i *CallInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	switch i.fn.GetBaseName() {
-	case "malloc":
-
-	case "free":
-
-	case "printf":
-
-	case "scanf":
-
-	default:
-		//Oh hey, not a c-func!
+func (i *AssignInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	// dst = scratch
+	dstVal := i.dst.ResolveArm(dst, fn, p, rg)
+	dstReg, ok := dstVal.(arm.Register)
+	if !ok {
+		rg.AddInstr(arm.NewMovInstr(dst, dstVal))
+		dstReg = dst
 	}
-	return append(make([]arm.Instruction, 0),
-		arm.NewCommentInstruction("Implement me "+i.fn.GetBaseName()))
+	i.src.ResolveArm(dstReg, fn, p, rg)
 }
 
-func (i *BitcastInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	//TODO implement me
-	return append(make([]arm.Instruction, 0),
-		arm.NewCommentInstruction("Implement me "+i.ToLLVM()))
+func (i *AllocaInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	panic("alloc instructions should not exist at this phase")
 }
 
-func (i *BinOpInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	op1 := fn.ValueToArmValue(i.op1)
-	op2 := fn.ValueToArmValue(i.op2)
-	switch i.op {
+func (i *LoadInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	// dst = assignee
+	src := i.src.ResolveArm(dst, fn, p, rg)
+	rg.AddInstr(arm.NewLdrInstr(dst, arm.NewMemLocale(src, 0)))
+}
+
+func (i *StoreInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	// dst = scratch
+	isrc := i.src.ResolveArm(dst, fn, p, rg)
+	src, ok := isrc.(arm.Register)
+	if !ok {
+		rg.AddInstr(arm.NewMovInstr(dst, isrc))
+		src = dst
+	}
+	idst := i.dst.ResolveArm(arm.Scratch[1], fn, p, rg)
+	rg.AddInstr(arm.NewStrInstr(src, arm.NewMemLocale(idst, 0)))
+}
+
+func (i *CallInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	// entry
+	callerSaved := []arm.Register{}
+	for _, reg := range arm.CallerSaved {
+		if _, ok := fn.usedRegs[reg]; ok {
+			callerSaved = append(callerSaved, reg)
+		}
+	}
+	stackCallerSaved := len(callerSaved)
+	if stackCallerSaved%2 != 0 {
+		stackCallerSaved++
+	}
+
+	stackArgs := 0
+	if len(i.args) > 8 {
+		stackArgs = len(i.args) - 8
+	}
+	if stackArgs%2 != 0 {
+		stackArgs++
+	}
+
+	stackSize := stackCallerSaved + stackArgs
+	if stackSize > 0 {
+		rg.AddInstr(arm.NewBinOpInstr(arm.SUB, arm.SP, arm.SP, arm.NewImmOffset(stackSize)))
+	}
+
+	for idx, reg := range callerSaved {
+		rg.AddInstr(arm.NewStrInstr(reg, arm.NewMemLocale(arm.SP, stackArgs+idx)))
+	}
+
+	for idx, arg := range i.args {
+		var argDst arm.Register
+		if idx < 8 {
+			argDst = arm.ArgRegisters[idx]
+		} else {
+			argDst = arm.Scratch[1]
+		}
+		argSrc := arg.ResolveArm(argDst, fn, p, rg)
+		if argSrc != argDst {
+			rg.AddInstr(arm.NewMovInstr(argDst, argSrc))
+		}
+		if idx >= 8 {
+			rg.AddInstr(arm.NewStrInstr(argDst, arm.NewMemLocale(arm.SP, idx-8)))
+		}
+	}
+
+	// call
+	rg.AddInstr(arm.NewBlInstr(i.fn.GetId()))
+
+	// exit
+	if i.fn.GetReturnType() != VOID {
+		rg.AddInstr(arm.NewMovInstr(arm.Scratch[1], arm.X0))
+	}
+	for idx, reg := range callerSaved {
+		rg.AddInstr(arm.NewLdrInstr(reg, arm.NewMemLocale(arm.SP, stackArgs+idx)))
+	}
+	if i.fn.GetReturnType() != VOID {
+		rg.AddInstr(arm.NewMovInstr(dst, arm.Scratch[1]))
+	}
+	rg.AddInstr(arm.NewBinOpInstr(arm.ADD, arm.SP, arm.SP, arm.NewImmOffset(stackSize)))
+}
+
+func (i *BitcastInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	print("not implemented")
+}
+
+func (i *BinOpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	op1Val := i.op1.ResolveArm(dst, fn, p, rg)
+	op2 := i.op2.ResolveArm(arm.Scratch[1], fn, p, rg)
+
+	op1, ok := op1Val.(arm.Register)
+	if !ok {
+		rg.AddInstr(arm.NewMovInstr(dst, op1))
+		op1 = dst
+	}
+
+	// some ops expect op2 also be register
+	op, allowImm := BinOpToArm(i.op)
+	if _, ok := op2.(arm.Register); !ok && !allowImm {
+		rg.AddInstr(arm.NewMovInstr(arm.Scratch[1], op2))
+		op2 = arm.Scratch[1]
+	}
+
+	rg.AddInstr(arm.NewBinOpInstr(op, dst, op1, op2))
+}
+
+// returns OP + whether allow imms
+func BinOpToArm(op string) (arm.BinOp, bool) {
+	switch op {
 	case "add":
-		add := arm.NewAddInstruction(dst, op1, op2, i.ToLLVM(), false)
-		return []arm.Instruction{add}
+		return arm.ADD, true
 	case "sub":
-		sub := arm.NewSubInstruction(dst, op1, op2, i.ToLLVM(), false)
-		return []arm.Instruction{sub}
+		return arm.SUB, true
 	case "mul":
-		mul := arm.NewMulInstruction(dst, op1, op2, i.ToLLVM())
-		return []arm.Instruction{mul}
-	case "div", "sdiv":
-		div := arm.NewDivInstruction(dst, op1, op2, i.ToLLVM())
-		return []arm.Instruction{div}
+		return arm.MUL, false
+	case "sdiv":
+		return arm.SDIV, false
+	case "and":
+		return arm.AND, true
+	case "or":
+		return arm.ORR, true
 	default:
-		bin := arm.NewBinaryInstruction(dst, op1, op2, i.op, i.ToLLVM())
-		return []arm.Instruction{bin}
+		panic("unknown binary operator")
 	}
 }
 
-func (i *IcmpInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	//TODO implement me
-	return append(make([]arm.Instruction, 0),
-		arm.NewCommentInstruction("Implement me "+i.ToLLVM()))
+func (i *IcmpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	print("not implemented")
 }
 
-func (i *RetInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	//TODO implement me
-	return append(make([]arm.Instruction, 0),
-		arm.NewCommentInstruction("Implement me "+i.ToLLVM()))
+func (i *RetInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	ival := i.val.ResolveArm(dst, fn, p, rg)
+	rg.AddInstr(arm.NewMovInstr(arm.X0, ival))
+	rg.AddInstr(arm.NewBInstr(fmt.Sprintf(".Lexit_%s", fn.fn.id)))
 }
 
-func (i *Br1Instr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	br := arm.NewBranchDirectLabelInstructionDetailed(i.lb.ToLabel(), i.ToLLVM())
-	return []arm.Instruction{br}
+func (i *Br1Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	print("not implemented")
 }
 
-func (i *Br2Instr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	cond := arm.NewConditionalBranchDirectLabelInstruction(i.lb1.ToLabel(), arm.ConvertToBranchCondition(i.cond.Val()))
-	br := arm.NewBranchDirectLabelInstruction(i.lb2.ToLabel())
-
-	//TODO implement me
-	return []arm.Instruction{cond, br}
+func (i *Br2Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	print("not implemented")
 }
 
-func (i *GetElementPtrInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	//TODO implement me
-	return append(make([]arm.Instruction, 0),
-		arm.NewCommentInstruction("Implement me "+i.ToLLVM()))
+func (i *GetElementPtrInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	srcVal := i.src.ResolveArm(dst, fn, p, rg)
+	src, ok := srcVal.(arm.Register)
+	if !ok {
+		rg.AddInstr(arm.NewMovInstr(dst, srcVal))
+		src = dst
+	}
+	if i.offset != 0 {
+		rg.AddInstr(arm.NewBinOpInstr(arm.ADD, dst, src, arm.NewImmOffset(i.offset)))
+	}
+
 }
 
-func (i *PhiInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	//TODO implement me
-	return append(make([]arm.Instruction, 0),
-		arm.NewCommentInstruction("Implement me "+i.ToLLVM()))
+func (i *PhiInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	panic("phi instruction should not exist at this phase")
 }
 
-func (i *MovInstr) ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction {
-	//TODO implement me
-	return append(make([]arm.Instruction, 0),
-		arm.NewCommentInstruction("Implement me "+i.ToLLVM()))
+func (i *MovInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
+	print("not implemented")
+}
+
+// ------------ values ------------
+
+func (v *Register) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	oosReg := fn.registers[v.id]
+	if oosReg.spillOffset == -1 {
+		return oosReg.physical
+	} else {
+		rg.AddInstr(arm.NewLdrInstr(dst, arm.NewMemLocale(arm.SP, 2+oosReg.spillOffset)))
+		return dst
+	}
+}
+
+func (v *GlobalVar) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	armVar := p.GetGlobalDef(v.id)
+	rg.AddInstr(arm.NewAdrpInstr(dst, armVar))
+	rg.AddInstr(arm.NewBinOpInstr(arm.ADD, dst, dst, arm.NewLo12(armVar)))
+	return dst
+}
+
+func (v *LocalVar) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	panic("local variables should not exist in arm")
+}
+
+func (v *I64Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	return arm.NewImm(v.val)
+}
+
+func (v *I32Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	return arm.NewImm(v.val)
+}
+
+func (v *I8Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	return arm.NewImm(v.val)
+}
+
+func (v *I1Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	return arm.NewImm(v.val)
+}
+
+func (v *VoidVal) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	panic("cannot resolve void value")
+}
+
+func (v *PtrLit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	if v.val != "null" {
+		panic("cannot translate none null iterals")
+	}
+	return arm.NewImm(0)
+}
+
+func (v *StrLit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
+	panic("cannot translate string literal")
 }

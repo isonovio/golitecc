@@ -3,7 +3,6 @@ package llvm
 import (
 	"fmt"
 	"golite/arm"
-	"golite/liveness"
 	"strings"
 )
 
@@ -11,43 +10,39 @@ type Function interface {
 	Clause
 	GetReturnType() Type
 	FormatArgs() string
-	GetBaseName() string
+	GetId() string
 }
 
-var RETURN_VAR = "_retval"
-
-var CMALLOC = NewExternFunc("malloc", &Ptr{I8}, []Type{I32}, false)
-var CFREE = NewExternFunc("free", VOID, []Type{&Ptr{I8}}, false)
-var CPRINTF = NewExternFunc("printf", I32, []Type{&Ptr{I8}}, true)
-var CSCANF = NewExternFunc("scanf", I32, []Type{&Ptr{I8}}, true)
+var CMALLOC = NewExternFunc("malloc", NewPtrType(I8), []Type{I32}, false)
+var CFREE = NewExternFunc("free", VOID, []Type{NewPtrType(I8)}, false)
+var CPRINTF = NewExternFunc("printf", I32, []Type{NewPtrType(I8)}, true)
+var CSCANF = NewExternFunc("scanf", I32, []Type{NewPtrType(I8)}, true)
 
 // ------------ function: internal ------------
 
 type InternFunc struct {
 	id         string
 	retTy      Type
-	args       []*Value
-	localVars  map[string]*Value // duplicates params
+	args       []*Register
+	localVars  map[string]*LocalVar // duplicates params
 	blocks     []*Block
 	entryBlock *Block
 
 	registerCnt int
-	livens      *liveness.LvenessStack
 	instruction []*arm.Instruction
 }
 
-func (i *InternFunc) GetBaseName() string {
+func (i *InternFunc) GetId() string {
 	return i.id
 }
 
-func NewInternFunc(id string, retTy Type, lveness *liveness.LvenessStack) *InternFunc {
+func NewInternFunc(id string, retTy Type) *InternFunc {
 	fn := &InternFunc{
 		id:          id,
 		retTy:       retTy,
-		args:        make([]*Value, 0),
-		localVars:   make(map[string]*Value),
-		blocks:      make([]*Block, 0),
-		livens:      lveness,
+		args:        []*Register{},
+		localVars:   map[string]*LocalVar{},
+		blocks:      []*Block{},
 		entryBlock:  nil,
 		registerCnt: 0,
 	}
@@ -64,14 +59,14 @@ func (f *InternFunc) GetReturnType() Type {
 func (f *InternFunc) FormatArgs() string {
 	params := make([]string, len(f.args))
 	for i, param := range f.args {
-		params[i] = param.Type().ToLLVM()
+		params[i] = param.Ty().ToLLVM()
 	}
 	return strings.Join(params, ", ")
 }
 func (f *InternFunc) FormatSig() string {
 	args := make([]string, len(f.args))
 	for i, arg := range f.args {
-		args[i] = arg.TypedVal()
+		args[i] = TypedVal(arg)
 	}
 	return fmt.Sprintf("%s %s(%s)",
 		f.retTy.ToLLVM(),
@@ -79,10 +74,10 @@ func (f *InternFunc) FormatSig() string {
 		strings.Join(args, ", "),
 	)
 }
-func (f *InternFunc) NewRegister(ty Type) *Value {
-	f.registerCnt += 1
-	val := fmt.Sprintf("%%_r%d", f.registerCnt)
-	return NewValue(ty, val)
+func (f *InternFunc) NewRegister(ty Type) *Register {
+	f.registerCnt++
+	id := fmt.Sprintf("r%d", f.registerCnt)
+	return NewRegister(id, ty)
 }
 func (f *InternFunc) NewBlock() *Block {
 	id := len(f.blocks)
@@ -92,26 +87,21 @@ func (f *InternFunc) NewBlock() *Block {
 func (f *InternFunc) GetEntryBlock() *Block {
 	return f.entryBlock
 }
-func (f *InternFunc) AddParam(id string, ty Type) (*Value, *Value) {
-	argName := fmt.Sprintf("%%_%s", id)
-	arg := NewValue(ty, argName)
+func (f *InternFunc) AddParam(id string, ty Type) (*Register, *LocalVar) {
+	arg := NewRegister(id, ty)
 	f.args = append(f.args, arg)
 
-	localName := fmt.Sprintf("%%%s", id)
-	localTy := NewPtrType(ty)
-	local := NewValue(localTy, localName)
+	local := NewLocalVar(id, NewPtrType(ty))
 	f.localVars[id] = local
 
 	return arg, local
 }
-func (f *InternFunc) AddLocalVar(id string, ty Type) *Value {
-	localName := fmt.Sprintf("%%%s", id)
-	localTy := NewPtrType(ty)
-	local := NewValue(localTy, localName)
+func (f *InternFunc) AddLocalVar(id string, ty Type) *LocalVar {
+	local := NewLocalVar(id, NewPtrType(ty))
 	f.localVars[id] = local
 	return local
 }
-func (f *InternFunc) GetVar(id string, m *Module) *Value {
+func (f *InternFunc) GetVar(id string, m *Module) Value {
 	if v, ok := f.localVars[id]; ok {
 		return v
 	}
@@ -119,10 +109,6 @@ func (f *InternFunc) GetVar(id string, m *Module) *Value {
 		return v
 	}
 	panic("variable not found")
-}
-func (f *InternFunc) GetStackPointerGrowthSize() int {
-	overflow := len(f.localVars) % 2
-	return (len(f.localVars) + overflow) * 8
 }
 
 // ------------ clause: define function ------------
@@ -213,7 +199,7 @@ type ExternFunc struct {
 	hasTrailingParams bool
 }
 
-func (f *ExternFunc) GetBaseName() string {
+func (f *ExternFunc) GetId() string {
 	return f.id
 }
 

@@ -1,6 +1,51 @@
 package arm
 
-import "strings"
+type Register string
+
+const (
+	X0  Register = "x0"
+	X1  Register = "x1"
+	X2  Register = "x2"
+	X3  Register = "x3"
+	X4  Register = "x4"
+	X5  Register = "x5"
+	X6  Register = "x6"
+	X7  Register = "x7"
+	X8  Register = "x8"
+	X9  Register = "x9"
+	X10 Register = "x10"
+	X11 Register = "x11"
+	X12 Register = "x12"
+	X13 Register = "x13"
+	X14 Register = "x14"
+	X15 Register = "x15"
+	X16 Register = "x16" // X16 Temporary Register.  --DO NOT USE--
+	X17 Register = "x17" // X17 Temporary Register.  --DO NOT USE--
+	X18 Register = "x18"
+	X19 Register = "x19"
+	X20 Register = "x20"
+	X21 Register = "x21"
+	X22 Register = "x22"
+	X23 Register = "x23"
+	X24 Register = "x24"
+	X25 Register = "x25"
+	X26 Register = "x26"
+	X27 Register = "x27"
+	X28 Register = "x28"
+	X29 Register = "x29" // X29 FramePointer.  --DO NOT USE--
+	X30 Register = "x30" // X30 LinkRegister.  --DO NOT WRITE--
+	SP  Register = "sp"  // SP Stack Pointer
+	PC  Register = "pc"  // PC Program Counter
+)
+
+var ArgRegisters []Register = []Register{X0, X1, X2, X3, X4, X5, X6, X7}
+var CallerSaved []Register = []Register{X0, X1, X2, X3, X4, X5, X6, X7, X9, X10, X11, X12, X13, X14, X15}
+var CalleeSaved []Register = []Register{X19, X20, X21, X22, X23, X24, X25, X26, X27, X28}
+var Scratch []Register = []Register{X16, X17}
+
+func (r Register) ToArm() string {
+	return string(r)
+}
 
 // Register AArch64 Registers
 //
@@ -52,140 +97,3 @@ import "strings"
 //	|____|________________|________|_______________________|
 //	| PSTATE | Processor State Register                   |
 //	|_____________________________________________________|
-type Register string
-
-func (r Register) ToArm() string {
-	return r.String()
-}
-
-func IntToRegister(i int) Register {
-	switch i {
-	case 0:
-		return X0
-	case 1:
-		return X1
-	case 2:
-		return X2
-	case 3:
-		return X3
-	case 4:
-		return X4
-	case 5:
-		return X5
-	case 6:
-		return X6
-	case 7:
-		return X7
-	case 8:
-		return X8
-	case 9:
-		return X9
-	case 10:
-		return X10
-	case 11:
-		return X11
-	case 12:
-		return X12
-	case 13:
-		return X13
-	case 14:
-		return X14
-	case 15:
-		return X15
-	case 16:
-		return X16
-	case 17:
-		return X17
-	case 18:
-		return X18
-	case 19:
-		return X19
-	case 20:
-		return X20
-	case 21:
-		return X21
-	case 22:
-		return X22
-	case 23:
-
-		return X23
-	case 24:
-		return X24
-	case 25:
-		return X25
-	case 26:
-		return X26
-	case 27:
-		return X27
-	case 28:
-		return X28
-	case 29:
-		return X29
-	case 30:
-		return X30
-	default:
-		return XZR
-	}
-}
-
-const (
-	// XZR 64 bit Global '0'; ignore writes.  https://developer.arm.com/documentation/102374/0103/Registers-in-AArch64---other-registers
-	XZR = "xzr"
-	X0  = "x0"
-	X1  = "x1"
-	X2  = "x2"
-	X3  = "x3"
-	X4  = "x4"
-	X5  = "x5"
-	X6  = "x6"
-	X7  = "x7"
-	X8  = "x8"
-	X9  = "x9"
-	X10 = "x10"
-	X11 = "x11"
-	X12 = "x12"
-	X13 = "x13"
-	X14 = "x14"
-	X15 = "x15"
-	// X16 Temporary Register.  --DO NOT USE--
-	X16 = "x16"
-	// X17 Temporary Register.  --DO NOT USE--
-	X17 = "x17"
-	X18 = "x18"
-	X19 = "x19"
-	X20 = "x20"
-	X21 = "x21"
-	X22 = "x22"
-	X23 = "x23"
-	X24 = "x24"
-	X25 = "x25"
-	X26 = "x26"
-	X27 = "x27"
-	X28 = "x28"
-	// X29 FramePointer.  --DO NOT USE--
-	X29 = "x29"
-	// X30 LinkRegister.  --DO NOT WRITE--
-	X30 = "x30"
-	// SP Stack Pointer
-	SP = "sp"
-	// PC Program Counter
-	PC = "pc"
-)
-
-func (r Register) String() string {
-	return string(r)
-}
-
-func IsRegister(op string) bool {
-	op = strings.ToLower(op)
-	switch op {
-	case XZR,
-		X0, X1, X2, X3, X4, X5, X6, X7, X8, X9,
-		X10, X11, X12, X13, X14, X15,
-		X16, X17, X18, X19, X20, X21, X22, X23, X24, X25, X26, X27, X28, X29, X30,
-		SP, PC:
-		return true
-	default:
-		return false
-	}
-}

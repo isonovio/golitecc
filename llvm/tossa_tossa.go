@@ -4,10 +4,10 @@ import (
 	"maps"
 )
 
-type VarMap map[*Value]*Value // variable -> value
-type PhiMap map[*Value]*PhiRegPair
+type VarMap map[Value]Value // variable -> value
+type PhiMap map[Value]*PhiRegPair
 type PhiRegPair struct {
-	reg *Value // register for storing the phi
+	reg *Register // register for storing the phi
 	phi Phi
 }
 
@@ -101,11 +101,11 @@ func getInVars(fn *InternFunc, b *Block, outs map[*Block]VarMap, phis map[*Block
 	in := VarMap{}
 	if b.id == fn.GetEntryBlock().id {
 		for _, v := range fn.localVars {
-			in[v] = v.Type().(*Ptr).Deref().Default()
+			in[v] = v.Ty().(*Ptr).Deref().Default()
 		}
 	} else {
 		// collect outs from parents
-		inVars := map[*Value]Phi{}
+		inVars := map[Value]Phi{}
 		for _, p := range b.parents {
 			for v, val := range outs[p] {
 				if phi, ok := inVars[v]; ok {
@@ -137,7 +137,7 @@ func getInVars(fn *InternFunc, b *Block, outs map[*Block]VarMap, phis map[*Block
 
 // ------------ ResolveSSA() helpers ------------
 
-func (v *Value) replaceWith(vars VarMap) *Value {
+func replaceWith(v Value, vars VarMap) Value {
 	if v, ok := vars[v]; ok {
 		return v
 	}
@@ -146,7 +146,7 @@ func (v *Value) replaceWith(vars VarMap) *Value {
 
 // ------------ ResolveSSA() ------------
 
-func (i *AssignInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *AssignInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	if dst != nil {
 		panic("dst must be nil")
 	}
@@ -160,14 +160,14 @@ func (i *AssignInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
 	}
 }
 
-func (i *AllocaInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *AllocaInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	return nil, false
 }
 
-func (i *LoadInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *LoadInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	// delete only if src is local var
 	if _, ok := vars[i.src]; ok {
-		vars[dst] = i.src.replaceWith(vars)
+		vars[dst] = replaceWith(i.src, vars)
 		return nil, false
 		// return i, true
 	} else {
@@ -175,11 +175,11 @@ func (i *LoadInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
 	}
 }
 
-func (i *StoreInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *StoreInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	if dst != nil {
 		panic("dst must be nil")
 	}
-	i.src = i.src.replaceWith(vars)
+	i.src = replaceWith(i.src, vars)
 
 	// delete only if dst is local var
 	if _, ok := vars[i.dst]; ok {
@@ -190,64 +190,64 @@ func (i *StoreInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
 	}
 }
 
-func (i *CallInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *CallInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	for idx, arg := range i.args {
-		i.args[idx] = arg.replaceWith(vars)
+		i.args[idx] = replaceWith(arg, vars)
 	}
 	return i, true
 }
 
-func (i *BitcastInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
-	i.src = i.src.replaceWith(vars)
+func (i *BitcastInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
+	i.src = replaceWith(i.src, vars)
 	return i, true
 }
 
-func (i *BinOpInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
-	i.op1 = i.op1.replaceWith(vars)
-	i.op2 = i.op2.replaceWith(vars)
+func (i *BinOpInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
+	i.op1 = replaceWith(i.op1, vars)
+	i.op2 = replaceWith(i.op2, vars)
 	return i, true
 }
 
-func (i *IcmpInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
-	i.op1 = i.op1.replaceWith(vars)
-	i.op2 = i.op2.replaceWith(vars)
+func (i *IcmpInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
+	i.op1 = replaceWith(i.op1, vars)
+	i.op2 = replaceWith(i.op2, vars)
 	return i, true
 }
 
-func (i *RetInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *RetInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	if dst != nil {
 		panic("dst must be nil")
 	}
-	i.val = i.val.replaceWith(vars)
+	i.val = replaceWith(i.val, vars)
 
 	return i, true
 }
 
-func (i *Br1Instr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *Br1Instr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	if dst != nil {
 		panic("dst must be nil")
 	}
 	return i, true
 }
 
-func (i *Br2Instr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *Br2Instr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	if dst != nil {
 		panic("dst must be nil")
 	}
-	i.cond = i.cond.replaceWith(vars)
+	i.cond = replaceWith(i.cond, vars)
 
 	return i, true
 }
 
-func (i *GetElementPtrInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
-	i.src = i.src.replaceWith(vars)
+func (i *GetElementPtrInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
+	i.src = replaceWith(i.src, vars)
 	return i, true
 }
 
-func (i *PhiInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *PhiInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	return i, true
 }
 
-func (i *MovInstr) ResolveSSA(dst *Value, vars VarMap) (Instruction, bool) {
+func (i *MovInstr) ResolveSSA(dst Value, vars VarMap) (Instruction, bool) {
 	panic("mov is a pseudo instruction")
 }

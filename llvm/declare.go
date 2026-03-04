@@ -22,10 +22,10 @@ func (d *DefStruct) ToLLVM() string {
 // ------------ clause: declare global var ------------
 
 type DeclGlobalVar struct {
-	v *Value
+	v *GlobalVar
 }
 
 func (d *DeclGlobalVar) ToLLVM() string {
 	init := d.v.ty.(*Ptr).Deref().Default()
-	return fmt.Sprintf("%s = common global %s", d.v.Val(), init.TypedVal())
+	return fmt.Sprintf("%s = common global %s", d.v.Val(), TypedVal(init))
 }

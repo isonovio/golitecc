@@ -34,6 +34,7 @@ func (fn *OOSFunc) AllocRegisters() {
 				i++
 			}
 			inUse = slices.Insert(inUse, i, reg)
+			fn.usedRegs[reg.physical] = true
 		} else {
 			last := inUse[len(inUse)-1]
 			if reg.end < last.end {
@@ -55,4 +56,6 @@ func (fn *OOSFunc) AllocRegisters() {
 			}
 		}
 	}
+
+	fn.spill = spill
 }

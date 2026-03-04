@@ -15,26 +15,26 @@ type Instruction interface {
 	// if the boolean is false, the instruction is deleted
 	// dst: the place the result of the instruction is stored
 	// vars: result of dataflow analysis
-	ResolveSSA(dst *Value, vars VarMap) (Instruction, bool)
+	ResolveSSA(dst Value, vars VarMap) (Instruction, bool)
 
 	// ResolveLiveness
 	// returns a possible value defined by the instruction
 	// returns a list of values used by the instruction
-	ResolveLiveness() (*Value, []*Value)
+	ResolveLiveness() (Value, []Value)
 
 	// ToARM
-	ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction
+	ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region)
 }
 
 // ------------ assignment ------------
 
 type AssignInstr struct {
 	// invariance: dst.type must match src.retTy
-	dst *Value
+	dst Value
 	src Instruction
 }
 
-func NewAssignInstr(dst *Value, src Instruction) *AssignInstr {
+func NewAssignInstr(dst Value, src Instruction) *AssignInstr {
 	return &AssignInstr{dst: dst, src: src}
 }
 func (i *AssignInstr) ToLLVM() string {
@@ -67,17 +67,17 @@ func (i *AllocaInstr) RetType() Type {
 // ------------ load ------------
 
 type LoadInstr struct {
-	src *Value // must be pointer
+	src Value // must be pointer
 }
 
-func NewLoadInstr(src *Value) *LoadInstr {
+func NewLoadInstr(src Value) *LoadInstr {
 	return &LoadInstr{src: src}
 }
 func (i *LoadInstr) ToLLVM() string {
-	return fmt.Sprintf("load %s, %s", i.RetType().ToLLVM(), i.src.TypedVal())
+	return fmt.Sprintf("load %s, %s", i.RetType().ToLLVM(), TypedVal(i.src))
 }
 func (i *LoadInstr) RetType() Type {
-	return i.src.Type().(*Ptr).Deref()
+	return i.src.Ty().(*Ptr).Deref()
 }
 
 // ------------ store ------------
@@ -85,15 +85,15 @@ func (i *LoadInstr) RetType() Type {
 // ref: https://llvm.org/docs/LangRef.html#store-instruction
 type StoreInstr struct {
 	// invariance: dst.type is pointer to src.type
-	src *Value
-	dst *Value
+	src Value
+	dst Value
 }
 
-func NewStoreInstr(src *Value, dst *Value) *StoreInstr {
+func NewStoreInstr(src Value, dst Value) *StoreInstr {
 	return &StoreInstr{src: src, dst: dst}
 }
 func (i *StoreInstr) ToLLVM() string {
-	return fmt.Sprintf("store %s, %s", i.src.TypedVal(), i.dst.TypedVal())
+	return fmt.Sprintf("store %s, %s", TypedVal(i.src), TypedVal(i.dst))
 }
 func (i *StoreInstr) RetType() Type {
 	return VOID
@@ -104,16 +104,16 @@ func (i *StoreInstr) RetType() Type {
 type CallInstr struct {
 	// invariance: args match fn.args
 	fn   Function
-	args []*Value
+	args []Value
 }
 
-func NewCallInstr(fn Function, args []*Value) *CallInstr {
+func NewCallInstr(fn Function, args []Value) *CallInstr {
 	return &CallInstr{fn: fn, args: args}
 }
 func (i *CallInstr) ToLLVM() string {
 	args := make([]string, len(i.args))
 	for j, arg := range i.args {
-		args[j] = arg.TypedVal()
+		args[j] = TypedVal(arg)
 	}
 
 	return fmt.Sprintf(
@@ -131,15 +131,15 @@ func (i *CallInstr) RetType() Type {
 // ------------ bitcast ------------
 
 type BitcastInstr struct {
-	src *Value
+	src Value
 	dst Type
 }
 
-func NewBitcastInstr(src *Value, dst Type) *BitcastInstr {
+func NewBitcastInstr(src Value, dst Type) *BitcastInstr {
 	return &BitcastInstr{src: src, dst: dst}
 }
 func (i *BitcastInstr) ToLLVM() string {
-	return fmt.Sprintf("bitcast %s to %s", i.src.TypedVal(), i.dst.ToLLVM())
+	return fmt.Sprintf("bitcast %s to %s", TypedVal(i.src), i.dst.ToLLVM())
 }
 func (i *BitcastInstr) RetType() Type {
 	return i.dst
@@ -150,13 +150,13 @@ func (i *BitcastInstr) RetType() Type {
 type BinOpInstr struct {
 	// invariance: op1.type == op2.type
 	op  string
-	op1 *Value
-	op2 *Value
+	op1 Value
+	op2 Value
 	ty  Type
 }
 
-func NewBinOpInstr(op string, op1 *Value, op2 *Value) *BinOpInstr {
-	return &BinOpInstr{op: op, op1: op1, op2: op2, ty: op1.ty}
+func NewBinOpInstr(op string, op1 Value, op2 Value) *BinOpInstr {
+	return &BinOpInstr{op: op, op1: op1, op2: op2, ty: op1.Ty()}
 }
 func (i *BinOpInstr) ToLLVM() string {
 	return fmt.Sprintf(
@@ -176,13 +176,13 @@ func (i *BinOpInstr) RetType() Type {
 type IcmpInstr struct {
 	// invariance: op1.type == op2.type
 	op  string
-	op1 *Value
-	op2 *Value
+	op1 Value
+	op2 Value
 	ty  Type
 }
 
-func NewIcmpInstr(op string, op1 *Value, op2 *Value) *IcmpInstr {
-	return &IcmpInstr{op: op, op1: op1, op2: op2, ty: op1.ty}
+func NewIcmpInstr(op string, op1 Value, op2 Value) *IcmpInstr {
+	return &IcmpInstr{op: op, op1: op1, op2: op2, ty: op1.Ty()}
 }
 func (i *IcmpInstr) ToLLVM() string {
 	return fmt.Sprintf("icmp %s %s %s, %s", i.op, i.ty.ToLLVM(), i.op1.Val(), i.op2.Val())
@@ -194,17 +194,17 @@ func (i *IcmpInstr) RetType() Type {
 // ------------ ret ------------
 
 type RetInstr struct {
-	val *Value
+	val Value
 }
 
-func NewRetInstr(val *Value) *RetInstr {
+func NewRetInstr(val Value) *RetInstr {
 	return &RetInstr{val: val}
 }
 func (i *RetInstr) ToLLVM() string {
-	if i.val.Type() == VOID {
+	if i.val.Ty() == VOID {
 		return "ret void"
 	} else {
-		return fmt.Sprintf("ret %s", i.val.TypedVal())
+		return fmt.Sprintf("ret %s", TypedVal(i.val))
 	}
 
 }
@@ -231,16 +231,16 @@ func (i *Br1Instr) RetType() Type {
 // ------------ br2 ------------
 
 type Br2Instr struct {
-	cond *Value
+	cond Value
 	lb1  *Block
 	lb2  *Block
 }
 
-func NewBr2Instr(cond *Value, lb1 *Block, lb2 *Block) *Br2Instr {
+func NewBr2Instr(cond Value, lb1 *Block, lb2 *Block) *Br2Instr {
 	return &Br2Instr{cond: cond, lb1: lb1, lb2: lb2}
 }
 func (i *Br2Instr) ToLLVM() string {
-	return fmt.Sprintf("br %s, label %s, label %s", i.cond.TypedVal(), i.lb1.ToLLVM(), i.lb2.ToLLVM())
+	return fmt.Sprintf("br %s, label %s, label %s", TypedVal(i.cond), i.lb1.ToLLVM(), i.lb2.ToLLVM())
 }
 func (i *Br2Instr) RetType() Type {
 	return VOID
@@ -249,13 +249,13 @@ func (i *Br2Instr) RetType() Type {
 // ------------ getelementptr ------------
 
 type GetElementPtrInstr struct {
-	src    *Value // src.type must be pointer
+	src    Value // src.type must be pointer
 	offset int
 	ty     Type
 }
 
-func NewGetElementPtrInstr(src *Value, offset int) *GetElementPtrInstr {
-	innerTy := src.Type().(*Ptr).Deref()
+func NewGetElementPtrInstr(src Value, offset int) *GetElementPtrInstr {
+	innerTy := src.Ty().(*Ptr).Deref()
 	var ty Type
 	switch innerTy := innerTy.(type) {
 	case *StructType:
@@ -275,10 +275,10 @@ func NewGetElementPtrInstr(src *Value, offset int) *GetElementPtrInstr {
 func (i *GetElementPtrInstr) ToLLVM() string {
 	return fmt.Sprintf(
 		"getelementptr %s, %s, %s, %s",
-		i.src.Type().(*Ptr).Deref().ToLLVM(),
-		i.src.TypedVal(),
-		I32_ZERO.TypedVal(),
-		I32.Const(i.offset).TypedVal(),
+		i.src.Ty().(*Ptr).Deref().ToLLVM(),
+		TypedVal(i.src),
+		TypedVal(I32_ZERO),
+		TypedVal(I32.Const(i.offset)),
 	)
 }
 func (i *GetElementPtrInstr) RetType() Type {
@@ -311,13 +311,13 @@ func (i *PhiInstr) RetType() Type {
 	return phiType(i.phi)
 }
 
-type Phi map[*Block]*Value
+type Phi map[*Block]Value
 
 // if all values are the same, return theSameValue, true
 // otherwise, return false
 // assumes that phi is not empty
-func phiAllSame(phi Phi) (*Value, bool) {
-	var first *Value
+func phiAllSame(phi Phi) (Value, bool) {
+	var first Value
 	hasFirst := false
 
 	for _, v := range phi {
@@ -340,7 +340,7 @@ func phiAllSame(phi Phi) (*Value, bool) {
 // assumes that phi is not empty
 func phiType(phi Phi) Type {
 	for _, v := range phi {
-		return v.ty
+		return v.Ty()
 	}
 	panic("phi is empty")
 }
@@ -349,15 +349,15 @@ func phiType(phi Phi) Type {
 // pseudo instruction
 
 type MovInstr struct {
-	dst *Value
-	src *Value
+	dst Value
+	src Value
 }
 
-func NewMovInstr(dst *Value, src *Value) *MovInstr {
+func NewMovInstr(dst Value, src Value) *MovInstr {
 	return &MovInstr{dst: dst, src: src}
 }
 func (i *MovInstr) ToLLVM() string {
-	return fmt.Sprintf("[PSEUDO] %s = %s", i.dst.Val(), i.src.TypedVal())
+	return fmt.Sprintf("[PSEUDO] %s = %s", i.dst.Val(), TypedVal(i.src))
 }
 func (i *MovInstr) RetType() Type {
 	panic("mov is a pseudo instruction")

@@ -120,7 +120,7 @@ func (n *PrintStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 	getelementptr := llvm.NewGetElementPtrInstr(fmtStr, 0)
 	b.AddInstr(llvm.NewAssignInstr(fmtStrReg, getelementptr))
 
-	exprs := make([]*llvm.Value, len(n.exprs)+1)
+	exprs := make([]llvm.Value, len(n.exprs)+1)
 	exprs[0] = fmtStrReg
 	for i, expr := range n.exprs {
 		exprs[i+1] = expr.ResolveRVal(st, p, fn, b)
@@ -136,7 +136,7 @@ func (n *ReadStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Inter
 	b.AddInstr(llvm.NewAssignInstr(fmtStrReg, getelementptr))
 
 	// load global variable into register
-	b.AddInstr(llvm.NewCallInstr(llvm.CSCANF, []*llvm.Value{fmtStrReg, p.ScanAddr}))
+	b.AddInstr(llvm.NewCallInstr(llvm.CSCANF, []llvm.Value{fmtStrReg, p.ScanAddr}))
 	load := llvm.NewLoadInstr(p.ScanAddr)
 	scanReg := fn.NewRegister(llvm.I64)
 	b.AddInstr(llvm.NewAssignInstr(scanReg, load))
@@ -151,7 +151,7 @@ func (n *ReadStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Inter
 func (n *DeleteStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
 	expr := n.expr.ResolveRVal(st, p, fn, b)
 
-	b.AddInstr(llvm.NewCallInstr(llvm.CFREE, []*llvm.Value{expr}))
+	b.AddInstr(llvm.NewCallInstr(llvm.CFREE, []llvm.Value{expr}))
 	return b, false
 }
 
@@ -245,9 +245,9 @@ func (n *InvocStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 
 // ------------ expressions ------------
 
-func (n *InvocExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *InvocExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	called := p.GetFunc(n.fn)
-	args := make([]*llvm.Value, len(n.args))
+	args := make([]llvm.Value, len(n.args))
 	for i, arg := range n.args {
 		args[i] = arg.ResolveRVal(st, p, fn, b)
 	}
@@ -263,9 +263,9 @@ func (n *InvocExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 	}
 }
 
-func (n *FieldExpr) ResolveLVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *FieldExpr) ResolveLVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	expr := n.expr.ResolveRVal(st, p, fn, b)
-	exprTyId := expr.Type().(*llvm.Ptr).Deref().(*llvm.StructType).GetId()
+	exprTyId := expr.Ty().(*llvm.Ptr).Deref().(*llvm.StructType).GetId()
 
 	offset := -1
 	entry, _ := st.GetStruct(exprTyId)
@@ -286,7 +286,7 @@ func (n *FieldExpr) ResolveLVal(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 	return reg
 }
 
-func (n *FieldExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *FieldExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	ptr := n.ResolveLVal(st, p, fn, b)
 	reg := fn.NewRegister(n.GetType().ToLLVMType(p))
 	load := llvm.NewLoadInstr(ptr)
@@ -295,11 +295,11 @@ func (n *FieldExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 	return reg
 }
 
-func (n *NewptrExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *NewptrExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	regI8Ptr := fn.NewRegister(llvm.NewPtrType(llvm.I8))
 	ty := p.GetStructType(n.id)
 	byteSize := llvm.I32.Const(ty.ByteSize())
-	malloc := llvm.NewCallInstr(llvm.CMALLOC, []*llvm.Value{byteSize})
+	malloc := llvm.NewCallInstr(llvm.CMALLOC, []llvm.Value{byteSize})
 	b.AddInstr(llvm.NewAssignInstr(regI8Ptr, malloc))
 
 	ptrTy := llvm.NewPtrType(ty)
@@ -309,11 +309,11 @@ func (n *NewptrExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.Int
 	return reg
 }
 
-func (n *VarExpr) ResolveLVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *VarExpr) ResolveLVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	return fn.GetVar(n.id, p)
 }
 
-func (n *VarExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *VarExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	ptr := n.ResolveLVal(st, p, fn, b)
 	reg := fn.NewRegister(n.GetType().ToLLVMType(p))
 	load := llvm.NewLoadInstr(ptr)
@@ -322,7 +322,7 @@ func (n *VarExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.Intern
 	return reg
 }
 
-func (n *BinaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *BinaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	lhs := n.lhs.ResolveRVal(st, p, fn, b)
 	rhs := n.rhs.ResolveRVal(st, p, fn, b)
 
@@ -337,7 +337,7 @@ func (n *BinaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.Int
 	return reg
 }
 
-func (n *UnaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *UnaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	expr := n.expr.ResolveRVal(st, p, fn, b)
 	reg := fn.NewRegister(n.GetType().ToLLVMType(p))
 
@@ -356,11 +356,11 @@ func (n *UnaryExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 
 // ------------ literal ------------
 
-func (n *IntLit) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *IntLit) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	return llvm.I64.Const(n.val)
 }
 
-func (n *BoolLit) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *BoolLit) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	if n.val {
 		return llvm.TRUE
 	} else {
@@ -368,6 +368,6 @@ func (n *BoolLit) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.Intern
 	}
 }
 
-func (n *NilLit) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
+func (n *NilLit) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
 	return n.GetType().ToLLVMType(p).(*llvm.Ptr).Null()
 }

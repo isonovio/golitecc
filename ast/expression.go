@@ -18,14 +18,14 @@ type Expression interface {
 	// retTy allows inference for nil
 	// if retTy == nil, after calling, need to check expr.GetType() is not nil
 	ResolveTypes(st st.SymbolTable, retTy internal.Type) *context.LocalError
-	ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value
+	ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value
 }
 
 type LValue interface {
 	Expression
 	isLValue()
 
-	ResolveLVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value
+	ResolveLVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value
 }
 
 // ------------ InvocExpr ------------
