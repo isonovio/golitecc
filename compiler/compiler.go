@@ -60,6 +60,7 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 		return phase, errs
 	}
 
+	phase = context.NAME_RESOLVER
 	NameResolver := sa.NewNameResolver(SymbolResolver.GetErrors(), st)
 	NameResolver.Exec(ast)
 	if errs := NameResolver.GetErrors(); len(errs) > 0 {
@@ -110,6 +111,7 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 	phase = context.CODE_GEN
 	armProgram := llvmProgram.ToArm(args.InputSourceFilename)
 	if args.TargetFormat == Arm {
+		llvmProgram.CodeGen()
 		SaveToFile(armProgram.OutputFilename(), armProgram.ToArm())
 	}
 

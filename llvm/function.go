@@ -67,6 +67,17 @@ func (f *InternFunc) FormatArgs() string {
 	}
 	return strings.Join(params, ", ")
 }
+func (f *InternFunc) FormatSig() string {
+	args := make([]string, len(f.args))
+	for i, arg := range f.args {
+		args[i] = arg.TypedVal()
+	}
+	return fmt.Sprintf("%s %s(%s)",
+		f.retTy.ToLLVM(),
+		f.ToLLVM(),
+		strings.Join(args, ", "),
+	)
+}
 func (f *InternFunc) NewRegister(ty Type) *Value {
 	f.registerCnt += 1
 	val := fmt.Sprintf("%%.r%d", f.registerCnt)
@@ -122,15 +133,7 @@ type DefFunc struct {
 func (d *DefFunc) ToLLVM() string {
 	var b strings.Builder
 
-	args := make([]string, len(d.f.args))
-	for i, arg := range d.f.args {
-		args[i] = arg.TypedVal()
-	}
-	fmt.Fprintf(&b, "define %s %s(%s) {\n",
-		d.f.retTy.ToLLVM(),
-		d.f.ToLLVM(),
-		strings.Join(args, ", "),
-	)
+	fmt.Fprintf(&b, "define %s {\n", d.f.FormatSig())
 
 	for _, block := range d.f.blocks {
 		def := &DefBlock{block}

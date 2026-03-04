@@ -247,14 +247,20 @@ func (n *InvocStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 
 func (n *InvocExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {
 	called := p.GetFunc(n.fn)
-	reg := fn.NewRegister(called.GetReturnType())
 	args := make([]*llvm.Value, len(n.args))
 	for i, arg := range n.args {
 		args[i] = arg.ResolveRVal(st, p, fn, b)
 	}
 	call := llvm.NewCallInstr(called, args)
-	b.AddInstr(llvm.NewAssignInstr(reg, call))
-	return reg
+
+	if called.GetReturnType() == llvm.VOID {
+		b.AddInstr(call)
+		return nil
+	} else {
+		reg := fn.NewRegister(called.GetReturnType())
+		b.AddInstr(llvm.NewAssignInstr(reg, call))
+		return reg
+	}
 }
 
 func (n *FieldExpr) ResolveLVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) *llvm.Value {

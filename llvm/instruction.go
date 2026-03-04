@@ -18,6 +18,11 @@ type Instruction interface {
 	// vars: result of dataflow analysis
 	ResolveSSA(dst *Value, vars VarMap) (Instruction, bool)
 	ResolveArm(livens *liveness.LvenessStack) []arm.Instruction
+
+	// ComputeLiveness
+	// returns a possible value defined by the instruction
+	// returns a list of values used by the instruction
+	ResolveLiveness() (*Value, []*Value)
 }
 
 // ------------ assignment ------------
