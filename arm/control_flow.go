@@ -109,3 +109,23 @@ func (i *CommentInstruction) ToArm() string {
 
 	return sb.String()[:len(sb.String())-2]
 }
+
+type ReturnInstruction struct {
+	ret Register
+}
+
+func NewReturnInstruction(ret Register) *ReturnInstruction {
+	return &ReturnInstruction{ret: ret}
+}
+func NewDefaultReturnInstruction() *ReturnInstruction {
+	return &ReturnInstruction{ret: XZR}
+}
+func (i *ReturnInstruction) ToArm() string {
+	if i.ret == XZR {
+		return "RET"
+	}
+	return fmt.Sprintf("RET\t%s", i.ret.ToArm())
+}
+func (i *ReturnInstruction) String() string {
+	return "Return " + i.ret.String()
+}

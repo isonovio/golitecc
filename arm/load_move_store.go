@@ -167,3 +167,18 @@ func (i *StorePairInstruction) String() string {
 func (i *StorePairInstruction) ToArm() string {
 	return fmt.Sprintf("STP %s, %s [%s]", i.reg1, i.reg2, SP)
 }
+
+type LoadPairInstruction struct {
+	reg1 Register
+	reg2 Register
+}
+
+func NewLoadPairInstruction(reg1 Register, reg2 Register) *LoadPairInstruction {
+	return &LoadPairInstruction{reg1, reg2}
+}
+func (i *LoadPairInstruction) String() string {
+	return string("LoadPairInstruction(" + i.reg1 + " " + i.reg2 + ")")
+}
+func (i *LoadPairInstruction) ToArm() string {
+	return fmt.Sprintf("LDP %s, %s, [%s], #16", i.reg1, i.reg2, SP)
+}
