@@ -38,8 +38,9 @@ func ValueEqual(a, b *Value) bool {
 // ------------ static string ------------
 
 type StaticStr struct {
-	ptr *Value
-	raw *Value
+	ptr  *Value
+	raw  *Value
+	orig string
 }
 
 func NewStaticStr(id int, str string) *StaticStr {
@@ -51,7 +52,7 @@ func NewStaticStr(id int, str string) *StaticStr {
 	ptrVal := fmt.Sprintf("@_str_%d", id)
 	ptr := NewValue(ptrTy, ptrVal)
 
-	return &StaticStr{ptr: ptr, raw: raw}
+	return &StaticStr{ptr: ptr, raw: raw, orig: str}
 }
 func (s *StaticStr) CString() string {
 	return s.raw.val

@@ -8,28 +8,21 @@ import (
 func (m *Module) CodeGen(filename string) *arm.Program {
 	armProgram := arm.NewProgram(filename)
 
-	for _, glovalVar := range m.GlobalVars {
-		if glovalVar.Val() != "@_scan" {
-			armProgram.AddGlobalVar(arm.NewGlobalVariable(glovalVar.Val()))
-		}
+	for _, v := range m.GlobalVars {
+		armProgram.AddGlobalVar(v.GlobalVarToArm())
 	}
 
-	for _, staticString := range m.StaticStrs {
-		armStaticStr := arm.NewStaticString(staticString.CString(), m.LivenessStack.GetNextStaticStringPostfix())
-		m.LivenessStack.AddStaticString(armStaticStr)
-		armProgram.AddStaticStr(armStaticStr)
+	for _, s := range m.StaticStrs {
+		armProgram.AddStaticStr(s.ptr.GlobalVarToArm(), s.orig)
 	}
 
 	for _, fn := range m.InternFuncs {
 		oosFn := fn.OutOfSSA()
 		oosFn.ComputeLiveness()
 		oosFn.AllocRegisters()
-		//for _, rg := range oosFn.registers {
-		//	fn.livens.Insert(rg.ToLivenessRegister())
-		//}
 		fmt.Println(oosFn.String())
-		armFn := oosFn.ToArm()
-		armProgram.AddFunction(armFn)
+
+		oosFn.ToArm(armProgram)
 	}
 
 	return armProgram

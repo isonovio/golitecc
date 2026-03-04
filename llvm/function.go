@@ -3,7 +3,6 @@ package llvm
 import (
 	"fmt"
 	"golite/arm"
-	"golite/liveness"
 	"strings"
 )
 
@@ -32,7 +31,6 @@ type InternFunc struct {
 	entryBlock *Block
 
 	registerCnt int
-	livens      *liveness.LvenessStack
 	instruction []*arm.Instruction
 }
 
@@ -40,14 +38,13 @@ func (i *InternFunc) GetBaseName() string {
 	return i.id
 }
 
-func NewInternFunc(id string, retTy Type, lveness *liveness.LvenessStack) *InternFunc {
+func NewInternFunc(id string, retTy Type) *InternFunc {
 	fn := &InternFunc{
 		id:          id,
 		retTy:       retTy,
 		args:        make([]*Value, 0),
 		localVars:   make(map[string]*Value),
 		blocks:      make([]*Block, 0),
-		livens:      lveness,
 		entryBlock:  nil,
 		registerCnt: 0,
 	}
@@ -119,10 +116,6 @@ func (f *InternFunc) GetVar(id string, m *Module) *Value {
 		return v
 	}
 	panic("variable not found")
-}
-func (f *InternFunc) GetStackPointerGrowthSize() int {
-	overflow := len(f.localVars) % 2
-	return (len(f.localVars) + overflow) * 8
 }
 
 // ------------ clause: define function ------------

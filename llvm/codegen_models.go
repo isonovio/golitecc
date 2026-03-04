@@ -13,11 +13,12 @@ type OOSFunc struct {
 	fn        *InternFunc
 	blocks    []*OOSBlock
 	registers map[string]*OOSRegister
-	numInstrs int
+	spill     int
+	usedRegs  map[arm.Register]bool
 }
 
 func NewOOSFunc(fn *InternFunc) *OOSFunc {
-	return &OOSFunc{fn: fn, blocks: []*OOSBlock{}, registers: map[string]*OOSRegister{}}
+	return &OOSFunc{fn: fn, blocks: []*OOSBlock{}, registers: map[string]*OOSRegister{}, spill: 0, usedRegs: map[arm.Register]bool{}}
 }
 func (fn *OOSFunc) AddBlock(b *Block) *OOSBlock {
 	blockStart := 0

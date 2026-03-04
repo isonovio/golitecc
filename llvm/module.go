@@ -2,7 +2,6 @@ package llvm
 
 import (
 	"fmt"
-	"golite/liveness"
 	"strings"
 )
 
@@ -15,8 +14,6 @@ type Module struct {
 	StaticStrs     []*StaticStr
 	InternFuncs    map[string]*InternFunc
 	ExternFuncs    map[string]*ExternFunc
-
-	LivenessStack *liveness.LvenessStack
 
 	// internal
 	ScanFmtStr *Value
@@ -32,7 +29,6 @@ func NewModule(sourceFilename string, targetTriple string) *Module {
 		StaticStrs:     make([]*StaticStr, 0),
 		InternFuncs:    make(map[string]*InternFunc),
 		ExternFuncs:    make(map[string]*ExternFunc),
-		LivenessStack:  liveness.NewLvenessStack(),
 		ScanFmtStr:     nil,
 		ScanAddr:       nil,
 	}
@@ -75,7 +71,7 @@ func (m *Module) AddExternFunc(fn *ExternFunc) {
 	m.ExternFuncs[fn.id] = fn
 }
 func (m *Module) AddInternFunc(id string, retTy Type) *InternFunc {
-	fn := NewInternFunc(id, retTy, m.LivenessStack)
+	fn := NewInternFunc(id, retTy)
 	m.InternFuncs[id] = fn
 	return fn
 }
