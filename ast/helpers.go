@@ -17,11 +17,6 @@ type Block struct {
 	stmts []Statement
 }
 
-func (b *Block) ToArm() string {
-	//TODO implement me
-	panic("implement me")
-}
-
 func NewBlock(tok *token.Token, stmts []Statement) *Block {
 	return &Block{tok: tok, stmts: stmts}
 }
@@ -47,11 +42,6 @@ type BinOpNode struct {
 	tok *token.Token
 
 	op internal.BinOp
-}
-
-func (b *BinOpNode) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewBinOpNode(tok *token.Token, op internal.BinOp) *BinOpNode {

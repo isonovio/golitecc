@@ -1,24 +1,8 @@
 package llvm
 
 import (
-	"golite/arm"
 	"maps"
-	"slices"
 )
-
-type OOSRegister struct {
-	name        string
-	start       int // -1 for at function start
-	end         int
-	physical    arm.Register
-	spillOffset int // 0-indexing, -1 for not spilling
-}
-
-func NewOOSRegister(name string, start, end int) *OOSRegister {
-	return &OOSRegister{name: name, start: start, end: end, physical: arm.X10, spillOffset: -1}
-}
-
-// ------------ clause: resolve liveness ------------ ()
 
 func (fn *OOSFunc) ComputeLiveness() {
 	ins := map[*Block]map[string]bool{}  // registers
@@ -129,20 +113,12 @@ func (fn *OOSFunc) ComputeLiveness() {
 		}
 	}
 
-	registers := []*OOSRegister{}
 	for reg, birth := range births {
-		newReg := NewOOSRegister(reg, birth, deaths[reg])
-		registers = append(registers, newReg)
+		fn.registers[reg] = NewOOSRegister(reg, birth, deaths[reg])
 	}
-	// sort by ascending death
-	slices.SortFunc(registers, func(a, b *OOSRegister) int {
-		return a.end - b.end
-	})
-
-	fn.registers = registers
 }
 
-// ------------ clause: resolve liveness ------------
+// ------------ resolve liveness ------------
 
 func (i *AssignInstr) ResolveLiveness() (*Value, []*Value) {
 	defed, useds := i.src.ResolveLiveness()

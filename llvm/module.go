@@ -2,7 +2,6 @@ package llvm
 
 import (
 	"fmt"
-	"golite/arm"
 	"golite/liveness"
 	"strings"
 )
@@ -135,20 +134,4 @@ func (m *Module) ToLLVM() string {
 	}
 
 	return b.String()
-}
-
-func (m *Module) ToArm(filename string) *arm.Program {
-	arm_program := arm.NewProgram(filename)
-
-	for _, staticString := range m.StaticStrs {
-		arm_staticString := arm.NewStaticString(staticString.CString(), m.LivenessStack.GetNextStaticStringPostfix())
-		m.LivenessStack.AddStaticString(arm_staticString)
-		arm_program.AddStaticString(arm_staticString)
-	}
-
-	for _, function := range m.InternFuncs {
-		arm_program.AddFunction(function.ToArm())
-	}
-
-	return arm_program
 }

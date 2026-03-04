@@ -38,11 +38,6 @@ type InvocExpr struct {
 	args []Expression
 }
 
-func (n *InvocExpr) ToArm() string {
-	//TODO implement me
-	panic("implement me")
-}
-
 func NewInvocExpr(tok *token.Token, fn string, args []Expression) *InvocExpr {
 	return &InvocExpr{tok: tok, ty: nil, fn: fn, args: args}
 }
@@ -76,11 +71,6 @@ type FieldExpr struct {
 	field string
 }
 
-func (n *FieldExpr) ToArm() string {
-	//TODO implement me
-	panic("implement me")
-}
-
 func NewFieldExpr(tok *token.Token, expr Expression, field string) *FieldExpr {
 	return &FieldExpr{tok: tok, ty: nil, expr: expr, field: field}
 }
@@ -105,11 +95,6 @@ type NewptrExpr struct {
 	id string
 }
 
-func (n *NewptrExpr) ToArm() string {
-	//TODO implement me
-	panic("implement me")
-}
-
 func NewNewptrExpr(tok *token.Token, id string) *NewptrExpr {
 	return &NewptrExpr{tok: tok, ty: nil, id: id}
 }
@@ -131,11 +116,6 @@ type VarExpr struct {
 	ty  internal.Type
 
 	id string
-}
-
-func (n *VarExpr) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewVarExpr(tok *token.Token, id string) *VarExpr {
@@ -165,11 +145,6 @@ type BinaryExpr struct {
 	rhs Expression
 }
 
-func (n *BinaryExpr) ToArm() string {
-	//TODO implement me
-	panic("implement me")
-}
-
 func NewBinaryExpr(tok *token.Token, op internal.BinOp, lhs, rhs Expression) *BinaryExpr {
 	return &BinaryExpr{tok: tok, ty: nil, opTy: nil, op: op, lhs: lhs, rhs: rhs}
 }
@@ -195,11 +170,6 @@ type UnaryExpr struct {
 
 	op   internal.UnOp
 	expr Expression
-}
-
-func (n *UnaryExpr) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewUnaryExpr(tok *token.Token, op internal.UnOp, expr Expression) *UnaryExpr {

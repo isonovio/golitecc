@@ -28,11 +28,6 @@ type VarEntry struct {
 	scope SymbolScope
 }
 
-func (v *VarEntry) ToArm() string {
-	//TODO implement me
-	panic("implement me")
-}
-
 func NewVarEntry(id string, scope SymbolScope) *VarEntry {
 	return &VarEntry{
 		id:    id,
@@ -59,11 +54,6 @@ type StructEntry struct {
 	fields     map[string]internal.Type
 	fieldNames []string
 	scope      SymbolScope
-}
-
-func (s *StructEntry) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewStructEntry(id string, scope SymbolScope) *StructEntry {
@@ -120,11 +110,6 @@ type FuncEntry struct {
 	retTy      internal.Type
 	localTable *LocalTable
 	scope      SymbolScope
-}
-
-func (f *FuncEntry) ToArm() string {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewFuncEntry(id string, localTable *LocalTable, scope SymbolScope) *FuncEntry {
