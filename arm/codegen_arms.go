@@ -21,10 +21,10 @@ func NewFunction(name string, stackPointerOffset int) *Function {
 	// Optimization point for the future.
 	preambleInstructions = append(preambleInstructions,
 		NewCommentInstruction("We are always allocating space on the stack pointer, in case we need it in the future."),
-		NewSubInstruction(SP, SP, strconv.Itoa(stackPointerOffset), false))
+		NewSubInstruction(SP, SP, strconv.Itoa(stackPointerOffset), "", false))
 	preambleInstructions = append(preambleInstructions,
 		NewCommentInstruction("We further allocate space for the current sp and fp, in preparation of copying the current stack pointer into sp."),
-		NewSubInstruction(SP, SP, strconv.Itoa(16), false),
+		NewSubInstruction(SP, SP, strconv.Itoa(16), "", false),
 		NewStorePairInstruction(X29, X30,
 			fmt.Sprintf("Storing x29 and x30 before engaging the function")),
 		NewMoveInstructionDetailed(X29, SP, "Aligning the frame pointer with the current function"))
@@ -33,7 +33,7 @@ func NewFunction(name string, stackPointerOffset int) *Function {
 	epilogueInstructions = append(epilogueInstructions,
 		NewCommentInstruction("Done to restore the stack pointer at the end of the function."),
 		NewLoadPairInstruction(X29, X30, "Loading old stack pointer and frame pointer back off the stack."),
-		NewAddInstruction(SP, SP, strconv.Itoa(stackPointerOffset), false))
+		NewAddInstruction(SP, SP, strconv.Itoa(stackPointerOffset), "", false))
 	return &Function{
 		name:                 name,
 		segments:             make(map[string][]Instruction),

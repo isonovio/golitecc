@@ -13,8 +13,7 @@ type AddInstruction struct {
 	destination Register
 	op1         string
 	op2         string
-	llvmOp1     string
-	llvmOp2     string
+	comment     string
 	comparison  bool
 }
 
@@ -23,21 +22,17 @@ func (i *AddInstruction) String() string {
 	panic("implement me")
 }
 
-func NewAddInstruction(destination Register, op1 string, op2 string, comparison bool) *AddInstruction {
-	return NewAddInstructionDetailed(destination, op1, op2, op1, op2, comparison)
-}
-func NewAddInstructionDetailed(destination Register, op1 string, op2 string, llvmOp1 string, llvmOp2 string, comparison bool) *AddInstruction {
+func NewAddInstruction(destination Register, op1 string, op2 string, comment string, comparison bool) *AddInstruction {
 	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
-	llvmOp1, llvmOp2 = ConvertLlvmLiteralToArmLiteral(llvmOp1, llvmOp2)
-	return &AddInstruction{destination, op1, op2, llvmOp1, llvmOp2, comparison}
+	return &AddInstruction{destination, op1, op2, comment, comparison}
 }
 func (i *AddInstruction) ToArm() string {
 	var s string = ""
 	if i.comparison {
 		s = "S"
 	}
-	return fmt.Sprintf("ADD%s %s, %s, %s\t\t\t@ %s = %s + %s", s, i.destination, i.op1,
-		i.op2, i.destination, i.op1, i.op2)
+	return fmt.Sprintf("ADD%s %s, %s, %s\t\t\t@ %s", s, i.destination, i.op1,
+		i.op2, i.comment)
 }
 
 // SubInstruction
@@ -46,8 +41,7 @@ type SubInstruction struct {
 	destination Register
 	op1         string
 	op2         string
-	llvmOp1     string
-	llvmOp2     string
+	comment     string
 	comparison  bool
 }
 
@@ -56,21 +50,17 @@ func (i *SubInstruction) String() string {
 	panic("implement me")
 }
 
-func NewSubInstruction(destination Register, op1 string, op2 string, comparison bool) *SubInstruction {
-	return NewSubInstructionDetailed(destination, op1, op2, op1, op2, comparison)
-}
-func NewSubInstructionDetailed(destination Register, op1 string, op2 string, llvmOp1 string, llvmOp2 string, comparison bool) *SubInstruction {
+func NewSubInstruction(destination Register, op1 string, op2 string, comment string, comparison bool) *SubInstruction {
 	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
-	llvmOp1, llvmOp2 = ConvertLlvmLiteralToArmLiteral(llvmOp1, llvmOp2)
-	return &SubInstruction{destination, op1, op2, llvmOp1, llvmOp2, comparison}
+	return &SubInstruction{destination, op1, op2, comment, comparison}
 }
 func (i *SubInstruction) ToArm() string {
 	var s string = ""
 	if i.comparison {
 		s = "S"
 	}
-	return fmt.Sprintf("SUB%s %s, %s, %s\t\t\t@ %s = %s - %s", s, i.destination, i.op1,
-		i.op2, i.destination, i.op1, i.op2)
+	return fmt.Sprintf("SUB%s %s, %s, %s\t\t\t@ %s", s, i.destination, i.op1,
+		i.op2, i.comment)
 }
 
 // MulInstruction
@@ -80,8 +70,7 @@ type MulInstruction struct {
 	destination Register
 	op1         string
 	op2         string
-	llvmOp1     string
-	llvmOp2     string
+	comment     string
 }
 
 func (i *MulInstruction) String() string {
@@ -89,17 +78,13 @@ func (i *MulInstruction) String() string {
 	panic("implement me")
 }
 
-func NewMulInstruction(destination Register, op1 string, op2 string) *MulInstruction {
-	return NewMulInstructionDetailed(destination, op1, op2, op1, op2)
-}
-func NewMulInstructionDetailed(destination Register, op1 string, op2 string, llvmOp1 string, llvmOp2 string) *MulInstruction {
+func NewMulInstruction(destination Register, op1 string, op2 string, comment string) *MulInstruction {
 	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
-	llvmOp1, llvmOp2 = ConvertLlvmLiteralToArmLiteral(llvmOp1, llvmOp2)
-	return &MulInstruction{destination, op1, op2, llvmOp1, llvmOp2}
+	return &MulInstruction{destination, op1, op2, comment}
 }
 func (i *MulInstruction) ToArm() string {
-	return fmt.Sprintf("MUL %s, %s, %s\t\t\t@ %s = %s * %s", i.destination, i.op1,
-		i.op2, i.destination, i.op1, i.op2)
+	return fmt.Sprintf("MUL %s, %s, %s\t\t\t@ %s", i.destination, i.op1,
+		i.op2, i.comment)
 }
 
 // SMAddLInstruction
@@ -110,9 +95,7 @@ type SMAddLInstruction struct {
 	op1         string
 	op2         string
 	op3         string
-	llvmOp1     string
-	llvmOp2     string
-	llvmOp3     string
+	comment     string
 }
 
 func (i *SMAddLInstruction) String() string {
@@ -120,33 +103,26 @@ func (i *SMAddLInstruction) String() string {
 	panic("implement me")
 }
 
-func NewSMAddLInstruction(destination Register, op1 string, op2 string, op3 string) *SMAddLInstruction {
-	return NewSMAddLInstructionDetailed(destination, op1, op2, op3, op1, op2, op3)
-}
-func NewSMAddLInstructionDetailed(destination Register, op1 string, op2 string, op3 string, llvmOp1 string,
-	llvmOp2 string, llvmOp3 string) *SMAddLInstruction {
+func NewSMAddLInstruction(destination Register, op1 string, op2 string, op3 string, comment string) *SMAddLInstruction {
 	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
-	llvmOp1, llvmOp2 = ConvertLlvmLiteralToArmLiteral(llvmOp1, llvmOp2)
-	op3, llvmOp3 = ConvertLlvmLiteralToArmLiteral(op3, llvmOp3)
-	return &SMAddLInstruction{destination, op1, op2, op3, llvmOp1, llvmOp2, llvmOp3}
+	op3, _ = ConvertLlvmLiteralToArmLiteral(op3, "")
+	return &SMAddLInstruction{destination, op1, op2, op3, comment}
 }
 func (i *SMAddLInstruction) ToArm() string {
-	return fmt.Sprintf("SMADDL %s, %s, %s, %s\t\t\t@ %s = (%s * %s) + %s", i.destination, i.op1,
-		i.op2, i.op3, i.destination, i.llvmOp1, i.llvmOp2, i.llvmOp3)
+	return fmt.Sprintf("SMADDL %s, %s, %s, %s\t\t\t@ %s", i.destination, i.op1,
+		i.op2, i.op3, i.comment)
 }
 
 // ReduceToMultiplyAdd
 // Converts Multiply and Add to an MLA.
 // Uses both i1.op1, i1.op2, and i2.op2.
-func ReduceToMultiplyAdd(i1 MulInstruction, i2 AddInstruction, destination Register) *SMAddLInstruction {
+func ReduceToMultiplyAdd(i1 MulInstruction, i2 AddInstruction, destination Register, comment string) *SMAddLInstruction {
 	return &SMAddLInstruction{
 		destination: destination,
 		op1:         i1.op1,
 		op2:         i1.op2,
 		op3:         i2.op2,
-		llvmOp1:     i1.llvmOp1,
-		llvmOp2:     i1.llvmOp2,
-		llvmOp3:     i2.llvmOp2,
+		comment:     comment,
 	}
 }
 
@@ -158,9 +134,7 @@ type SMSubLInstruction struct {
 	op1         string
 	op2         string
 	op3         string
-	llvmOp1     string
-	llvmOp2     string
-	llvmOp3     string
+	comment     string
 }
 
 func (i *SMSubLInstruction) String() string {
@@ -168,33 +142,26 @@ func (i *SMSubLInstruction) String() string {
 	panic("implement me")
 }
 
-func NewSMSubLInstruction(destination Register, op1 string, op2 string, op3 string) *SMSubLInstruction {
-	return NewSMSubLInstructionDetailed(destination, op1, op2, op3, op1, op2, op3)
-}
-func NewSMSubLInstructionDetailed(destination Register, op1 string, op2 string, op3 string, llvmOp1 string,
-	llvmOp2 string, llvmOp3 string) *SMSubLInstruction {
+func NewSMSubLInstruction(destination Register, op1 string, op2 string, op3 string, comment string) *SMSubLInstruction {
 	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
-	llvmOp1, llvmOp2 = ConvertLlvmLiteralToArmLiteral(llvmOp1, llvmOp2)
-	op3, llvmOp3 = ConvertLlvmLiteralToArmLiteral(op3, llvmOp3)
-	return &SMSubLInstruction{destination, op1, op2, op3, llvmOp1, llvmOp2, llvmOp3}
+	op3, _ = ConvertLlvmLiteralToArmLiteral(op3, "")
+	return &SMSubLInstruction{destination, op1, op2, op3, comment}
 }
 func (i *SMSubLInstruction) ToArm() string {
-	return fmt.Sprintf("SMSUBL %s, %s, %s, %s\t\t\t@ %s = (%s * %s) - %s", i.destination, i.op1,
-		i.op2, i.op3, i.destination, i.llvmOp1, i.llvmOp2, i.llvmOp3)
+	return fmt.Sprintf("SMSUBL %s, %s, %s, %s\t\t\t@ %s", i.destination, i.op1,
+		i.op2, i.op3, i.comment)
 }
 
 // ReduceToMultiplySub
 // Converts Multiply and Add to an MLA.
 // Uses both i1.op1, i1.op2, and i2.op2.
-func ReduceToMultiplySub(i1 MulInstruction, i2 SubInstruction, destination Register) *SMSubLInstruction {
+func ReduceToMultiplySub(i1 MulInstruction, i2 SubInstruction, destination Register, comment string) *SMSubLInstruction {
 	return &SMSubLInstruction{
 		destination: destination,
 		op1:         i1.op1,
 		op2:         i1.op2,
 		op3:         i2.op2,
-		llvmOp1:     i1.llvmOp1,
-		llvmOp2:     i1.llvmOp2,
-		llvmOp3:     i2.llvmOp2,
+		comment:     comment,
 	}
 }
 
@@ -205,8 +172,7 @@ type DivInstruction struct {
 	destination Register
 	op1         string
 	op2         string
-	llvmOp1     string
-	llvmOp2     string
+	comment     string
 }
 
 func (i *DivInstruction) String() string {
@@ -214,30 +180,29 @@ func (i *DivInstruction) String() string {
 	panic("implement me")
 }
 
-func NewDivInstruction(destination Register, op1 string, op2 string) *DivInstruction {
-	return NewDivInstructionDetailed(destination, op1, op2, op1, op2)
-}
-func NewDivInstructionDetailed(destination Register, op1 string, op2 string, llvmOp1 string, llvmOp2 string) *DivInstruction {
+func NewDivInstruction(destination Register, op1 string, op2 string, comment string) *DivInstruction {
 	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
-	llvmOp1, llvmOp2 = ConvertLlvmLiteralToArmLiteral(llvmOp1, llvmOp2)
-	return &DivInstruction{destination, op1, op2, llvmOp1, llvmOp2}
+	return &DivInstruction{destination, op1, op2, comment}
 }
 func (i *DivInstruction) ToArm() string {
-	return fmt.Sprintf("SDIV %s, %s, %s\t\t\t@ %s = %s / %s", i.destination, i.op1,
-		i.op2, i.destination, i.op1, i.op2)
+	return fmt.Sprintf("SDIV %s, %s, %s\t\t\t@ %s", i.destination, i.op1,
+		i.op2, i.comment)
 }
 
 // BinaryInstruction
+//
 //	Add a binary based instruction
 type BinaryInstruction struct {
 	destination Register
 	op1         string
 	op2         string
 	op          string
+	comment     string
 }
 
-func NewBinaryInstruction(destination Register, op1, op2, op string) *BinaryInstruction {
-	return &BinaryInstruction{destination: destination, op1: op1, op2: op2, op: op}
+func NewBinaryInstruction(destination Register, op1, op2, op string, comment string) *BinaryInstruction {
+	return &BinaryInstruction{destination: destination, op1: op1,
+		op2: op2, op: op, comment: comment}
 }
 func (i *BinaryInstruction) String() string {
 	panic("implement me")
@@ -258,6 +223,6 @@ func (i *BinaryInstruction) ToArm() string {
 	default:
 		instruction = "NOP"
 	}
-	return fmt.Sprintf("%s %s, %s, %s",
-		instruction, i.destination.ToArm(), i.op2, i.op1)
+	return fmt.Sprintf("%s %s, %s, %s\t\t\t@ %s",
+		instruction, i.destination.ToArm(), i.op2, i.op1, i.comment)
 }
