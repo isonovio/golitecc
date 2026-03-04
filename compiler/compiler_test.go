@@ -122,7 +122,7 @@ func TestExecWithValidSimpleProgram(t *testing.T) {
 	phase, errs := Exec(args)
 
 	// Should complete successfully at LLVM phase
-	if phase != context.LLVM {
+	if phase != context.IR_LOWERING {
 		t.Errorf("Expected phase LLVM, got %v", phase)
 	}
 	if len(errs) > 0 {
@@ -229,7 +229,7 @@ func TestExecWithShowTokensFlag(t *testing.T) {
 
 	phase, errs := Exec(args)
 
-	if phase != context.LLVM {
+	if phase != context.IR_LOWERING {
 		t.Errorf("Expected phase LLVM, got %v", phase)
 	}
 	if len(errs) > 0 {
@@ -265,7 +265,7 @@ func TestExecWithShowASTFlag(t *testing.T) {
 
 	phase, errs := Exec(args)
 
-	if phase != context.LLVM {
+	if phase != context.IR_LOWERING {
 		t.Errorf("Expected phase LLVM, got %v", phase)
 	}
 	if len(errs) > 0 {
@@ -301,7 +301,7 @@ func TestExecWithShowNamesFlag(t *testing.T) {
 
 	phase, errs := Exec(args)
 
-	if phase != context.LLVM {
+	if phase != context.IR_LOWERING {
 		t.Errorf("Expected phase LLVM, got %v", phase)
 	}
 	if len(errs) > 0 {
@@ -344,7 +344,7 @@ func TestExecWithCustomTargetTriplet(t *testing.T) {
 
 			phase, errs := Exec(args)
 
-			if phase != context.LLVM {
+			if phase != context.IR_LOWERING {
 				t.Errorf("Expected phase LLVM for triplet %q, got %v", triplet, phase)
 			}
 			if len(errs) > 0 {
@@ -382,7 +382,7 @@ func TestExecDefaultTargetTriplet(t *testing.T) {
 	phase, errs := Exec(args)
 
 	// Should use default triplet "x86_64-linux-gnu" and complete successfully
-	if phase != context.LLVM {
+	if phase != context.IR_LOWERING {
 		t.Errorf("Expected phase LLVM, got %v", phase)
 	}
 	if len(errs) > 0 {
@@ -422,7 +422,7 @@ func TestExecMultipleVariables(t *testing.T) {
 
 	phase, errs := Exec(args)
 
-	if phase != context.LLVM {
+	if phase != context.IR_LOWERING {
 		t.Errorf("Expected phase LLVM, got %v", phase)
 	}
 	if len(errs) > 0 {
@@ -462,7 +462,7 @@ func main() {
 
 	phase, errs := Exec(args)
 
-	if phase != context.LLVM {
+	if phase != context.IR_LOWERING {
 		t.Errorf("Expected phase LLVM, got %v", phase)
 	}
 	if len(errs) > 0 {
@@ -502,7 +502,7 @@ func main() {
 
 	phase, errs := Exec(args)
 
-	if phase != context.LLVM {
+	if phase != context.IR_LOWERING {
 		t.Errorf("Expected phase LLVM, got %v", phase)
 	}
 	if len(errs) > 0 {
@@ -568,7 +568,7 @@ func TestCompilerPhaseProgression(t *testing.T) {
 	phase, errs := Exec(args)
 
 	// Should reach LLVM phase
-	if phase != context.LLVM {
+	if phase != context.IR_LOWERING {
 		t.Errorf("Expected final phase LLVM, got %v", phase)
 	}
 

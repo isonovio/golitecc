@@ -11,7 +11,7 @@ type LvenessStack struct {
 	availableRegisters []arm.Register
 	registersInUse     []*Register
 	registersInUseMap  map[string]*Register
-	staticStringMap    map[string]*arm.StaticString
+	staticStringMap    map[string]*arm.StaticStr
 
 	stackPointer arm.Register
 	sorted       bool
@@ -28,7 +28,7 @@ func NewLvenessStack() *LvenessStack {
 	return &LvenessStack{
 		registersInUse:     make([]*Register, 0),
 		registersInUseMap:  make(map[string]*Register),
-		staticStringMap:    make(map[string]*arm.StaticString),
+		staticStringMap:    make(map[string]*arm.StaticStr),
 		availableRegisters: avail,
 		stackPointer:       arm.SP,
 		sorted:             false,
@@ -122,6 +122,6 @@ func (t *LvenessStack) GetNextStaticStringPostfix() int {
 	return len(t.staticStringMap) + 1
 }
 
-func (t *LvenessStack) AddStaticString(staticString *arm.StaticString) {
+func (t *LvenessStack) AddStaticString(staticString *arm.StaticStr) {
 	t.staticStringMap[staticString.String()] = staticString
 }

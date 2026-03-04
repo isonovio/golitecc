@@ -94,37 +94,37 @@ func (fn *Function) String() string {
 	return fmt.Sprintf("arm.Function{%s}", fn.name)
 }
 
-type GlobalVariable struct {
-	Name string
+type GlobalVar struct {
+	name string
 }
 
-func NewGlobalVariable(name string) *GlobalVariable {
-	return &GlobalVariable{Name: name}
+func NewGlobalVariable(name string) *GlobalVar {
+	return &GlobalVar{name: name}
 }
-func (gv *GlobalVariable) String() string {
-	return gv.Name
+func (gv *GlobalVar) String() string {
+	return gv.name
 }
-func (gv *GlobalVariable) ToArm() string {
-	return gv.Name
+func (gv *GlobalVar) ToArm() string {
+	return gv.name
 }
 
-type StaticString struct {
+type StaticStr struct {
 	value    string
 	size     int
 	callName string
 }
 
-func NewStaticString(value string, nameOffset int) *StaticString {
-	return &StaticString{
+func NewStaticString(value string, nameOffset int) *StaticStr {
+	return &StaticStr{
 		value:    value[1:len(value)-4] + "\"",
 		size:     len(value[1 : len(value)-4]),
 		callName: fmt.Sprintf(".FMTSTR%d", nameOffset),
 	}
 }
-func (s *StaticString) String() string {
+func (s *StaticStr) String() string {
 	return s.callName
 }
-func (s *StaticString) ToArm() string {
+func (s *StaticStr) ToArm() string {
 	sb := strings.Builder{}
 
 	sb.WriteString(fmt.Sprintf("%s:\n", s.callName))
@@ -133,75 +133,6 @@ func (s *StaticString) ToArm() string {
 	return sb.String()
 }
 
-func (s *StaticString) LoadOffset(i int) string {
+func (s *StaticStr) LoadOffset(i int) string {
 	return fmt.Sprintf(":lo%d:%s", i, s.callName)
-}
-
-type Program struct {
-	arch        string
-	armFilename string
-
-	functions       []*Function
-	globalVariables []*GlobalVariable
-	staticStrings   []*StaticString
-}
-
-func (p *Program) String() string {
-	//TODO implement me
-	panic("implement me")
-}
-
-func NewProgram(filename string) *Program {
-	return &Program{
-		arch:            "armv8-a",
-		armFilename:     filename + ".s",
-		functions:       []*Function{},
-		globalVariables: []*GlobalVariable{},
-		staticStrings:   []*StaticString{},
-	}
-}
-
-func (p *Program) AddFunction(function *Function) {
-	p.functions = append(p.functions, function)
-}
-
-func (p *Program) AddGlobalVariable(globalVariable *GlobalVariable) {
-	p.globalVariables = append(p.globalVariables, globalVariable)
-}
-
-func (p *Program) AddStaticString(staticString *StaticString) {
-	p.staticStrings = append(p.staticStrings, staticString)
-}
-
-func (p *Program) GetStaticString() []*StaticString {
-	return p.staticStrings
-}
-
-func (p *Program) OutputFilename() string {
-	return p.armFilename
-}
-
-func (arm_p *Program) ToArm() string {
-	sb := strings.Builder{}
-	sb.WriteString(fmt.Sprintf(".arch %s\n\n", arm_p.arch))
-
-	// Globals
-	for _, globa := range arm_p.globalVariables {
-		sb.WriteString(fmt.Sprintf(".comm %s, 8, 8\t\t@ Allocation pointer for value in virtual memory\n", globa.Name))
-	}
-	sb.WriteString("@ End of Globals\n\n")
-
-	// Text
-	sb.WriteString(".text\n")
-	for _, funcl := range arm_p.functions {
-		sb.WriteString(funcl.ToArm())
-		sb.WriteString("\n")
-	}
-
-	sb.WriteString("@ Static Strings\n\n")
-	for _, sstr := range arm_p.staticStrings {
-		sb.WriteString(sstr.ToArm())
-		sb.WriteString("\n")
-	}
-	return sb.String()
 }
