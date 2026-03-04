@@ -38,15 +38,6 @@ func (v *Register) Ty() Type {
 func (v *Register) Val() string {
 	return fmt.Sprintf("%%_%s", v.id)
 }
-func (v *Register) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	oosReg := fn.registers[v.id]
-	if oosReg.spillOffset == -1 {
-		return oosReg.physical
-	} else {
-		rg.AddInstr(arm.NewLdrInstr(dst, arm.NewMemLocale(arm.SP, 2+oosReg.spillOffset)))
-		return dst
-	}
-}
 
 // ------------ global var ------------
 
@@ -65,13 +56,6 @@ func (v *GlobalVar) Val() string {
 	return fmt.Sprintf("@%s", v.id)
 }
 
-func (v *GlobalVar) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	armVar := p.GetGlobalVar(v.id)
-	rg.AddInstr(arm.NewAdrpInstr(dst, armVar))
-	rg.AddInstr(arm.NewBinOpInstr(arm.ADD, dst, dst, arm.NewLo12(armVar)))
-	return arm.NewMemLocale(dst, 0)
-}
-
 // ------------ local var ------------
 
 type LocalVar struct {
@@ -87,9 +71,6 @@ func (v *LocalVar) Ty() Type {
 }
 func (v *LocalVar) Val() string {
 	return fmt.Sprintf("%%%s", v.id)
-}
-func (v *LocalVar) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	panic("local variables should not exist in arm")
 }
 
 // ------------ i64 literal ------------
@@ -107,9 +88,6 @@ func (v *I64Lit) Ty() Type {
 func (v *I64Lit) Val() string {
 	return fmt.Sprintf("%d", v.val)
 }
-func (v *I64Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	return arm.NewIntLit(v.val)
-}
 
 // ------------ i32 literal ------------
 
@@ -125,9 +103,6 @@ func (v *I32Lit) Ty() Type {
 }
 func (v *I32Lit) Val() string {
 	return fmt.Sprintf("%d", v.val)
-}
-func (v *I32Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	return arm.NewIntLit(v.val)
 }
 
 // ------------ i8 literal ------------
@@ -145,9 +120,6 @@ func (v *I8Lit) Ty() Type {
 func (v *I8Lit) Val() string {
 	return fmt.Sprintf("%d", v.val)
 }
-func (v *I8Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	return arm.NewIntLit(v.val)
-}
 
 // ------------ i1 literal ------------
 
@@ -164,9 +136,6 @@ func (v *I1Lit) Ty() Type {
 func (v *I1Lit) Val() string {
 	return fmt.Sprintf("%d", v.val)
 }
-func (v *I1Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	return arm.NewIntLit(v.val)
-}
 
 // ------------ void value ------------
 
@@ -180,9 +149,6 @@ func (v *VoidVal) Ty() Type {
 }
 func (v *VoidVal) Val() string {
 	return ""
-}
-func (v *VoidVal) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	panic("cannot resolve void value")
 }
 
 // ------------ ptr literal ------------
@@ -200,12 +166,6 @@ func (v *PtrLit) Ty() Type {
 }
 func (v *PtrLit) Val() string {
 	return v.val
-}
-func (v *PtrLit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	if v.val != "null" {
-		panic("cannot translate none null iterals")
-	}
-	return arm.NewIntLit(0)
 }
 
 // ------------ string literal ------------
@@ -225,9 +185,6 @@ func (v *StrLit) Ty() Type {
 }
 func (v *StrLit) Val() string {
 	return v.val
-}
-func (v *StrLit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	panic("cannot translate string literal")
 }
 
 // ------------ static string ------------

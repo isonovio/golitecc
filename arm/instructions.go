@@ -35,11 +35,11 @@ const (
 type BinOpInstr struct {
 	op  BinOp
 	dst Register
-	op1 Value
+	op1 Register
 	op2 Value
 }
 
-func NewBinOpInstr(op BinOp, dst Register, op1 Value, op2 Value) *BinOpInstr {
+func NewBinOpInstr(op BinOp, dst Register, op1 Register, op2 Value) *BinOpInstr {
 	return &BinOpInstr{op: op, dst: dst, op1: op1, op2: op2}
 }
 
@@ -112,4 +112,64 @@ func NewAdrpInstr(dst Register, src Value) *AdrpInstr {
 }
 func (i *AdrpInstr) ToArm() string {
 	return fmt.Sprintf("adrp %s, %s", i.dst, i.src.Val())
+}
+
+// ------------ bl ------------
+
+type BlInstr struct {
+	fn string
+}
+
+func NewBlInstr(fn string) *BlInstr {
+	return &BlInstr{fn: fn}
+}
+func (i *BlInstr) ToArm() string {
+	return fmt.Sprintf("bl %s", i.fn)
+}
+
+// ------------ bl ------------
+
+type BInstr struct {
+	rg string
+}
+
+func NewBInstr(rg string) *BInstr {
+	return &BInstr{rg: rg}
+}
+func (i *BInstr) ToArm() string {
+	return fmt.Sprintf("b %s", i.rg)
+}
+
+// ------------ cmp ------------
+
+type CmpInstr struct {
+	op1 Register
+	op2 Value
+}
+
+func NewCmpInstr(op1 Register, op2 Value) *CmpInstr {
+	return &CmpInstr{op1: op1, op2: op2}
+}
+func (i *CmpInstr) ToArm() string {
+	return fmt.Sprintf("cmp %s, %s", i.op1, i.op2.Val())
+}
+
+// ------------ b.cond ------------
+
+type Cond string
+
+const (
+	EQ Cond = "eq"
+)
+
+type BCondInstr struct {
+	cond Cond
+	rg   string
+}
+
+func NewBCondInstr(cond Cond, rg string) *BCondInstr {
+	return &BCondInstr{cond: cond, rg: rg}
+}
+func (i *BCondInstr) ToArm() string {
+	return fmt.Sprintf("b.%s %s", i.cond, i.rg)
 }

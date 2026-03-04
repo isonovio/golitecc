@@ -10,7 +10,7 @@ type Function interface {
 	Clause
 	GetReturnType() Type
 	FormatArgs() string
-	GetBaseName() string
+	GetId() string
 }
 
 var CMALLOC = NewExternFunc("malloc", NewPtrType(I8), []Type{I32}, false)
@@ -32,7 +32,7 @@ type InternFunc struct {
 	instruction []*arm.Instruction
 }
 
-func (i *InternFunc) GetBaseName() string {
+func (i *InternFunc) GetId() string {
 	return i.id
 }
 
@@ -199,7 +199,7 @@ type ExternFunc struct {
 	hasTrailingParams bool
 }
 
-func (f *ExternFunc) GetBaseName() string {
+func (f *ExternFunc) GetId() string {
 	return f.id
 }
 

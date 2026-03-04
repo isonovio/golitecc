@@ -9,19 +9,24 @@ type Value interface {
 	Val() string
 }
 
-// ------------ int literal ------------
+type GlobalDef interface {
+	Value
+	Id() string
+}
 
-type IntLit struct {
+// ------------ immediate values ------------
+
+type Imm struct {
 	val int
 }
 
-func NewIntLit(val int) *IntLit {
-	return &IntLit{val: val}
+func NewImm(val int) *Imm {
+	return &Imm{val: val}
 }
-func NewOffsetLit(val int) *IntLit {
-	return &IntLit{val: val * 8}
+func NewImmOffset(val int) *Imm {
+	return &Imm{val: val * 8}
 }
-func (i *IntLit) Val() string {
+func (i *Imm) Val() string {
 	return fmt.Sprintf("#%d", i.val)
 }
 
@@ -46,7 +51,7 @@ func (v *MemLocale) Val() string {
 	if v.offset == 0 {
 		return fmt.Sprintf("[%s]", v.base.Val())
 	} else {
-		return fmt.Sprintf("[%s, %s]", v.base.Val(), NewOffsetLit(v.offset).Val())
+		return fmt.Sprintf("[%s, %s]", v.base.Val(), NewImmOffset(v.offset).Val())
 	}
 }
 
@@ -75,6 +80,9 @@ func NewGlobalVar(id string) *GlobalVar {
 func (v *GlobalVar) Val() string {
 	return v.id
 }
+func (v *GlobalVar) Id() string {
+	return v.id
+}
 func (v *GlobalVar) Declare() string {
 	return fmt.Sprintf(".comm %s, 8, 8", v.id)
 }
@@ -100,6 +108,9 @@ func ToArmString(s string) (string, int) {
 	return s, len
 }
 func (s *StaticStr) Val() string {
+	return s.id
+}
+func (s *StaticStr) Id() string {
 	return s.id
 }
 func (s *StaticStr) Declare() string {

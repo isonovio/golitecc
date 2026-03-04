@@ -27,7 +27,7 @@ func (fn *Function) ToArm() string {
 
 	fmt.Fprintf(&sb, "%s:\n", fn.id)
 	for _, r := range fn.regions {
-		fmt.Fprintf(&sb, "    .%s:\n", r.id)
+		fmt.Fprintf(&sb, "    %s:\n", r.id)
 		for _, instr := range r.instrs {
 			fmt.Fprintf(&sb, "        %s\n", instr.ToArm())
 		}

@@ -32,8 +32,14 @@ func (p *Program) AddGlobalVar(id string) {
 	v := NewGlobalVar(id)
 	p.globalVars[id] = v
 }
-func (p *Program) GetGlobalVar(id string) *GlobalVar {
-	return p.globalVars[id]
+func (p *Program) GetGlobalDef(id string) GlobalDef {
+	if v, ok := p.globalVars[id]; ok {
+		return v
+	} else if s, ok := p.staticStrs[id]; ok {
+		return s
+	} else {
+		panic("cannot find global definition")
+	}
 }
 func (p *Program) AddStaticStr(id string, val string) {
 	s := NewStaticString(id, val)

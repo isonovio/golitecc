@@ -1,7 +1,6 @@
 package llvm
 
 import (
-	"fmt"
 	"golite/arm"
 )
 
@@ -20,7 +19,6 @@ func (m *Module) CodeGen(filename string) *arm.Program {
 		oosFn := fn.OutOfSSA()
 		oosFn.ComputeLiveness()
 		oosFn.AllocRegisters()
-		fmt.Println(oosFn.String())
 
 		oosFn.ToArm(armProgram)
 	}
