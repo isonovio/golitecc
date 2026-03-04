@@ -23,7 +23,6 @@ func (i *AddInstruction) String() string {
 }
 
 func NewAddInstruction(destination Register, op1 string, op2 string, comment string, comparison bool) *AddInstruction {
-	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
 	return &AddInstruction{destination, op1, op2, comment, comparison}
 }
 func (i *AddInstruction) ToArm() string {
@@ -51,7 +50,6 @@ func (i *SubInstruction) String() string {
 }
 
 func NewSubInstruction(destination Register, op1 string, op2 string, comment string, comparison bool) *SubInstruction {
-	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
 	return &SubInstruction{destination, op1, op2, comment, comparison}
 }
 func (i *SubInstruction) ToArm() string {
@@ -79,7 +77,6 @@ func (i *MulInstruction) String() string {
 }
 
 func NewMulInstruction(destination Register, op1 string, op2 string, comment string) *MulInstruction {
-	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
 	return &MulInstruction{destination, op1, op2, comment}
 }
 func (i *MulInstruction) ToArm() string {
@@ -104,8 +101,6 @@ func (i *SMAddLInstruction) String() string {
 }
 
 func NewSMAddLInstruction(destination Register, op1 string, op2 string, op3 string, comment string) *SMAddLInstruction {
-	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
-	op3, _ = ConvertLlvmLiteralToArmLiteral(op3, "")
 	return &SMAddLInstruction{destination, op1, op2, op3, comment}
 }
 func (i *SMAddLInstruction) ToArm() string {
@@ -143,8 +138,6 @@ func (i *SMSubLInstruction) String() string {
 }
 
 func NewSMSubLInstruction(destination Register, op1 string, op2 string, op3 string, comment string) *SMSubLInstruction {
-	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
-	op3, _ = ConvertLlvmLiteralToArmLiteral(op3, "")
 	return &SMSubLInstruction{destination, op1, op2, op3, comment}
 }
 func (i *SMSubLInstruction) ToArm() string {
@@ -181,7 +174,6 @@ func (i *DivInstruction) String() string {
 }
 
 func NewDivInstruction(destination Register, op1 string, op2 string, comment string) *DivInstruction {
-	op1, op2 = ConvertLlvmLiteralToArmLiteral(op1, op2)
 	return &DivInstruction{destination, op1, op2, comment}
 }
 func (i *DivInstruction) ToArm() string {

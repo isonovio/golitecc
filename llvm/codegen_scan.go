@@ -17,34 +17,38 @@ func (i *AssignInstr) ResolveArm(livens *liveness.LvenessStack) []arm.Instructio
 
 func (i *BinOpInstr) ResolveArm(livens *liveness.LvenessStack) []arm.Instruction {
 	lst := make([]arm.Instruction, 0)
+	op1 := i.op1.Val()
+	op2 := i.op2.Val()
+	op1, op2 = arm.ConvertLlvmLiterals(i.op1.Val(), i.op2.Val())
+
 	switch i.op {
 	case "add":
 		return append(lst, arm.NewAddInstruction(livens.GetRegister(i.op1.Val()).Physical(),
-			livens.GetRegister(i.op1.Val()).ToArm(),
-			livens.GetRegister(i.op2.Val()).ToArm(), i.ToLLVM(), false))
+			op1,
+			op2, i.ToLLVM(), false))
 	case "sub":
 		return append(lst, arm.NewSubInstruction(livens.GetRegister(i.op1.Val()).Physical(),
-			livens.GetRegister(i.op1.Val()).ToArm(),
-			livens.GetRegister(i.op2.Val()).ToArm(), i.ToLLVM(), false))
+			op1,
+			op2, i.ToLLVM(), false))
 	case "mul":
 		return append(lst, arm.NewMulInstruction(livens.GetRegister(i.op1.Val()).Physical(),
-			livens.GetRegister(i.op1.Val()).ToArm(),
-			livens.GetRegister(i.op2.Val()).ToArm(),
+			op1,
+			op2,
 			i.ToLLVM()))
 	case "div":
 		return append(lst, arm.NewDivInstruction(livens.GetRegister(i.op1.Val()).Physical(),
-			livens.GetRegister(i.op1.Val()).ToArm(),
-			livens.GetRegister(i.op2.Val()).ToArm(),
+			op1,
+			op2,
 			i.ToLLVM()))
 	case "sdiv":
 		return append(lst, arm.NewDivInstruction(livens.GetRegister(i.op1.Val()).Physical(),
-			livens.GetRegister(i.op1.Val()).ToArm(),
-			livens.GetRegister(i.op2.Val()).ToArm(),
+			op1,
+			op2,
 			i.ToLLVM()))
 	default:
 		return append(lst, arm.NewBinaryInstruction(livens.GetRegister(i.op1.Val()).Physical(),
-			livens.GetRegister(i.op1.Val()).ToArm(),
-			livens.GetRegister(i.op2.Val()).ToArm(),
+			op1,
+			op2,
 			i.op, i.ToLLVM()))
 	}
 }
