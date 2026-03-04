@@ -13,6 +13,10 @@ type Register struct {
 	spillOffset int // 0-indexing, -1 for not spilling
 }
 
+func (r *Register) ToArm() string {
+	return fmt.Sprintf("%s", r.physical)
+}
+
 func NewRegister(name string, start int, end int, physical arm.Register) *Register {
 	return &Register{
 		name:        name,

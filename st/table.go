@@ -26,6 +26,11 @@ type GlobalTable struct {
 	funcs   map[string]*FuncEntry
 }
 
+func (t *GlobalTable) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func (t *GlobalTable) String() string {
 	var out strings.Builder
 	for _, entry := range t.vars {
@@ -101,6 +106,11 @@ func (t *GlobalTable) AddFunc(id string) (*FuncEntry, bool) {
 type LocalTable struct {
 	parent SymbolTable
 	vars   map[string]*VarEntry
+}
+
+func (t *LocalTable) ToArm() string {
+	//TODO implement me
+	panic("implement me")
 }
 
 func NewLocalTable(parent SymbolTable) *LocalTable {

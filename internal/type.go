@@ -17,6 +17,11 @@ const _BOOL_TYPE_STR string = "bool"
 
 type BoolType struct{}
 
+func (b *BoolType) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 var BOOL = &BoolType{}
 
 func (boolType *BoolType) String() string {
@@ -32,6 +37,11 @@ func (ty *BoolType) ToLLVMType(p *llvm.Module) llvm.Type {
 const _INT_TYPE_STR string = "int"
 
 type IntType struct{}
+
+func (i *IntType) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
 
 var INT = &IntType{}
 
@@ -49,6 +59,11 @@ const _VOID_TYPE_STR string = "void"
 
 type VoidType struct{}
 
+func (v *VoidType) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 var VOID = &VoidType{}
 
 func (voidType *VoidType) String() string {
@@ -63,6 +78,11 @@ func (ty *VoidType) ToLLVMType(p *llvm.Module) llvm.Type {
 
 type StructPtrType struct {
 	id string
+}
+
+func (ty *StructPtrType) ToArm() string {
+	//TODO implement me
+	panic("implement me")
 }
 
 func NewStructPtrType(id string) *StructPtrType {

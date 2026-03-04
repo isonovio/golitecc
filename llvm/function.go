@@ -11,6 +11,7 @@ type Function interface {
 	Clause
 	GetReturnType() Type
 	FormatArgs() string
+	GetBaseName() string
 }
 
 var RETURN_VAR = "_retval"
@@ -31,8 +32,12 @@ type InternFunc struct {
 	entryBlock *Block
 
 	registerCnt int
-	livens      *liveness.DeletionStack
+	livens      *liveness.LvenessStack
 	instruction []*arm.Instruction
+}
+
+func (i *InternFunc) GetBaseName() string {
+	return i.id
 }
 
 func NewInternFunc(id string, retTy Type) *InternFunc {
@@ -113,6 +118,10 @@ func (f *InternFunc) GetVar(id string, m *Module) *Value {
 		return v
 	}
 	panic("variable not found")
+}
+func (f *InternFunc) GetStackPointerGrowthSize() int {
+	overflow := len(f.localVars) % 2
+	return (len(f.localVars) + overflow) * 8
 }
 
 // ------------ clause: define function ------------
@@ -201,6 +210,10 @@ type ExternFunc struct {
 	retTy             Type
 	paramsTy          []Type
 	hasTrailingParams bool
+}
+
+func (f *ExternFunc) GetBaseName() string {
+	return f.id
 }
 
 func NewExternFunc(id string, retTy Type, paramsTy []Type, hasTrailingParams bool) *ExternFunc {

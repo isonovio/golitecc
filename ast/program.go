@@ -13,6 +13,11 @@ type Program struct {
 	funcDefs []*FuncDef
 }
 
+func (n *Program) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewProgram(tok *token.Token, typeDefs []*TypeDef, varDecls []*VarDecl, funcDefs []*FuncDef) *Program {
 	return &Program{tok: tok, typeDefs: typeDefs, varDecls: varDecls, funcDefs: funcDefs}
 }

@@ -9,6 +9,11 @@ type CompilerError struct {
 	phase CompilerPhase // The phase of the compiler were the error was generated
 }
 
+func (err *CompilerError) ToArm() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewCompilerError(line, col int, msg string, phase CompilerPhase) *CompilerError {
 	return &CompilerError{
 		line:  line,

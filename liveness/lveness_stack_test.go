@@ -83,7 +83,7 @@ func TestDeletionStack_Insert(t1 *testing.T) {
 	}
 	for _, tt := range tests {
 		t1.Run(tt.name, func(t1 *testing.T) {
-			t := &DeletionStack{
+			t := &LvenessStack{
 				livenessDeletionStack: tt.fields.livenessDeletionStack,
 				sorted:                tt.fields.sorted,
 			}
@@ -172,7 +172,7 @@ func TestDeletionStack_Delete(t1 *testing.T) {
 	}
 	for _, tt := range tests {
 		t1.Run(tt.name, func(t1 *testing.T) {
-			t := &DeletionStack{
+			t := &LvenessStack{
 				livenessDeletionStack: tt.fields.livenessDeletionStack,
 				sorted:                tt.fields.sorted,
 			}
@@ -238,12 +238,12 @@ func TestDeletionStack_Len(t1 *testing.T) {
 	}
 	for _, tt := range tests {
 		t1.Run(tt.name, func(t1 *testing.T) {
-			t := &DeletionStack{
+			t := &LvenessStack{
 				livenessDeletionStack: tt.fields.livenessDeletionStack,
 				sorted:                tt.fields.sorted,
 			}
 			if got := t.Len(); got != tt.want {
-				t1.Errorf("DeletionStack.Len() = %v, want %v", got, tt.want)
+				t1.Errorf("LvenessStack.Len() = %v, want %v", got, tt.want)
 			}
 		})
 	}
@@ -291,12 +291,12 @@ func TestDeletionStack_IsSorted(t1 *testing.T) {
 	}
 	for _, tt := range tests {
 		t1.Run(tt.name, func(t1 *testing.T) {
-			t := &DeletionStack{
+			t := &LvenessStack{
 				livenessDeletionStack: tt.fields.livenessDeletionStack,
 				sorted:                tt.fields.sorted,
 			}
 			if got := t.IsSorted(); got != tt.want {
-				t1.Errorf("DeletionStack.IsSorted() = %v, want %v", got, tt.want)
+				t1.Errorf("LvenessStack.IsSorted() = %v, want %v", got, tt.want)
 			}
 		})
 	}
@@ -351,22 +351,22 @@ func TestDeletionStack_ToTable(t1 *testing.T) {
 	}
 	for _, tt := range tests {
 		t1.Run(tt.name, func(t1 *testing.T) {
-			t := &DeletionStack{
+			t := &LvenessStack{
 				livenessDeletionStack: tt.fields.livenessDeletionStack,
 				sorted:                tt.fields.sorted,
 			}
 			got := t.ToTable()
 			if len(got) != len(tt.want) {
-				t1.Errorf("DeletionStack.ToTable() returned map with %v entries, want %v", len(got), len(tt.want))
+				t1.Errorf("LvenessStack.ToTable() returned map with %v entries, want %v", len(got), len(tt.want))
 			}
 			for key, wantReg := range tt.want {
 				gotReg, ok := got[key]
 				if !ok {
-					t1.Errorf("DeletionStack.ToTable() missing key %v", key)
+					t1.Errorf("LvenessStack.ToTable() missing key %v", key)
 					continue
 				}
 				if gotReg.name != wantReg.name || gotReg.start != wantReg.start || gotReg.end != wantReg.end {
-					t1.Errorf("DeletionStack.ToTable()[%v] = %v, want %v", key, gotReg, wantReg)
+					t1.Errorf("LvenessStack.ToTable()[%v] = %v, want %v", key, gotReg, wantReg)
 				}
 			}
 		})
