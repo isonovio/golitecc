@@ -98,7 +98,7 @@ func NewCPrintfProcedureInstructionLoadNonStandard(sstr *StaticString, source Re
 	return &CPrintfProcedureInstruction{
 		sstr:               sstr,
 		adrpString:         NewAddressPointerInstruction(source, sstr.callName),
-		adrpAdd:            NewAddInstruction(source, source.ToArm(), sstr.LoadOffset(12), false),
+		adrpAdd:            NewAddInstruction(source, source.ToArm(), sstr.LoadOffset(12), "", false),
 		adrpParamaterMoves: moves,
 	}
 }
@@ -122,8 +122,8 @@ func NewCReadfProcedureInstruction(storageAddress Register, offset string, readS
 		sstr:        readString,
 		destination: storageAddress,
 		adrpString:  NewAddressPointerInstruction(X0, readString.callName),
-		adrpAddPrep: NewAddInstruction(X0, X0, readString.LoadOffset(12), false),
-		adrpAddPost: NewAddInstruction(X1, storageAddress.ToArm(), offset, false),
+		adrpAddPrep: NewAddInstruction(X0, X0, readString.LoadOffset(12), "", false),
+		adrpAddPost: NewAddInstruction(X1, storageAddress.ToArm(), offset, "", false),
 	}
 }
 func (i *CReadfProcedureInstruction) ToArm() string {
