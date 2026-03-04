@@ -2,6 +2,7 @@ package llvm
 
 import (
 	"golite/arm"
+	"golite/liveness"
 	"slices"
 )
 
@@ -9,11 +10,7 @@ func (fn *OOSFunc) AllocRegisters() {
 	// sort by start
 	registers := fn.RegistersSortedByStart()
 
-	avail := []arm.Register{
-		arm.X19, arm.X20, arm.X21, arm.X22, arm.X23, arm.X24, arm.X25, arm.X26, arm.X27, arm.X28,
-		arm.X1, arm.X2, arm.X3, arm.X4, arm.X5, arm.X6, arm.X7,
-		arm.X9, arm.X10, arm.X11, arm.X12, arm.X13, arm.X14, arm.X15,
-	}
+	avail := append(make([]arm.Register, 0), liveness.DEFAULT_INIT_AVAIL_REGISTERS...)
 	inUse := []*OOSRegister{} // sorted by end ascending
 	spill := 0
 
@@ -30,8 +27,8 @@ func (fn *OOSFunc) AllocRegisters() {
 		}
 
 		if availCnt := len(avail); availCnt > 0 {
-			reg.physical = avail[availCnt-1]
-			avail = avail[:availCnt-1]
+			reg.physical = avail[0]
+			avail = avail[1:]
 			i := 0
 			for i < len(inUse) && inUse[i].end < reg.end {
 				i++

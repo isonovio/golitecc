@@ -12,6 +12,8 @@
 # Output of the go coverage tool, specifically when used with LiteIDE
 *.out
 
+*.s
+
 # Go products
 go.sum
 golitecc
