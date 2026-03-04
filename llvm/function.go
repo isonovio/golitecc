@@ -40,13 +40,14 @@ func (i *InternFunc) GetBaseName() string {
 	return i.id
 }
 
-func NewInternFunc(id string, retTy Type) *InternFunc {
+func NewInternFunc(id string, retTy Type, lveness *liveness.LvenessStack) *InternFunc {
 	fn := &InternFunc{
 		id:          id,
 		retTy:       retTy,
 		args:        make([]*Value, 0),
 		localVars:   make(map[string]*Value),
 		blocks:      make([]*Block, 0),
+		livens:      lveness,
 		entryBlock:  nil,
 		registerCnt: 0,
 	}

@@ -75,7 +75,7 @@ func (m *Module) AddExternFunc(fn *ExternFunc) {
 	m.ExternFuncs[fn.id] = fn
 }
 func (m *Module) AddInternFunc(id string, retTy Type) *InternFunc {
-	fn := NewInternFunc(id, retTy)
+	fn := NewInternFunc(id, retTy, m.LivenessStack)
 	m.InternFuncs[id] = fn
 	return fn
 }

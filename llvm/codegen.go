@@ -24,6 +24,9 @@ func (m *Module) CodeGen(filename string) *arm.Program {
 		oosFn := fn.OutOfSSA()
 		oosFn.ComputeLiveness()
 		oosFn.AllocRegisters()
+		//for _, rg := range oosFn.registers {
+		//	fn.livens.Insert(rg.ToLivenessRegister())
+		//}
 		fmt.Println(oosFn.String())
 		armFn := oosFn.ToArm()
 		armProgram.AddFunction(armFn)
