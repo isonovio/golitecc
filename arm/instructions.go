@@ -50,15 +50,19 @@ func (i *BinOpInstr) ToArm() string {
 // ------------ mov ------------
 
 type MovInstr struct {
-	dst Register
-	src Value
+	dst     Register
+	src     Value
+	comment string
 }
 
-func NewMovInstr(dst Register, src Value) *MovInstr {
+func NewMovInstr(dst Register, src Value, comment string) *MovInstr {
 	return &MovInstr{dst: dst, src: src}
 }
 func (i *MovInstr) ToArm() string {
-	return fmt.Sprintf("mov %s, %s", i.dst, i.src.Val())
+	if i.comment == "" {
+		return fmt.Sprintf("mov %s, %s", i.dst, i.src.Val())
+	}
+	return fmt.Sprintf("mov %s, %s; \t\t\t//%s", i.dst, i.src.Val(), i.comment)
 }
 
 // ------------ str ------------
@@ -159,7 +163,18 @@ func (i *CmpInstr) ToArm() string {
 type Cond string
 
 const (
+	// EQ - equal
 	EQ Cond = "eq"
+	// NE - not equal
+	NE Cond = "ne"
+	// GE - greater or equal
+	GE Cond = "ge"
+	// LE - less or equal
+	LE Cond = "le"
+	// GT - greater
+	GT Cond = "gt"
+	// LT - less
+	LT Cond = "lt"
 )
 
 type BCondInstr struct {
