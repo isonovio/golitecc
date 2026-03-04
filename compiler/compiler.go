@@ -110,8 +110,7 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 
 	phase = context.CODE_GEN
 	if args.TargetFormat == Arm {
-		llvmProgram.CodeGen()
-		armProgram := llvmProgram.ToArm(args.InputSourceFilename)
+		armProgram := llvmProgram.CodeGen(args.InputSourceFilename)
 		SaveToFile(armProgram.OutputFilename(), armProgram.ToArm())
 	}
 

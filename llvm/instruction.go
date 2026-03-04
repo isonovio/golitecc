@@ -3,7 +3,6 @@ package llvm
 import (
 	"fmt"
 	"golite/arm"
-	"golite/liveness"
 	"strings"
 )
 
@@ -17,12 +16,14 @@ type Instruction interface {
 	// dst: the place the result of the instruction is stored
 	// vars: result of dataflow analysis
 	ResolveSSA(dst *Value, vars VarMap) (Instruction, bool)
-	ResolveArm(livens *liveness.LvenessStack) []arm.Instruction
 
 	// ResolveLiveness
 	// returns a possible value defined by the instruction
 	// returns a list of values used by the instruction
 	ResolveLiveness() (*Value, []*Value)
+
+	// ToARM
+	ResolveArm(dst arm.Register, fn *OOSFunc) []arm.Instruction
 }
 
 // ------------ assignment ------------
@@ -342,4 +343,22 @@ func phiType(phi Phi) Type {
 		return v.ty
 	}
 	panic("phi is empty")
+}
+
+// ------------ mov ------------
+// pseudo instruction
+
+type MovInstr struct {
+	dst *Value
+	src *Value
+}
+
+func NewMovInstr(dst *Value, src *Value) *MovInstr {
+	return &MovInstr{dst: dst, src: src}
+}
+func (i *MovInstr) ToLLVM() string {
+	return fmt.Sprintf("[PSEUDO] %s = %s", i.dst.Val(), i.src.TypedVal())
+}
+func (i *MovInstr) RetType() Type {
+	panic("mov is a pseudo instruction")
 }

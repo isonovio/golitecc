@@ -140,7 +140,7 @@ func (s *StructType) SetFields(fields []Type) {
 	s.fields = fields
 }
 func (s *StructType) ToLLVM() string {
-	return fmt.Sprintf("%%struct.%s", s.id)
+	return fmt.Sprintf("%%struct_%s", s.id)
 
 }
 func (s *StructType) ByteSize() int {

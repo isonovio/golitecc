@@ -1,24 +1,5 @@
 package llvm
 
-func (m *Module) ToSSA() {
-	for _, fn := range m.InternFuncs {
-		fn.RemoveCriticalEdges()
-		fn.LinearizeBlocks()
-		fn.ToSSA()
-	}
-}
-
-// the implementation of IR lowering guarantees that there are no critical edges
-func (fn *InternFunc) RemoveCriticalEdges() {
-	for _, b := range fn.blocks {
-		for _, c := range b.children {
-			if len(b.children) > 1 && len(c.parents) > 1 {
-				panic("critical edge")
-			}
-		}
-	}
-}
-
 // linearize cfg blocks
 // use reversed postorder
 func (fn *InternFunc) LinearizeBlocks() {
