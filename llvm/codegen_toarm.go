@@ -208,6 +208,9 @@ func (i *BinOpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, r
 	}
 
 	rg.AddInstr(arm.NewBinOpInstr(op, dst, op1, op2))
+	if op == arm.ORR {
+		rg.AddIcmpCondition(fn.ReverseRegisterLookup(dst).name, arm.CNE)
+	}
 }
 
 // returns OP + whether allow imms
@@ -252,6 +255,10 @@ func IcmpToArm(op string) (arm.Cond, bool) {
 func (i *IcmpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
 	iop1Val := i.op1.ResolveArm(dst, fn, p, rg)
 	iop2 := i.op2.ResolveArm(dst, fn, p, rg)
+	iop, ok := IcmpToArm(i.op)
+	if !ok {
+		panic("invalid Icmp operator")
+	}
 
 	op1, ok := iop1Val.(arm.Register)
 	if !ok {
@@ -259,7 +266,7 @@ func (i *IcmpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 		op1 = dst
 	}
 	rg.AddInstr(arm.NewCmpInstr(op1, iop2))
-	rg.SetMostRecentIcmp(i.op)
+	rg.AddIcmpCondition(fn.ReverseRegisterLookup(dst).name, iop)
 }
 
 func (i *RetInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
@@ -273,11 +280,15 @@ func (i *Br1Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg 
 }
 
 func (i *Br2Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
-	brCond, ok := IcmpToArm(rg.GetMostRecentIcmp())
-	if !ok {
-		panic("Unable to get condition for branch")
+	brCond := rg.GetIcmpCondition(i.cond.Val())
+	if brCond == arm.CNE {
+		rg.AddInstr(
+			arm.NewCbnzInstr(
+				fn.RegisterLookup(
+					arm.StripHeaderFromLlvmRegister(i.cond.Val())).physical, "."+i.lb1.ToLabel()+"_"+fn.fn.GetId()))
+	} else {
+		rg.AddInstr(arm.NewBCondInstr(brCond, "."+i.lb1.ToLabel()+"_"+fn.fn.GetId()))
 	}
-	rg.AddInstr(arm.NewBCondInstr(brCond, "."+i.lb1.ToLabel()+"_"+fn.fn.GetId()))
 	rg.AddInstr(arm.NewBlInstr("." + i.lb2.ToLabel() + "_" + fn.fn.GetId()))
 }
 

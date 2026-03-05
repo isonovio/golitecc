@@ -13,6 +13,7 @@
 *.out
 
 *.s
+*.ll
 
 # Go products
 go.sum
