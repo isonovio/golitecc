@@ -20,6 +20,25 @@ type OOSFunc struct {
 func NewOOSFunc(fn *InternFunc) *OOSFunc {
 	return &OOSFunc{fn: fn, blocks: []*OOSBlock{}, registers: map[string]*OOSRegister{}, spill: 0, usedRegs: map[arm.Register]bool{}}
 }
+
+// ReverseRegisterLookup
+// Takes an armRegister and gets the OOSRegister.
+func (fn *OOSFunc) ReverseRegisterLookup(armRegister arm.Register) *OOSRegister {
+	for _, oosReg := range fn.registers {
+		if oosReg.physical == armRegister {
+			return oosReg
+		}
+	}
+	panic("no register found")
+}
+func (fn *OOSFunc) RegisterLookup(llvmRegister string) *OOSRegister {
+	for llvmReg, oosReg := range fn.registers {
+		if llvmReg == llvmRegister {
+			return oosReg
+		}
+	}
+	panic("no register found")
+}
 func (fn *OOSFunc) AddBlock(b *Block) *OOSBlock {
 	blockStart := 0
 	if len(fn.blocks) > 0 {
