@@ -9,18 +9,20 @@ type Program struct {
 	arch     string
 	filename string
 
-	globalVars map[string]*GlobalVar
-	staticStrs map[string]*StaticStr
-	funcs      map[string]*Function
+	globalVars           map[string]*GlobalVar
+	staticStrs           map[string]*StaticStr
+	staticStrsReflection map[string]*StaticStr
+	funcs                map[string]*Function
 }
 
 func NewProgram(filename string) *Program {
 	return &Program{
-		arch:       "armv8-a",
-		filename:   filename + ".s",
-		globalVars: map[string]*GlobalVar{},
-		staticStrs: map[string]*StaticStr{},
-		funcs:      map[string]*Function{},
+		arch:                 "armv8-a",
+		filename:             filename + ".s",
+		globalVars:           map[string]*GlobalVar{},
+		staticStrs:           map[string]*StaticStr{},
+		staticStrsReflection: map[string]*StaticStr{},
+		funcs:                map[string]*Function{},
 	}
 }
 func (p *Program) AddFunc(id string) *Function {
@@ -37,16 +39,31 @@ func (p *Program) GetGlobalDef(id string) GlobalDef {
 		return v
 	} else if s, ok := p.staticStrs[id]; ok {
 		return s
+	} else if s, ok := p.staticStrsReflection[id]; ok {
+		return s
 	} else {
 		panic("cannot find global definition")
 	}
 }
 func (p *Program) AddStaticStr(id string, val string) {
 	s := NewStaticString(id, val)
-	p.staticStrs[id] = s
+	set := false
+	for idx, valx := range p.staticStrs {
+		if valx.val == s.val {
+			p.staticStrsReflection[id] = p.staticStrs[idx]
+			set = true
+		}
+	}
+	if !set {
+		p.staticStrs[id] = s
+	}
 }
 func (p *Program) GetStaticStr(id string) *StaticStr {
-	return p.staticStrs[id]
+	if sstr, ok := p.staticStrs[id]; ok {
+		return sstr
+	}
+
+	return p.staticStrsReflection[id]
 }
 func (p *Program) Filename() string {
 	return p.filename
