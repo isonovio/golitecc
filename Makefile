@@ -6,9 +6,7 @@ binary_name = golitecc
 # Change these variables as necessary.
 .PHONY: generate
 generate:
-	@cd grammars
-	source generate.sh
-	@cd ..
+	@cd grammars && bash make-generate.sh && cd ..
 
 .PHONY: build
 build:
