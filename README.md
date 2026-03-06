@@ -4,9 +4,28 @@ And if you need the joke explained, I guess it wasn't that funny after all.
 [![Go](https://github.com/mpcs51300-win26/proj-davidvsgoliteith/actions/workflows/go.yml/badge.svg)](https://github.com/mpcs51300-win26/proj-davidvsgoliteith/actions/workflows/go.yml)
 
 
-# FOR THE GRADERS
-We are using out second late 'token' for Milestone 3
--Mark Wolgin
+
+# Table of Contents
+
+- [Instructions](#instructions)
+  - [Prerequisites](#prerequisites)
+  - [Building](#building)
+  - [Running](#running)
+  - [Alternative - Makefile](#alternative---makefile)
+  - [Benchmarking Examples](#benchmarking-examples)
+  - [Testing](#testing)
+    - [Errors](#errors)
+    - [Correctness](#correctness)
+- [GoLite](#golite)
+  - [Specs](#specs)
+- [Acknowledgements](#acknowledgements)
+- [Design](#design)
+  - [AST](#ast)
+  - [LLVM](#llvm)
+    - [LLVMAccessor - Base Object](#llvmaccessor---base-object)
+    - [program.go](#programgo)
+    - [instruction.go](#instructiongo)
+    - [graph.go](#graphgo)
 
 # Instructions
 
@@ -36,6 +55,13 @@ Usage: `[-l] [-ast] [-names] [-llvm-stack|-S] [-target=<target-triple>] <input-f
 - architecture
     - `-target=<target-triple>`: Specify the target triple, which defaults to `x86_64-linux-gnu`
 
+## Alternative - Makefile
+
+An alternative way to build is as follows.
+```shell
+make clean generate build
+```
+
 ## Benchmarking Examples
 The `benchmarks` directory contains a set of grammatical and ungrammatical Golite programs to test the compiler's correctness.
 Specifically, `benchmarks/good/all.golite` uses almost all features of the language.
@@ -53,11 +79,11 @@ This project provides testing on all [benchmark](https://github.com/mpcs51300-wi
 Our program passes all the given examples.
 `diff` may show that some results are different, but it's due to the formatting issues of the source `output` file such as trailing newlines, not our program.
 
-# Golite
+# GoLite
 ## Specs
 - [Class Site](https://lsamuels.github.io/mpcs51300-site/assignments/proj_overview/index.html) 
 
-# Acknoledgements
+# Acknowledgements
 * [A time-saving Makefile for your Go projects](https://www.alexedwards.net/blog/a-time-saving-makefile-for-your-go-projects) - Alex Edwards
 
 # Design
