@@ -198,11 +198,16 @@ fi
 echo "[vm] ./golitecc -S $TARGET"
 ./golitecc -S "$TARGET"
 
-cat arm1.s
-gcc arm1.s -o arm1
-./arm1
+BASE_TARGET=`basename $TARGET`
+BASE_TARGET=${BASE_TARGET%".golite"}
 
-sleep 10
+cat "$BASE_TARGET".s
+gcc "$BASE_TARGET".s -o exec
+./exec
+
+sleep 5
+rm exec
+rm *.s
 poweroff
 SH
 
