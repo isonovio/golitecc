@@ -313,7 +313,22 @@ func (i *PhiInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg 
 }
 
 func (i *MovInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
-	print("not implemented")
+	srcVal := i.src.ResolveArm(dst, fn, p, rg)
+	dstVal := i.dst.ResolveArm(arm.Scratch[1], fn, p, rg)
+
+	op1, ok := srcVal.(arm.Register)
+	if !ok {
+		rg.AddInstr(arm.NewMovInstr(dst, srcVal, i.ToLLVM()))
+		op1 = dst
+	}
+
+	// some ops expect op2 also be register
+	if _, ok := dstVal.(arm.Register); !ok {
+		rg.AddInstr(arm.NewMovInstr(arm.Scratch[1], dstVal, i.ToLLVM()))
+		dst = arm.Scratch[1]
+	}
+
+	rg.AddInstr(arm.NewMovInstr(op1, dst, i.ToLLVM()))
 }
 
 // ------------ values ------------
