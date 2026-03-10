@@ -167,7 +167,7 @@ func NewCbnzInstr(op1 Register, rg string) *CnbzInstr {
 	return &CnbzInstr{op1: op1, rg: rg}
 }
 func (i *CnbzInstr) ToArm() string {
-	return fmt.Sprintf("cnbz %s, %s", i.op1, i.rg)
+	return fmt.Sprintf("cbnz %s, %s", i.op1, i.rg)
 }
 
 // ------------ b.cond ------------

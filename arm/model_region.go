@@ -16,6 +16,14 @@ func (r *Region) AddInstr(instr Instruction) {
 	r.instrs = append(r.instrs, instr)
 }
 
+// PreviousInstructions
+// The previous instruction issued.  I list is empty, returns nil.
+func (r *Region) PreviousInstructions() Instruction {
+	if len(r.instrs) == 0 {
+		return nil
+	}
+	return r.instrs[len(r.instrs)-1]
+}
 func (r *Region) AddIcmpCondition(llvmRegister string, cond Cond) {
 	r.icmps[llvmRegister] = cond
 }

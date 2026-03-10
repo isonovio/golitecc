@@ -155,8 +155,17 @@ tidy:
 ## run: run the  application
 .PHONY: run
 run: build
-	./${binary_name} --name-resolve ./benchmarks/binarytree/binarytree.golite
+	@./${binary_name} --name-resolve ./benchmarks/binarytree/binarytree.golite
 
+
+## qemu: compile on native arm
+.PHONY: qemu
+qemu: qemu
+	@if [ -z "${target}" ]; then \
+		echo "Usage: make test target=<local_test_file>"; \
+		exit 1; \
+	fi; \
+	./scripts/run-golitecc-qemu-alpine.sh ${target}
 # ==================================================================================== #
 # OPERATIONS
 # ==================================================================================== #
