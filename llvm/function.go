@@ -13,10 +13,10 @@ type Function interface {
 	GetId() string
 }
 
-var CMALLOC = NewExternFunc("malloc", NewPtrType(I8), []Type{I32}, false)
-var CFREE = NewExternFunc("free", VOID, []Type{NewPtrType(I8)}, false)
-var CPRINTF = NewExternFunc("printf", I32, []Type{NewPtrType(I8)}, true)
-var CSCANF = NewExternFunc("scanf", I32, []Type{NewPtrType(I8)}, true)
+var CMALLOC = NewExternFunc("malloc", PTR, []Type{I32}, false)
+var CFREE = NewExternFunc("free", VOID, []Type{PTR}, false)
+var CPRINTF = NewExternFunc("printf", I32, []Type{PTR}, true)
+var CSCANF = NewExternFunc("scanf", I32, []Type{PTR}, true)
 
 // ------------ function: internal ------------
 

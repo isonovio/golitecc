@@ -116,7 +116,7 @@ func (n *AssignStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Int
 func (n *PrintStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
 	fmtStr := p.AddStaticStr(n.fmtStr)
 
-	fmtStrReg := fn.NewRegister(llvm.NewPtrType(llvm.I8))
+	fmtStrReg := fn.NewRegister(llvm.PTR)
 	getelementptr := llvm.NewGetElementPtrInstr(fmtStr, 0)
 	b.AddInstr(llvm.NewAssignInstr(fmtStrReg, getelementptr))
 
@@ -132,7 +132,7 @@ func (n *PrintStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 func (n *ReadStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
 	// scan into global variable
 	getelementptr := llvm.NewGetElementPtrInstr(p.ScanFmtStr, 0)
-	fmtStrReg := fn.NewRegister(llvm.NewPtrType(llvm.I8))
+	fmtStrReg := fn.NewRegister(llvm.PTR)
 	b.AddInstr(llvm.NewAssignInstr(fmtStrReg, getelementptr))
 
 	// load global variable into register
@@ -151,7 +151,11 @@ func (n *ReadStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.Inter
 func (n *DeleteStmt) ResolveLLVM(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) (*llvm.Block, bool) {
 	expr := n.expr.ResolveRVal(st, p, fn, b)
 
-	b.AddInstr(llvm.NewCallInstr(llvm.CFREE, []llvm.Value{expr}))
+	bitcast := llvm.NewBitcastInstr(expr, llvm.PTR)
+	reg := fn.NewRegister(llvm.PTR)
+	b.AddInstr(llvm.NewAssignInstr(reg, bitcast))
+
+	b.AddInstr(llvm.NewCallInstr(llvm.CFREE, []llvm.Value{reg}))
 	return b, false
 }
 
@@ -296,15 +300,15 @@ func (n *FieldExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.Inte
 }
 
 func (n *NewptrExpr) ResolveRVal(st st.SymbolTable, p *llvm.Module, fn *llvm.InternFunc, b *llvm.Block) llvm.Value {
-	regI8Ptr := fn.NewRegister(llvm.NewPtrType(llvm.I8))
 	ty := p.GetStructType(n.id)
 	byteSize := llvm.I32.Const(ty.ByteSize())
 	malloc := llvm.NewCallInstr(llvm.CMALLOC, []llvm.Value{byteSize})
+	regI8Ptr := fn.NewRegister(llvm.PTR)
 	b.AddInstr(llvm.NewAssignInstr(regI8Ptr, malloc))
 
 	ptrTy := llvm.NewPtrType(ty)
-	reg := fn.NewRegister(ptrTy)
 	bitcast := llvm.NewBitcastInstr(regI8Ptr, ptrTy)
+	reg := fn.NewRegister(ptrTy)
 	b.AddInstr(llvm.NewAssignInstr(reg, bitcast))
 	return reg
 }

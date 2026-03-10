@@ -99,6 +99,8 @@ type Ptr struct {
 	ty Type
 }
 
+var PTR = NewPtrType(I8)
+
 func NewPtrType(ty Type) *Ptr {
 	return &Ptr{ty: ty}
 }
