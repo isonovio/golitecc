@@ -95,6 +95,40 @@ func (b *OOSBlock) AddInstr(instr Instruction) {
 	b.instrs = append(b.instrs, newInstr)
 }
 
+type OOSBlockInstrIterator struct {
+	index    int
+	size     int
+	oosBlock *OOSBlock
+}
+
+func NewOOSBlockInstrIterator(oosBlock *OOSBlock) *OOSBlockInstrIterator {
+	return &OOSBlockInstrIterator{
+		index:    0,
+		oosBlock: oosBlock,
+		size:     len(oosBlock.instrs),
+	}
+}
+
+// Next
+// Gets the next element in the list.
+func (i *OOSBlockInstrIterator) Next() *OOSInstr {
+	ii := i.index
+	i.index++
+	return i.oosBlock.instrs[ii]
+}
+
+// HasNext
+// Check if their is another element in the list to pull
+func (i *OOSBlockInstrIterator) HasNext() bool {
+	return i.index < i.size
+}
+
+// Peak
+// Returns the next instruction.  Does not check if it exists.
+func (i *OOSBlockInstrIterator) Peak() *OOSInstr {
+	return i.oosBlock.instrs[i.index+1]
+}
+
 // ------------ instruction ------------
 
 type OOSInstr struct {

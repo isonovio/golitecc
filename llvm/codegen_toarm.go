@@ -70,7 +70,10 @@ func (oosFn *OOSFunc) ToArm(armProg *arm.Program) *arm.Function {
 
 	for _, b := range oosFn.blocks {
 		blockRegion := armFn.AddRegion(fmt.Sprintf(".L%d_%s", b.block.id, fn.id))
-		for _, i := range b.instrs {
+		iter := NewOOSBlockInstrIterator(b)
+		for iter.HasNext() {
+			i := iter.Next()
+
 			i.instr.ResolveArm(arm.Scratch[0], oosFn, armProg, blockRegion)
 		}
 	}
@@ -196,7 +199,7 @@ func (i *BinOpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, r
 
 	op1, ok := op1Val.(arm.Register)
 	if !ok {
-		rg.AddInstr(arm.NewMovInstr(dst, op1, i.ToLLVM()))
+		rg.AddInstr(arm.NewMovInstr(dst, op1Val, i.ToLLVM()))
 		op1 = dst
 	}
 
@@ -276,7 +279,7 @@ func (i *RetInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg 
 }
 
 func (i *Br1Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
-	rg.AddInstr(arm.NewBlInstr(i.lb.ToLabel()))
+	rg.AddInstr(arm.NewBlInstr(i.ArmBranchLabel() + fn.fn.GetId()))
 }
 
 func (i *Br2Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
@@ -285,11 +288,11 @@ func (i *Br2Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg 
 		rg.AddInstr(
 			arm.NewCbnzInstr(
 				fn.RegisterLookup(
-					arm.StripHeaderFromLlvmRegister(i.cond.Val())).physical, "."+i.lb1.ToLabel()+"_"+fn.fn.GetId()))
+					arm.StripHeaderFromLlvmRegister(i.cond.Val())).physical, i.ArmBranchLabelLb1()+fn.fn.GetId()))
 	} else {
-		rg.AddInstr(arm.NewBCondInstr(brCond, "."+i.lb1.ToLabel()+"_"+fn.fn.GetId()))
+		rg.AddInstr(arm.NewBCondInstr(brCond, i.ArmBranchLabelLb1()+fn.fn.GetId()))
 	}
-	rg.AddInstr(arm.NewBlInstr("." + i.lb2.ToLabel() + "_" + fn.fn.GetId()))
+	rg.AddInstr(arm.NewBlInstr(i.ArmBranchLabelLb2() + fn.fn.GetId()))
 }
 
 func (i *GetElementPtrInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {

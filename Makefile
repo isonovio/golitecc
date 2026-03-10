@@ -157,6 +157,11 @@ tidy:
 run: build
 	./${binary_name} --name-resolve ./benchmarks/binarytree/binarytree.golite
 
+
+## qemu: compile and run on native arm
+.PHONY: qemu
+run: qemu
+	./scripts/run-golitecc-qemu-alpine.sh
 # ==================================================================================== #
 # OPERATIONS
 # ==================================================================================== #

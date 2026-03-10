@@ -227,6 +227,9 @@ func (i *Br1Instr) ToLLVM() string {
 func (i *Br1Instr) RetType() Type {
 	return VOID
 }
+func (i *Br1Instr) ArmBranchLabel() string {
+	return "." + i.lb.ToLabel() + "_"
+}
 
 // ------------ br2 ------------
 
@@ -244,6 +247,12 @@ func (i *Br2Instr) ToLLVM() string {
 }
 func (i *Br2Instr) RetType() Type {
 	return VOID
+}
+func (i *Br2Instr) ArmBranchLabelLb1() string {
+	return "." + i.lb1.ToLabel() + "_"
+}
+func (i *Br2Instr) ArmBranchLabelLb2() string {
+	return "." + i.lb2.ToLabel() + "_"
 }
 
 // ------------ getelementptr ------------
