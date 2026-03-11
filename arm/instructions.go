@@ -161,6 +161,19 @@ func (i *BInstr) ToArm() string {
 
 // ------------ cmp ------------
 
+type CsetInstr struct {
+	dst     Register
+	op      Cond
+	comment string
+}
+
+func NewCsetInstr(dst Register, op Cond, comment string) *CsetInstr {
+	return &CsetInstr{dst: dst, op: op, comment: comment}
+}
+func (i *CsetInstr) ToArm() string {
+	return fmt.Sprintf("cset %s, %s\t\t\t//%s", i.dst.Val(), i.op, i.comment)
+}
+
 type CmpInstr struct {
 	op1 Register
 	op2 Value

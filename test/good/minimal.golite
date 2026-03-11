@@ -44,6 +44,5 @@ func main() {
         }
         printf("%d\n", a);
     }
-
     delete v;
 }

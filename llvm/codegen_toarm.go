@@ -274,9 +274,11 @@ func (i *IcmpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 	op1, ok := iop1Val.(arm.Register)
 	if !ok {
 		rg.AddInstr(arm.NewMovInstr(dst, iop1Val, i.ToLLVM()))
-		op1 = dst
 	}
 	rg.AddInstr(arm.NewCmpInstr(op1, iop2))
+	rg.AddInstr(arm.NewCsetInstr(dst, iop, i.ToLLVM()))
+	//cmp x19, #24 cset x20, lt cmp x15, #16 cset x21, lt orr x22, x20, x21 cbnz x22, .L5_main b .L6_main```
+
 	rg.AddIcmpCondition(fn.ReverseRegisterLookup(dst).name, iop)
 }
 
