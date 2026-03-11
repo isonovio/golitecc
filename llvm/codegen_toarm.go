@@ -295,15 +295,20 @@ func (i *Br1Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg 
 
 func (i *Br2Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
 	brCond := rg.GetIcmpCondition(i.cond.Val())
+	thenLabel := i.ArmBranchLabelLb1() + fn.fn.GetId()
+	elseLabel := i.ArmBranchLabelLb2() + fn.fn.GetId()
 	if brCond == arm.CNE {
 		rg.AddInstr(
 			arm.NewCbnzInstr(
 				fn.RegisterLookup(
-					arm.StripHeaderFromLlvmRegister(i.cond.Val())).physical, i.ArmBranchLabelLb1()+fn.fn.GetId()))
+					arm.StripHeaderFromLlvmRegister(i.cond.Val())).physical, thenLabel))
+	} else if brCond == arm.CE {
+		rg.AddInstr(arm.NewCbzInstr(fn.RegisterLookup(
+			arm.StripHeaderFromLlvmRegister(i.cond.Val())).physical, thenLabel))
 	} else {
-		rg.AddInstr(arm.NewBCondInstr(brCond, i.ArmBranchLabelLb1()+fn.fn.GetId()))
+		rg.AddInstr(arm.NewBCondInstr(brCond, thenLabel))
 	}
-	rg.AddInstr(arm.NewBlInstr(i.ArmBranchLabelLb2() + fn.fn.GetId()))
+	rg.AddInstr(arm.NewBlInstr(elseLabel))
 }
 
 func (i *GetElementPtrInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {

@@ -33,7 +33,8 @@ func (r *Region) GetIcmpCondition(llvmRegister string) Cond {
 	if val, ok := r.icmps[llvmRegister]; ok {
 		return val
 	}
-	panic("Icmp condition not found for llvm register " + llvmRegister)
+	return CE
+	//panic("Icmp condition not found for llvm register " + llvmRegister)
 }
 
 func StripHeaderFromLlvmRegister(llvmRegister string) string {

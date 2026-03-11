@@ -198,6 +198,18 @@ func (i *CnbzInstr) ToArm() string {
 	return fmt.Sprintf("cbnz %s, %s", i.op1, i.rg)
 }
 
+type CbzInstr struct {
+	op1 Register
+	rg  string
+}
+
+func NewCbzInstr(op1 Register, rg string) *CbzInstr {
+	return &CbzInstr{op1: op1, rg: rg}
+}
+func (i *CbzInstr) ToArm() string {
+	return fmt.Sprintf("cbz %s, %s", i.op1, i.rg)
+}
+
 // ------------ b.cond ------------
 
 type Cond string
@@ -216,6 +228,7 @@ const (
 	// LT - less
 	LT  Cond = "lt"
 	CNE Cond = "cne"
+	CE  Cond = "ce" //CE Compare Equal
 )
 
 type BCondInstr struct {
