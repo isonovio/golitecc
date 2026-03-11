@@ -20,6 +20,7 @@ func (m *Module) CodeGen(filename string) *arm.Program {
 		oosFn.ComputeLiveness()
 		oosFn.AllocRegisters()
 
+		print(oosFn.String())
 		oosFn.ToArm(armProgram)
 	}
 

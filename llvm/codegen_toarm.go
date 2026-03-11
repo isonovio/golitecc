@@ -337,8 +337,13 @@ func (i *MovInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg 
 		rg.AddInstr(arm.NewMovInstr(arm.Scratch[1], dstVal, i.ToLLVM()))
 		dst = arm.Scratch[1]
 	}
+	if dst != op1 {
+		rg.AddInstr(arm.NewMovInstr(dst, op1, i.ToLLVM()))
+	}
 
-	rg.AddInstr(arm.NewMovInstr(op1, dst, i.ToLLVM()))
+	if dv, ok := dstVal.(arm.Register); dv != dst && ok {
+		rg.AddInstr(arm.NewMovInstr(dv, dst, i.ToLLVM()))
+	}
 }
 
 // ------------ values ------------
