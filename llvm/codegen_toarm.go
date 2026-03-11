@@ -278,7 +278,6 @@ func (i *IcmpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 	}
 	rg.AddInstr(arm.NewCmpInstr(op1, iop2))
 	rg.AddInstr(arm.NewCsetInstr(dst, iop, i.ToLLVM()))
-	//cmp x19, #24 cset x20, lt cmp x15, #16 cset x21, lt orr x22, x20, x21 cbnz x22, .L5_main b .L6_main```
 
 	rg.AddIcmpCondition(fn.ReverseRegisterLookup(dst).name, iop)
 }
@@ -308,11 +307,9 @@ func (i *Br2Instr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg 
 			arm.NewCbnzInstr(
 				fn.RegisterLookup(
 					arm.StripHeaderFromLlvmRegister(i.cond.Val())).physical, thenLabel))
-	} else if brCond == arm.CE {
+	} else {
 		rg.AddInstr(arm.NewCbzInstr(fn.RegisterLookup(
 			arm.StripHeaderFromLlvmRegister(i.cond.Val())).physical, thenLabel))
-	} else {
-		rg.AddInstr(arm.NewBCondInstr(brCond, thenLabel))
 	}
 	rg.AddInstr(arm.NewBlInstr(elseLabel))
 }
