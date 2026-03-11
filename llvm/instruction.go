@@ -10,6 +10,12 @@ type Instruction interface {
 	Clause
 	RetType() Type
 
+	// ResolveConst
+	// fold constants
+	// if instruction is not folded, return it
+	// if resolves to a const value, return it
+	ResolveConst(lookup map[*Register]Value) (Instruction, Value)
+
 	// ResolveSSA
 	// returns the updated instruction and a boolean
 	// if the boolean is false, the instruction is deleted

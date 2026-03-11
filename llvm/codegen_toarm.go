@@ -349,7 +349,12 @@ func (v *I8Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *ar
 }
 
 func (v *I1Lit) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
-	return arm.NewImm(v.val)
+	if v.val {
+		return arm.NewImm(1)
+	} else {
+		return arm.NewImm(0)
+	}
+
 }
 
 func (v *VoidVal) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {

@@ -14,7 +14,7 @@ type TargetFormat int
 
 const (
 	LlvmIrStack TargetFormat = iota
-	LlvmIrSsa
+	LLvmIrReg
 	Arm
 )
 
@@ -23,6 +23,7 @@ type Args struct {
 	InputSourceFilename string
 	TargetTriple        string
 	TargetFormat        TargetFormat
+	OptimizationLevel   int
 	ShowTokens          bool
 	ShowAST             bool
 	ShowNames           bool
@@ -103,7 +104,10 @@ func Exec(args *Args) (context.CompilerPhase, []*context.CompilerError) {
 
 	phase = context.TO_SSA
 	llvmProgram.ToSSA()
-	if args.TargetFormat == LlvmIrSsa {
+	if args.OptimizationLevel == 1 {
+		llvmProgram.Optimize()
+	}
+	if args.TargetFormat == LLvmIrReg {
 		SaveToFile(llvmProgram.OutputFilename(), llvmProgram.ToLLVM())
 		return phase, nil
 	}

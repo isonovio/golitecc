@@ -77,8 +77,8 @@ func (*I8Type) Default() Value {
 type I1Type struct{}
 
 var I1 = &I1Type{}
-var TRUE = I1.Const(1)
-var FALSE = I1.Const(0)
+var TRUE = I1.Const(true)
+var FALSE = I1.Const(false)
 
 func (*I1Type) ToLLVM() string {
 	return "i1"
@@ -86,7 +86,7 @@ func (*I1Type) ToLLVM() string {
 func (*I1Type) ByteSize() int {
 	return 8
 }
-func (ty *I1Type) Const(v int) Value {
+func (ty *I1Type) Const(v bool) Value {
 	return NewI1Lit(v)
 }
 func (*I1Type) Default() Value {
