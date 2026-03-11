@@ -165,10 +165,10 @@ compile-arm:
     		echo "Usage: make test target=<local_test_file>"; \
     		exit 1; \
     	fi; \
-	./${binary_name} -S ${target}
-	BASE_TARGET=`basename target`
-    BASE_TARGET=${BASE_TARGET%".golite"}
-	gcc ${BASE_TARGET}.s -g -o BASE_TARGET
+	./${binary_name} -S ${target}; \
+	BASE_TARGET=`basename $${target}`; \
+	BASE_TARGET=$${BASE_TARGET%".golite"}; \
+	gcc $${BASE_TARGET}.s -g -o $${BASE_TARGET}
 
 ## qemu: compile on native arm
 .PHONY: qemu
