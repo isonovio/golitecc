@@ -13,7 +13,7 @@ func main() {
 	compiler.Exec(args)
 }
 
-const usage = "[-l] [-ast] [-names] [-llvm-ir=stack|reg] [-target=<target-triple>] [-O1] <input-file>"
+const usage = "golitecc [-l] [-ast] [-names] [-llvm-ir=stack|reg] [-target=<target-triple>] [-O1] <input-file>"
 
 func parseArgs(osArgs []string) *compiler.Args {
 	args := compiler.Args{
