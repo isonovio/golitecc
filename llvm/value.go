@@ -10,6 +10,10 @@ type Value interface {
 	Ty() Type
 	Val() string
 
+	// possibly replace value with lookup result
+	// returns of it is const after resolution
+	ResolveConst(lookup map[*Register]Value) (Value, bool)
+
 	// return arm value that can access the llvm ir value
 	// can use rg to add intermediate instructions
 	ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value
@@ -124,17 +128,21 @@ func (v *I8Lit) Val() string {
 // ------------ i1 literal ------------
 
 type I1Lit struct {
-	val int
+	val bool
 }
 
-func NewI1Lit(val int) *I1Lit {
+func NewI1Lit(val bool) *I1Lit {
 	return &I1Lit{val: val}
 }
 func (v *I1Lit) Ty() Type {
 	return I1
 }
 func (v *I1Lit) Val() string {
-	return fmt.Sprintf("%d", v.val)
+	if v.val {
+		return "1"
+	} else {
+		return "0"
+	}
 }
 
 // ------------ void value ------------

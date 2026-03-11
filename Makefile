@@ -28,7 +28,7 @@ test: build
         	continue; \
         fi; \
         echo "TEST: $$program ..."; \
-        "./$(binary_name)" -target="$(target)" "benchmarks/$$program/$$program.golite"; \
+        "./$(binary_name)" -target="$(target)" "benchmarks/$$program/$$program.golite" -llvm-ir=reg -O1; \
         if [ ! -f "$$program.ll" ]; then \
         	echo "FAIL: $$program (compilation failed)"; \
         	continue; \

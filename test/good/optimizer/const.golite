@@ -1,0 +1,14 @@
+func fn1() bool {
+    var a, b int;
+    var x, y bool;
+
+    a = 1 * 2;
+    b = a + 1;
+    x = a < b;
+    y = a == b;
+
+    return x && y;
+}
+
+func main() {
+}

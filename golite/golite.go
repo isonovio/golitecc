@@ -13,14 +13,15 @@ func main() {
 	compiler.Exec(args)
 }
 
-const usage = "[-l] [-ast] [-names] [-llvm-stack|-S] [-target=<target-triple>] <input-file>"
+const usage = "golitecc [-l] [-ast] [-names] [-llvm-ir=stack|reg] [-target=<target-triple>] [-O1] <input-file>"
 
 func parseArgs(osArgs []string) *compiler.Args {
 	args := compiler.Args{
 		InputSourcePath:     "",
 		InputSourceFilename: "",
 		TargetTriple:        "x86_64-linux-gnu",
-		TargetFormat:        compiler.LlvmIrSsa,
+		TargetFormat:        compiler.LLvmIrReg,
+		OptimizationLevel:   0,
 		ShowTokens:          false,
 		ShowAST:             false,
 		ShowNames:           false,
@@ -33,12 +34,19 @@ func parseArgs(osArgs []string) *compiler.Args {
 			args.ShowAST = true
 		} else if arg == "-names" {
 			args.ShowNames = true
-		} else if arg == "-llvm-stack" {
-			args.TargetFormat = compiler.LlvmIrStack
+		} else if fmt, ok := strings.CutPrefix(arg, "-llvm-ir="); ok {
+			switch fmt {
+			case "stack":
+				args.TargetFormat = compiler.LlvmIrStack
+			case "reg":
+				args.TargetFormat = compiler.LLvmIrReg
+			}
 		} else if arg == "-S" {
 			args.TargetFormat = compiler.Arm
 		} else if target, ok := strings.CutPrefix(arg, "-target="); ok {
 			args.TargetTriple = target
+		} else if arg == "-O1" {
+			args.OptimizationLevel = 1
 		} else {
 			args.InputSourcePath = arg
 			base := filepath.Base(arg)
