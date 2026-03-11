@@ -153,3 +153,11 @@ type OOSRegister struct {
 func NewOOSRegister(name string, start, end int) *OOSRegister {
 	return &OOSRegister{name: name, start: start, end: end, physical: arm.X10, spillOffset: -1}
 }
+func (r OOSRegister) String() string {
+	return fmt.Sprintf("register: {name: %s, physical: %s(%d), start: %d, end: %d}",
+		r.name,
+		r.physical.Val(),
+		r.spillOffset,
+		r.start,
+		r.end)
+}

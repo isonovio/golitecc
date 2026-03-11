@@ -33,18 +33,22 @@ const (
 )
 
 type BinOpInstr struct {
-	op  BinOp
-	dst Register
-	op1 Register
-	op2 Value
+	op      BinOp
+	dst     Register
+	op1     Register
+	op2     Value
+	comment string
 }
 
-func NewBinOpInstr(op BinOp, dst Register, op1 Register, op2 Value) *BinOpInstr {
-	return &BinOpInstr{op: op, dst: dst, op1: op1, op2: op2}
+func NewBinOpInstr(op BinOp, dst Register, op1 Register, op2 Value, comment string) *BinOpInstr {
+	return &BinOpInstr{op: op, dst: dst, op1: op1, op2: op2, comment: comment}
 }
 
 func (i *BinOpInstr) ToArm() string {
-	return fmt.Sprintf("%s %s, %s, %s", i.op, i.dst, i.op1.Val(), i.op2.Val())
+	if i.comment == "" {
+		return fmt.Sprintf("%s %s, %s, %s", i.op, i.dst, i.op1.Val(), i.op2.Val())
+	}
+	return fmt.Sprintf("%s %s, %s, %s\t\t//%s", i.op, i.dst, i.op1.Val(), i.op2.Val(), i.comment)
 }
 
 // ------------ mov ------------
@@ -68,29 +72,38 @@ func (i *MovInstr) ToArm() string {
 // ------------ str ------------
 
 type StrInstr struct {
-	src Register
-	dst Value
+	src     Register
+	dst     Value
+	comment string
 }
 
-func NewStrInstr(src Register, dst Value) *StrInstr {
-	return &StrInstr{src: src, dst: dst}
+func NewStrInstr(src Register, dst Value, comment string) *StrInstr {
+	return &StrInstr{src: src, dst: dst,
+		comment: comment}
 }
 func (i *StrInstr) ToArm() string {
-	return fmt.Sprintf("str %s, %s", i.src, i.dst.Val())
+	if i.comment == "" {
+		return fmt.Sprintf("str %s, %s", i.src, i.dst.Val())
+	}
+	return fmt.Sprintf("str %s, %s \t\t//%s", i.src, i.dst.Val(), i.comment)
 }
 
 // ------------ ldr ------------
 
 type LdrInstr struct {
-	dst Register
-	src Value
+	dst     Register
+	src     Value
+	comment string
 }
 
-func NewLdrInstr(dst Register, src Value) *LdrInstr {
-	return &LdrInstr{dst: dst, src: src}
+func NewLdrInstr(dst Register, src Value, comment string) *LdrInstr {
+	return &LdrInstr{dst: dst, src: src, comment: comment}
 }
 func (i *LdrInstr) ToArm() string {
-	return fmt.Sprintf("ldr %s, %s", i.dst, i.src.Val())
+	if i.comment == "" {
+		return fmt.Sprintf("ldr %s, %s", i.dst, i.src.Val())
+	}
+	return fmt.Sprintf("ldr %s, %s\t\t//%s", i.dst, i.src.Val(), i.comment)
 }
 
 // ------------ ret ------------

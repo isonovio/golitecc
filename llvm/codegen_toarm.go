@@ -40,9 +40,9 @@ func (oosFn *OOSFunc) ToArm(armProg *arm.Program) *arm.Function {
 	}
 
 	stackSize := stackCalleeSaved + stackSpill + 2
-	entryRegion.AddInstr(arm.NewBinOpInstr(arm.SUB, arm.SP, arm.SP, arm.NewImmOffset(stackSize)))
-	entryRegion.AddInstr(arm.NewStrInstr(arm.X29, arm.NewMemLocale(arm.SP, 0)))
-	entryRegion.AddInstr(arm.NewStrInstr(arm.X30, arm.NewMemLocale(arm.SP, 1)))
+	entryRegion.AddInstr(arm.NewBinOpInstr(arm.SUB, arm.SP, arm.SP, arm.NewImmOffset(stackSize), ""))
+	entryRegion.AddInstr(arm.NewStrInstr(arm.X29, arm.NewMemLocale(arm.SP, 0), ""))
+	entryRegion.AddInstr(arm.NewStrInstr(arm.X30, arm.NewMemLocale(arm.SP, 1), ""))
 	entryRegion.AddInstr(arm.NewMovInstr(arm.X29, arm.SP, ""))
 
 	for i, arg := range fn.args {
@@ -51,19 +51,21 @@ func (oosFn *OOSFunc) ToArm(armProg *arm.Program) *arm.Function {
 			src = arm.ArgRegisters[i]
 		} else {
 			src = arm.Scratch[0]
-			entryRegion.AddInstr(arm.NewLdrInstr(src, arm.NewMemLocale(arm.SP, 2+stackSpill+stackCalleeSaved+i-8)))
+			entryRegion.AddInstr(
+				arm.NewLdrInstr(src,
+					arm.NewMemLocale(arm.SP, 2+stackSpill+stackCalleeSaved+i-8), ""))
 		}
 
 		oosReg := oosFn.registers[arg.id]
 		if oosReg.spillOffset != -1 {
-			entryRegion.AddInstr(arm.NewStrInstr(src, arm.NewMemLocale(arm.SP, 2+oosReg.spillOffset)))
+			entryRegion.AddInstr(arm.NewStrInstr(src, arm.NewMemLocale(arm.SP, 2+oosReg.spillOffset), oosReg.String()))
 		} else {
 			entryRegion.AddInstr(arm.NewMovInstr(oosReg.physical, src, arg.id))
 		}
 	}
 
 	for i, reg := range calleeSaved {
-		entryRegion.AddInstr(arm.NewStrInstr(reg, arm.NewMemLocale(arm.SP, 2+stackSpill+i)))
+		entryRegion.AddInstr(arm.NewStrInstr(reg, arm.NewMemLocale(arm.SP, 2+stackSpill+i), ""))
 	}
 
 	// ------------ body ------------
@@ -81,12 +83,12 @@ func (oosFn *OOSFunc) ToArm(armProg *arm.Program) *arm.Function {
 	// ------------ exit ------------
 
 	exitRegion := armFn.AddRegion(fmt.Sprintf(".Lexit_%s", fn.id))
-	exitRegion.AddInstr(arm.NewLdrInstr(arm.X29, arm.NewMemLocale(arm.SP, 0)))
-	exitRegion.AddInstr(arm.NewLdrInstr(arm.X30, arm.NewMemLocale(arm.SP, 1)))
+	exitRegion.AddInstr(arm.NewLdrInstr(arm.X29, arm.NewMemLocale(arm.SP, 0), ""))
+	exitRegion.AddInstr(arm.NewLdrInstr(arm.X30, arm.NewMemLocale(arm.SP, 1), ""))
 	for i, reg := range calleeSaved {
-		exitRegion.AddInstr(arm.NewLdrInstr(reg, arm.NewMemLocale(arm.SP, 2+stackSpill+i)))
+		exitRegion.AddInstr(arm.NewLdrInstr(reg, arm.NewMemLocale(arm.SP, 2+stackSpill+i), reg.Val()))
 	}
-	exitRegion.AddInstr(arm.NewBinOpInstr(arm.ADD, arm.SP, arm.SP, arm.NewImmOffset(stackSize)))
+	exitRegion.AddInstr(arm.NewBinOpInstr(arm.ADD, arm.SP, arm.SP, arm.NewImmOffset(stackSize), ""))
 	exitRegion.AddInstr(arm.NewRetInstr())
 
 	return armFn
@@ -112,7 +114,7 @@ func (i *AllocaInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, 
 func (i *LoadInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
 	// dst = assignee
 	src := i.src.ResolveArm(dst, fn, p, rg)
-	rg.AddInstr(arm.NewLdrInstr(dst, arm.NewMemLocale(src, 0)))
+	rg.AddInstr(arm.NewLdrInstr(dst, arm.NewMemLocale(src, 0), i.ToLLVM()))
 }
 
 func (i *StoreInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
@@ -124,7 +126,7 @@ func (i *StoreInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, r
 		src = dst
 	}
 	idst := i.dst.ResolveArm(arm.Scratch[1], fn, p, rg)
-	rg.AddInstr(arm.NewStrInstr(src, arm.NewMemLocale(idst, 0)))
+	rg.AddInstr(arm.NewStrInstr(src, arm.NewMemLocale(idst, 0), i.ToLLVM()))
 }
 
 func (i *CallInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
@@ -150,11 +152,11 @@ func (i *CallInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 
 	stackSize := stackCallerSaved + stackArgs
 	if stackSize > 0 {
-		rg.AddInstr(arm.NewBinOpInstr(arm.SUB, arm.SP, arm.SP, arm.NewImmOffset(stackSize)))
+		rg.AddInstr(arm.NewBinOpInstr(arm.SUB, arm.SP, arm.SP, arm.NewImmOffset(stackSize), i.ToLLVM()))
 	}
 
 	for idx, reg := range callerSaved {
-		rg.AddInstr(arm.NewStrInstr(reg, arm.NewMemLocale(arm.SP, stackArgs+idx)))
+		rg.AddInstr(arm.NewStrInstr(reg, arm.NewMemLocale(arm.SP, stackArgs+idx), i.ToLLVM()))
 	}
 
 	for idx, arg := range i.args {
@@ -169,7 +171,7 @@ func (i *CallInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 			rg.AddInstr(arm.NewMovInstr(argDst, argSrc, i.ToLLVM()))
 		}
 		if idx >= 8 {
-			rg.AddInstr(arm.NewStrInstr(argDst, arm.NewMemLocale(arm.SP, idx-8)))
+			rg.AddInstr(arm.NewStrInstr(argDst, arm.NewMemLocale(arm.SP, idx-8), i.ToLLVM()))
 		}
 	}
 
@@ -181,12 +183,12 @@ func (i *CallInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 		rg.AddInstr(arm.NewMovInstr(arm.Scratch[1], arm.X0, i.ToLLVM()))
 	}
 	for idx, reg := range callerSaved {
-		rg.AddInstr(arm.NewLdrInstr(reg, arm.NewMemLocale(arm.SP, stackArgs+idx)))
+		rg.AddInstr(arm.NewLdrInstr(reg, arm.NewMemLocale(arm.SP, stackArgs+idx), i.ToLLVM()))
 	}
 	if i.fn.GetReturnType() != VOID {
 		rg.AddInstr(arm.NewMovInstr(dst, arm.Scratch[1], i.ToLLVM()))
 	}
-	rg.AddInstr(arm.NewBinOpInstr(arm.ADD, arm.SP, arm.SP, arm.NewImmOffset(stackSize)))
+	rg.AddInstr(arm.NewBinOpInstr(arm.ADD, arm.SP, arm.SP, arm.NewImmOffset(stackSize), i.ToLLVM()))
 }
 
 func (i *BitcastInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
@@ -210,7 +212,7 @@ func (i *BinOpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, r
 		op2 = arm.Scratch[1]
 	}
 
-	rg.AddInstr(arm.NewBinOpInstr(op, dst, op1, op2))
+	rg.AddInstr(arm.NewBinOpInstr(op, dst, op1, op2, i.ToLLVM()))
 	if op == arm.ORR {
 		rg.AddIcmpCondition(fn.ReverseRegisterLookup(dst).name, arm.CNE)
 	}
@@ -303,7 +305,7 @@ func (i *GetElementPtrInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Pr
 		src = dst
 	}
 	if i.offset != 0 {
-		rg.AddInstr(arm.NewBinOpInstr(arm.ADD, dst, src, arm.NewImmOffset(i.offset)))
+		rg.AddInstr(arm.NewBinOpInstr(arm.ADD, dst, src, arm.NewImmOffset(i.offset), i.ToLLVM()))
 	}
 
 }
@@ -338,7 +340,7 @@ func (v *Register) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg 
 	if oosReg.spillOffset == -1 {
 		return oosReg.physical
 	} else {
-		rg.AddInstr(arm.NewLdrInstr(dst, arm.NewMemLocale(arm.SP, 2+oosReg.spillOffset)))
+		rg.AddInstr(arm.NewLdrInstr(dst, arm.NewMemLocale(arm.SP, 2+oosReg.spillOffset), v.Val()))
 		return dst
 	}
 }
@@ -346,7 +348,7 @@ func (v *Register) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg 
 func (v *GlobalVar) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) arm.Value {
 	armVar := p.GetGlobalDef(v.id)
 	rg.AddInstr(arm.NewAdrpInstr(dst, armVar))
-	rg.AddInstr(arm.NewBinOpInstr(arm.ADD, dst, dst, arm.NewLo12(armVar)))
+	rg.AddInstr(arm.NewBinOpInstr(arm.ADD, dst, dst, arm.NewLo12(armVar), v.Val()))
 	return dst
 }
 
