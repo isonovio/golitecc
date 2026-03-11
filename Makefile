@@ -160,7 +160,7 @@ run: build
 
 ## compile-arm: compile target file for arm
 .PHONY: compile-arm
-compile-arm: generate build
+compile-arm:
 	@if [ -z "${target}" ]; then \
     		echo "Usage: make test target=<local_test_file>"; \
     		exit 1; \
