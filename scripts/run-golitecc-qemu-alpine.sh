@@ -202,7 +202,9 @@ BASE_TARGET=`basename $TARGET`
 BASE_TARGET=${BASE_TARGET%".golite"}
 
 cat "$BASE_TARGET".s
+cat "Compiling ..."
 gcc "$BASE_TARGET".s -o exec
+cat "Executing ..."
 ./exec
 
 sleep 5
