@@ -172,7 +172,7 @@ compile-arm: generate build
 
 ## qemu: compile on native arm
 .PHONY: qemu
-qemu: qemu
+qemu:
 	@if [ -z "${target}" ]; then \
 		echo "Usage: make test target=<local_test_file>"; \
 		exit 1; \
