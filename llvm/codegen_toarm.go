@@ -45,6 +45,9 @@ func (oosFn *OOSFunc) ToArm(armProg *arm.Program) *arm.Function {
 	entryRegion.AddInstr(arm.NewStrInstr(arm.X30, arm.NewMemLocale(arm.SP, 1), ""))
 	entryRegion.AddInstr(arm.NewMovInstr(arm.X29, arm.SP, ""))
 
+	//if len(fn.args) > 0 {
+	//	loadVariablesForFunction(fn.args[0], fn.args[1:], entryRegion, 0, oosFn, stackSpill, stackCalleeSaved)
+	//}
 	for i, arg := range fn.args {
 		var src arm.Register
 		if i < 8 {
@@ -92,6 +95,42 @@ func (oosFn *OOSFunc) ToArm(armProg *arm.Program) *arm.Function {
 	exitRegion.AddInstr(arm.NewRetInstr())
 
 	return armFn
+}
+
+func loadVariablesForFunction(current *Register, args []*Register, region *arm.Region, index int, oosFn *OOSFunc, stackSpill int, stackCalleeSaved int) {
+	var src arm.Register
+
+	if index < 8 {
+		src = arm.ArgRegisters[index]
+	} else {
+		src = arm.Scratch[0]
+		region.AddInstr(
+			arm.NewLdrInstr(src,
+				arm.NewMemLocale(arm.SP, 2+stackSpill+stackCalleeSaved+index-8), ""))
+	}
+
+	oosReg := oosFn.registers[current.id]
+	if Contains(args, oosReg) {
+		next := oosFn.registers[args[0].id]
+		args = args[1:]
+		if oosReg.spillOffset != -1 {
+			region.AddInstr(arm.NewStrInstr(src, arm.NewMemLocale(arm.SP, 2+oosReg.spillOffset), oosReg.String()))
+		} else {
+			region.AddInstr(arm.NewStrInstr(arm.Scratch[0], src, oosReg.String()))
+			region.AddInstr(arm.NewStrInstr(arm.Scratch[1], oosReg.physical, oosReg.String()))
+			region.AddInstr(arm.NewMovInstr(oosReg.physical, arm.Scratch[0], current.id))
+			region.AddInstr(arm.NewMovInstr(next.physical, arm.Scratch[1], current.id))
+		}
+	} else {
+		if oosReg.spillOffset != -1 {
+			region.AddInstr(arm.NewStrInstr(src, arm.NewMemLocale(arm.SP, 2+oosReg.spillOffset), oosReg.String()))
+		} else {
+			region.AddInstr(arm.NewMovInstr(oosReg.physical, src, current.id))
+		}
+	}
+	if len(args) > 0 {
+		loadVariablesForFunction(args[0], args[1:], region, index+1, oosFn, stackSpill, stackCalleeSaved)
+	}
 }
 
 // ------------ instructions ------------

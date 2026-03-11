@@ -121,8 +121,8 @@ func (fn *OOSFunc) ComputeLiveness() {
 
 	for reg, birth := range births {
 		//newReg := NewOOSRegister(reg, birth, deaths[reg], fn.fn.livens.LazyAcquireArmRegister())
-		//registers = append(registers, newReg)
-		fn.registers[reg] = NewOOSRegister(reg, birth, deaths[reg])
+		//registers = append(registers, newReg)\
+		fn.InsertRegister(reg, NewOOSRegister(reg, birth, deaths[reg]))
 	}
 }
 

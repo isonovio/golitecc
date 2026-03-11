@@ -21,6 +21,10 @@ func NewOOSFunc(fn *InternFunc) *OOSFunc {
 	return &OOSFunc{fn: fn, blocks: []*OOSBlock{}, registers: map[string]*OOSRegister{}, spill: 0, usedRegs: map[arm.Register]bool{}}
 }
 
+func (fn *OOSFunc) InsertRegister(key string, val *OOSRegister) {
+	fn.registers[key] = val
+}
+
 // ReverseRegisterLookup
 // Takes an armRegister and gets the OOSRegister.
 func (fn *OOSFunc) ReverseRegisterLookup(armRegister arm.Register) *OOSRegister {
@@ -76,6 +80,7 @@ func (fn *OOSFunc) RegistersSortedByStart() []*OOSRegister {
 	slices.SortFunc(registers, func(a, b *OOSRegister) int { return a.start - b.start })
 	return registers
 }
+
 
 // ------------ block ------------
 

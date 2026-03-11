@@ -237,3 +237,12 @@ type DeclFunc struct {
 func (d *DeclFunc) ToLLVM() string {
 	return fmt.Sprintf("declare %s %s(%s)", d.f.retTy.ToLLVM(), d.f.ToLLVM(), d.f.FormatArgs())
 }
+
+func Contains(slice []*Register, element *OOSRegister) bool {
+	for _, v := range slice {
+		if v.Val() == element.physical.Val() {
+			return true
+		}
+	}
+	return false
+}
