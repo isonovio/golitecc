@@ -1,6 +1,8 @@
 package arm
 
-import "fmt"
+import (
+	"fmt"
+)
 
 type Instruction interface {
 	ToArm() string
@@ -60,7 +62,7 @@ type MovInstr struct {
 }
 
 func NewMovInstr(dst Register, src Value, comment string) *MovInstr {
-	return &MovInstr{dst: dst, src: src}
+	return &MovInstr{dst: dst, src: src, comment: comment}
 }
 func (i *MovInstr) ToArm() string {
 	if i.comment == "" {
@@ -85,7 +87,7 @@ func (i *StrInstr) ToArm() string {
 	if i.comment == "" {
 		return fmt.Sprintf("str %s, %s", i.src, i.dst.Val())
 	}
-	return fmt.Sprintf("str %s, %s \t\t//%s", i.src, i.dst.Val(), i.comment)
+	return fmt.Sprintf("str %s, %s \t\t\t//%s", i.src, i.dst.Val(), i.comment)
 }
 
 // ------------ ldr ------------

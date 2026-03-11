@@ -192,7 +192,13 @@ func (i *CallInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 }
 
 func (i *BitcastInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
-	print("not implemented")
+	op1 := i.src.ResolveArm(dst, fn, p, rg)
+
+	_, ok := op1.(arm.Register)
+	if !ok {
+		panic("Cannot assign a malloced value to a literal")
+	}
+	rg.AddInstr(arm.NewMovInstr(dst, op1, i.ToLLVM()))
 }
 
 func (i *BinOpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
@@ -306,6 +312,8 @@ func (i *GetElementPtrInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Pr
 	}
 	if i.offset != 0 {
 		rg.AddInstr(arm.NewBinOpInstr(arm.ADD, dst, src, arm.NewImmOffset(i.offset), i.ToLLVM()))
+	} else if src != dst {
+		rg.AddInstr(arm.NewMovInstr(dst, src, i.ToLLVM()))
 	}
 
 }
