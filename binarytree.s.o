@@ -1,0 +1,907 @@
+        .arch armv8-a
+
+// Global Variables:
+.comm _scan, 8, 8
+.comm root, 8, 8
+
+// Static Strings:
+._str_0:
+        .asciz "%ld"
+        .size "._str_0", 4
+
+._str_1:
+        .asciz "%ld\n"
+        .size "._str_1", 5
+
+
+// Functions:
+        .text
+
+        .type addNode, %function
+        .global addNode
+        .p2align 2
+addNode:
+    .Lentry_addNode:
+        sub sp, sp, #96
+        str x29, [sp]
+        str x30, [sp, #8]
+        mov x29, sp
+        mov x2, x0; 			//numAdd
+        mov x1, x1; 			//curr
+        str x19, [sp, #16]
+        str x20, [sp, #24]
+        str x21, [sp, #32]
+        str x22, [sp, #40]
+        str x23, [sp, #48]
+        str x24, [sp, #56]
+        str x25, [sp, #64]
+        str x26, [sp, #72]
+        str x27, [sp, #80]
+        str x28, [sp, #88]
+    .L0_addNode:
+        cmp x1, #0
+        cset x3, eq			//icmp eq %struct_Node* %_curr, null
+        cbz x3, .L1_addNode
+        bl .L2_addNode
+    .L1_addNode:
+        sub sp, sp, #112		//call i8* (i32) @malloc(i32 24)
+        str x1, [sp] 			//call i8* (i32) @malloc(i32 24)
+        str x2, [sp, #8] 			//call i8* (i32) @malloc(i32 24)
+        str x3, [sp, #16] 			//call i8* (i32) @malloc(i32 24)
+        str x4, [sp, #24] 			//call i8* (i32) @malloc(i32 24)
+        str x5, [sp, #32] 			//call i8* (i32) @malloc(i32 24)
+        str x6, [sp, #40] 			//call i8* (i32) @malloc(i32 24)
+        str x7, [sp, #48] 			//call i8* (i32) @malloc(i32 24)
+        str x9, [sp, #56] 			//call i8* (i32) @malloc(i32 24)
+        str x10, [sp, #64] 			//call i8* (i32) @malloc(i32 24)
+        str x11, [sp, #72] 			//call i8* (i32) @malloc(i32 24)
+        str x12, [sp, #80] 			//call i8* (i32) @malloc(i32 24)
+        str x13, [sp, #88] 			//call i8* (i32) @malloc(i32 24)
+        str x14, [sp, #96] 			//call i8* (i32) @malloc(i32 24)
+        str x15, [sp, #104] 			//call i8* (i32) @malloc(i32 24)
+        mov x0, #24; 			//call i8* (i32) @malloc(i32 24)
+        bl malloc
+        mov x17, x0; 			//call i8* (i32) @malloc(i32 24)
+        ldr x1, [sp]		//call i8* (i32) @malloc(i32 24)
+        ldr x2, [sp, #8]		//call i8* (i32) @malloc(i32 24)
+        ldr x3, [sp, #16]		//call i8* (i32) @malloc(i32 24)
+        ldr x4, [sp, #24]		//call i8* (i32) @malloc(i32 24)
+        ldr x5, [sp, #32]		//call i8* (i32) @malloc(i32 24)
+        ldr x6, [sp, #40]		//call i8* (i32) @malloc(i32 24)
+        ldr x7, [sp, #48]		//call i8* (i32) @malloc(i32 24)
+        ldr x9, [sp, #56]		//call i8* (i32) @malloc(i32 24)
+        ldr x10, [sp, #64]		//call i8* (i32) @malloc(i32 24)
+        ldr x11, [sp, #72]		//call i8* (i32) @malloc(i32 24)
+        ldr x12, [sp, #80]		//call i8* (i32) @malloc(i32 24)
+        ldr x13, [sp, #88]		//call i8* (i32) @malloc(i32 24)
+        ldr x14, [sp, #96]		//call i8* (i32) @malloc(i32 24)
+        ldr x15, [sp, #104]		//call i8* (i32) @malloc(i32 24)
+        mov x4, x17; 			//call i8* (i32) @malloc(i32 24)
+        add sp, sp, #112		//call i8* (i32) @malloc(i32 24)
+        mov x5, x4; 			//bitcast i8* %_r3 to %struct_Node*
+        mov x6, x5; 			//getelementptr %struct_Node, %struct_Node* %_r4, i32 0, i32 0
+        str x2, [x6] 			//store i64 %_numAdd, i64* %_r6
+        add x7, x5, #8		//getelementptr %struct_Node, %struct_Node* %_r4, i32 0, i32 1
+        mov x16, #0; 			//store %struct_Node* null, %struct_Node** %_r9
+        str x16, [x7] 			//store %struct_Node* null, %struct_Node** %_r9
+        add x9, x5, #16		//getelementptr %struct_Node, %struct_Node* %_r4, i32 0, i32 2
+        mov x16, #0; 			//store %struct_Node* null, %struct_Node** %_r11
+        str x16, [x9] 			//store %struct_Node* null, %struct_Node** %_r11
+        adrp x17, root
+        add x17, x17, :lo12:root		//@root
+        str x5, [x17] 			//store %struct_Node* %_r4, %struct_Node** @root
+        mov x16, x5; 			//[PSEUDO] %_r67 = %struct_Node* %_r4
+        mov x10, x16; 			//[PSEUDO] %_r67 = %struct_Node* %_r4
+        mov x16, #0; 			//[PSEUDO] %_r68 = i64 0
+        mov x11, x16; 			//[PSEUDO] %_r68 = i64 0
+        bl .L15_addNode
+    .L2_addNode:
+        mov x12, x1; 			//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 0
+        ldr x13, [x12]		//load i64, i64* %_r14
+        sub sp, sp, #112		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x1, [sp] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x2, [sp, #8] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x3, [sp, #16] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x4, [sp, #24] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x5, [sp, #32] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x6, [sp, #40] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x7, [sp, #48] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x9, [sp, #56] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x10, [sp, #64] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x11, [sp, #72] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x12, [sp, #80] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x13, [sp, #88] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x14, [sp, #96] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        str x15, [sp, #104] 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        mov x0, x13; 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        mov x1, x2; 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        bl compare
+        mov x17, x0; 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x1, [sp]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x2, [sp, #8]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x3, [sp, #16]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x4, [sp, #24]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x5, [sp, #32]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x6, [sp, #40]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x7, [sp, #48]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x9, [sp, #56]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x10, [sp, #64]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x11, [sp, #72]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x12, [sp, #80]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x13, [sp, #88]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x14, [sp, #96]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        ldr x15, [sp, #104]		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        mov x14, x17; 			//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        add sp, sp, #112		//call i64 (i64, i64) @compare(i64 %_r15, i64 %_numAdd)
+        mov x15, #0; 			//sub i64 0, 1
+        sub x15, x15, #1		//sub i64 0, 1
+        cmp x14, x15
+        cset x19, eq			//icmp eq i64 %_r17, %_r19
+        cbz x19, .L3_addNode
+        bl .L4_addNode
+    .L3_addNode:
+        add x20, x1, #8		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 1
+        ldr x21, [x20]		//load %struct_Node*, %struct_Node** %_r22
+        cmp x21, #0
+        cset x22, eq			//icmp eq %struct_Node* %_r23, null
+        cbz x22, .L5_addNode
+        bl .L6_addNode
+    .L5_addNode:
+        sub sp, sp, #112		//call i8* (i32) @malloc(i32 24)
+        str x1, [sp] 			//call i8* (i32) @malloc(i32 24)
+        str x2, [sp, #8] 			//call i8* (i32) @malloc(i32 24)
+        str x3, [sp, #16] 			//call i8* (i32) @malloc(i32 24)
+        str x4, [sp, #24] 			//call i8* (i32) @malloc(i32 24)
+        str x5, [sp, #32] 			//call i8* (i32) @malloc(i32 24)
+        str x6, [sp, #40] 			//call i8* (i32) @malloc(i32 24)
+        str x7, [sp, #48] 			//call i8* (i32) @malloc(i32 24)
+        str x9, [sp, #56] 			//call i8* (i32) @malloc(i32 24)
+        str x10, [sp, #64] 			//call i8* (i32) @malloc(i32 24)
+        str x11, [sp, #72] 			//call i8* (i32) @malloc(i32 24)
+        str x12, [sp, #80] 			//call i8* (i32) @malloc(i32 24)
+        str x13, [sp, #88] 			//call i8* (i32) @malloc(i32 24)
+        str x14, [sp, #96] 			//call i8* (i32) @malloc(i32 24)
+        str x15, [sp, #104] 			//call i8* (i32) @malloc(i32 24)
+        mov x0, #24; 			//call i8* (i32) @malloc(i32 24)
+        bl malloc
+        mov x17, x0; 			//call i8* (i32) @malloc(i32 24)
+        ldr x1, [sp]		//call i8* (i32) @malloc(i32 24)
+        ldr x2, [sp, #8]		//call i8* (i32) @malloc(i32 24)
+        ldr x3, [sp, #16]		//call i8* (i32) @malloc(i32 24)
+        ldr x4, [sp, #24]		//call i8* (i32) @malloc(i32 24)
+        ldr x5, [sp, #32]		//call i8* (i32) @malloc(i32 24)
+        ldr x6, [sp, #40]		//call i8* (i32) @malloc(i32 24)
+        ldr x7, [sp, #48]		//call i8* (i32) @malloc(i32 24)
+        ldr x9, [sp, #56]		//call i8* (i32) @malloc(i32 24)
+        ldr x10, [sp, #64]		//call i8* (i32) @malloc(i32 24)
+        ldr x11, [sp, #72]		//call i8* (i32) @malloc(i32 24)
+        ldr x12, [sp, #80]		//call i8* (i32) @malloc(i32 24)
+        ldr x13, [sp, #88]		//call i8* (i32) @malloc(i32 24)
+        ldr x14, [sp, #96]		//call i8* (i32) @malloc(i32 24)
+        ldr x15, [sp, #104]		//call i8* (i32) @malloc(i32 24)
+        mov x23, x17; 			//call i8* (i32) @malloc(i32 24)
+        add sp, sp, #112		//call i8* (i32) @malloc(i32 24)
+        mov x24, x23; 			//bitcast i8* %_r25 to %struct_Node*
+        mov x25, x24; 			//getelementptr %struct_Node, %struct_Node* %_r26, i32 0, i32 0
+        str x2, [x25] 			//store i64 %_numAdd, i64* %_r28
+        add x26, x24, #8		//getelementptr %struct_Node, %struct_Node* %_r26, i32 0, i32 1
+        mov x16, #0; 			//store %struct_Node* null, %struct_Node** %_r31
+        str x16, [x26] 			//store %struct_Node* null, %struct_Node** %_r31
+        add x27, x24, #16		//getelementptr %struct_Node, %struct_Node* %_r26, i32 0, i32 2
+        mov x16, #0; 			//store %struct_Node* null, %struct_Node** %_r33
+        str x16, [x27] 			//store %struct_Node* null, %struct_Node** %_r33
+        add x28, x1, #8		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 1
+        str x24, [x28] 			//store %struct_Node* %_r26, %struct_Node** %_r35
+        mov x16, x24; 			//[PSEUDO] %_r63 = %struct_Node* %_r26
+        mov x3, x16; 			//[PSEUDO] %_r63 = %struct_Node* %_r26
+        bl .L7_addNode
+    .L6_addNode:
+        add x4, x1, #8		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 1
+        ldr x6, [x4]		//load %struct_Node*, %struct_Node** %_r39
+        sub sp, sp, #112		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x1, [sp] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x2, [sp, #8] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x3, [sp, #16] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x4, [sp, #24] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x5, [sp, #32] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x6, [sp, #40] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x7, [sp, #48] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x9, [sp, #56] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x10, [sp, #64] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x11, [sp, #72] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x12, [sp, #80] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x13, [sp, #88] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x14, [sp, #96] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        str x15, [sp, #104] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        mov x0, x2; 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        mov x1, x6; 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        bl addNode
+        ldr x1, [sp]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x2, [sp, #8]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x3, [sp, #16]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x4, [sp, #24]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x5, [sp, #32]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x6, [sp, #40]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x7, [sp, #48]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x9, [sp, #56]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x10, [sp, #64]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x11, [sp, #72]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x12, [sp, #80]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x13, [sp, #88]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x14, [sp, #96]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        ldr x15, [sp, #104]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        add sp, sp, #112		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r40)
+        mov x16, #0; 			//[PSEUDO] %_r63 = %struct_Node* null
+        mov x3, x16; 			//[PSEUDO] %_r63 = %struct_Node* null
+        bl .L7_addNode
+    .L7_addNode:
+        mov x16, x3; 			//[PSEUDO] %_r66 = %struct_Node* %_r63
+        mov x7, x16; 			//[PSEUDO] %_r66 = %struct_Node* %_r63
+        bl .L14_addNode
+    .L4_addNode:
+        cmp x14, #1
+        cset x9, eq			//icmp eq i64 %_r17, 1
+        cbz x9, .L8_addNode
+        bl .L9_addNode
+    .L8_addNode:
+        add x10, x1, #16		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 2
+        ldr x5, [x10]		//load %struct_Node*, %struct_Node** %_r44
+        cmp x5, #0
+        cset x11, eq			//icmp eq %struct_Node* %_r45, null
+        cbz x11, .L10_addNode
+        bl .L11_addNode
+    .L10_addNode:
+        sub sp, sp, #112		//call i8* (i32) @malloc(i32 24)
+        str x1, [sp] 			//call i8* (i32) @malloc(i32 24)
+        str x2, [sp, #8] 			//call i8* (i32) @malloc(i32 24)
+        str x3, [sp, #16] 			//call i8* (i32) @malloc(i32 24)
+        str x4, [sp, #24] 			//call i8* (i32) @malloc(i32 24)
+        str x5, [sp, #32] 			//call i8* (i32) @malloc(i32 24)
+        str x6, [sp, #40] 			//call i8* (i32) @malloc(i32 24)
+        str x7, [sp, #48] 			//call i8* (i32) @malloc(i32 24)
+        str x9, [sp, #56] 			//call i8* (i32) @malloc(i32 24)
+        str x10, [sp, #64] 			//call i8* (i32) @malloc(i32 24)
+        str x11, [sp, #72] 			//call i8* (i32) @malloc(i32 24)
+        str x12, [sp, #80] 			//call i8* (i32) @malloc(i32 24)
+        str x13, [sp, #88] 			//call i8* (i32) @malloc(i32 24)
+        str x14, [sp, #96] 			//call i8* (i32) @malloc(i32 24)
+        str x15, [sp, #104] 			//call i8* (i32) @malloc(i32 24)
+        mov x0, #24; 			//call i8* (i32) @malloc(i32 24)
+        bl malloc
+        mov x17, x0; 			//call i8* (i32) @malloc(i32 24)
+        ldr x1, [sp]		//call i8* (i32) @malloc(i32 24)
+        ldr x2, [sp, #8]		//call i8* (i32) @malloc(i32 24)
+        ldr x3, [sp, #16]		//call i8* (i32) @malloc(i32 24)
+        ldr x4, [sp, #24]		//call i8* (i32) @malloc(i32 24)
+        ldr x5, [sp, #32]		//call i8* (i32) @malloc(i32 24)
+        ldr x6, [sp, #40]		//call i8* (i32) @malloc(i32 24)
+        ldr x7, [sp, #48]		//call i8* (i32) @malloc(i32 24)
+        ldr x9, [sp, #56]		//call i8* (i32) @malloc(i32 24)
+        ldr x10, [sp, #64]		//call i8* (i32) @malloc(i32 24)
+        ldr x11, [sp, #72]		//call i8* (i32) @malloc(i32 24)
+        ldr x12, [sp, #80]		//call i8* (i32) @malloc(i32 24)
+        ldr x13, [sp, #88]		//call i8* (i32) @malloc(i32 24)
+        ldr x14, [sp, #96]		//call i8* (i32) @malloc(i32 24)
+        ldr x15, [sp, #104]		//call i8* (i32) @malloc(i32 24)
+        mov x12, x17; 			//call i8* (i32) @malloc(i32 24)
+        add sp, sp, #112		//call i8* (i32) @malloc(i32 24)
+        mov x13, x12; 			//bitcast i8* %_r47 to %struct_Node*
+        mov x15, x13; 			//getelementptr %struct_Node, %struct_Node* %_r48, i32 0, i32 0
+        str x2, [x15] 			//store i64 %_numAdd, i64* %_r50
+        add x19, x13, #8		//getelementptr %struct_Node, %struct_Node* %_r48, i32 0, i32 1
+        mov x16, #0; 			//store %struct_Node* null, %struct_Node** %_r53
+        str x16, [x19] 			//store %struct_Node* null, %struct_Node** %_r53
+        add x20, x13, #16		//getelementptr %struct_Node, %struct_Node* %_r48, i32 0, i32 2
+        mov x16, #0; 			//store %struct_Node* null, %struct_Node** %_r55
+        str x16, [x20] 			//store %struct_Node* null, %struct_Node** %_r55
+        add x21, x1, #16		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 2
+        str x13, [x21] 			//store %struct_Node* %_r48, %struct_Node** %_r57
+        mov x16, x13; 			//[PSEUDO] %_r64 = %struct_Node* %_r48
+        mov x22, x16; 			//[PSEUDO] %_r64 = %struct_Node* %_r48
+        bl .L12_addNode
+    .L11_addNode:
+        add x23, x1, #16		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 2
+        ldr x25, [x23]		//load %struct_Node*, %struct_Node** %_r61
+        sub sp, sp, #112		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x1, [sp] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x2, [sp, #8] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x3, [sp, #16] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x4, [sp, #24] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x5, [sp, #32] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x6, [sp, #40] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x7, [sp, #48] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x9, [sp, #56] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x10, [sp, #64] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x11, [sp, #72] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x12, [sp, #80] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x13, [sp, #88] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x14, [sp, #96] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        str x15, [sp, #104] 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        mov x0, x2; 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        mov x1, x25; 			//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        bl addNode
+        ldr x1, [sp]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x2, [sp, #8]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x3, [sp, #16]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x4, [sp, #24]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x5, [sp, #32]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x6, [sp, #40]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x7, [sp, #48]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x9, [sp, #56]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x10, [sp, #64]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x11, [sp, #72]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x12, [sp, #80]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x13, [sp, #88]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x14, [sp, #96]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        ldr x15, [sp, #104]		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        add sp, sp, #112		//call void (i64, %struct_Node*) @addNode(i64 %_numAdd, %struct_Node* %_r62)
+        mov x16, #0; 			//[PSEUDO] %_r64 = %struct_Node* null
+        mov x22, x16; 			//[PSEUDO] %_r64 = %struct_Node* null
+        bl .L12_addNode
+    .L12_addNode:
+        mov x16, x22; 			//[PSEUDO] %_r65 = %struct_Node* %_r64
+        mov x26, x16; 			//[PSEUDO] %_r65 = %struct_Node* %_r64
+        bl .L13_addNode
+    .L9_addNode:
+        mov x16, #0; 			//[PSEUDO] %_r65 = %struct_Node* null
+        mov x26, x16; 			//[PSEUDO] %_r65 = %struct_Node* null
+        bl .L13_addNode
+    .L13_addNode:
+        mov x16, x26; 			//[PSEUDO] %_r66 = %struct_Node* %_r65
+        mov x7, x16; 			//[PSEUDO] %_r66 = %struct_Node* %_r65
+        bl .L14_addNode
+    .L14_addNode:
+        mov x16, x7; 			//[PSEUDO] %_r67 = %struct_Node* %_r66
+        mov x10, x16; 			//[PSEUDO] %_r67 = %struct_Node* %_r66
+        mov x16, x14; 			//[PSEUDO] %_r68 = i64 %_r17
+        mov x11, x16; 			//[PSEUDO] %_r68 = i64 %_r17
+        bl .L15_addNode
+    .L15_addNode:
+        mov x0, x30; 			//ret void
+        b .Lexit_addNode
+    .Lexit_addNode:
+        ldr x29, [sp]
+        ldr x30, [sp, #8]
+        ldr x19, [sp, #16]		//x19
+        ldr x20, [sp, #24]		//x20
+        ldr x21, [sp, #32]		//x21
+        ldr x22, [sp, #40]		//x22
+        ldr x23, [sp, #48]		//x23
+        ldr x24, [sp, #56]		//x24
+        ldr x25, [sp, #64]		//x25
+        ldr x26, [sp, #72]		//x26
+        ldr x27, [sp, #80]		//x27
+        ldr x28, [sp, #88]		//x28
+        add sp, sp, #96
+        ret
+	.size addNode, (. - addNode)
+
+
+        .type printDepthTree, %function
+        .global printDepthTree
+        .p2align 2
+printDepthTree:
+    .Lentry_printDepthTree:
+        sub sp, sp, #32
+        str x29, [sp]
+        str x30, [sp, #8]
+        mov x29, sp
+        mov x1, x0; 			//curr
+        str x19, [sp, #16]
+        str x20, [sp, #24]
+    .L0_printDepthTree:
+        cmp x1, #0
+        cset x2, ne			//icmp ne %struct_Node* %_curr, null
+        cbz x2, .L1_printDepthTree
+        bl .L2_printDepthTree
+    .L1_printDepthTree:
+        add x3, x1, #8		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 1
+        ldr x4, [x3]		//load %struct_Node*, %struct_Node** %_r4
+        cmp x4, #0
+        cset x5, ne			//icmp ne %struct_Node* %_r5, null
+        cbz x5, .L3_printDepthTree
+        bl .L4_printDepthTree
+    .L3_printDepthTree:
+        add x6, x1, #8		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 1
+        ldr x7, [x6]		//load %struct_Node*, %struct_Node** %_r8
+        sub sp, sp, #112		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x1, [sp] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x2, [sp, #8] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x3, [sp, #16] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x4, [sp, #24] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x5, [sp, #32] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x6, [sp, #40] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x7, [sp, #48] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x9, [sp, #56] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x10, [sp, #64] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x11, [sp, #72] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x12, [sp, #80] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x13, [sp, #88] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x14, [sp, #96] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x15, [sp, #104] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        mov x0, x7; 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        bl printDepthTree
+        ldr x1, [sp]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x2, [sp, #8]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x3, [sp, #16]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x4, [sp, #24]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x5, [sp, #32]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x6, [sp, #40]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x7, [sp, #48]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x9, [sp, #56]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x10, [sp, #64]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x11, [sp, #72]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x12, [sp, #80]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x13, [sp, #88]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x14, [sp, #96]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x15, [sp, #104]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        add sp, sp, #112		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        bl .L5_printDepthTree
+    .L4_printDepthTree:
+        bl .L5_printDepthTree
+    .L5_printDepthTree:
+        mov x9, x1; 			//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 0
+        ldr x10, [x9]		//load i64, i64* %_r11
+        adrp x11, ._str_1
+        add x11, x11, :lo12:._str_1		//@_str_1
+        sub sp, sp, #112		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x1, [sp] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x2, [sp, #8] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x3, [sp, #16] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x4, [sp, #24] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x5, [sp, #32] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x6, [sp, #40] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x7, [sp, #48] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x9, [sp, #56] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x10, [sp, #64] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x11, [sp, #72] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x12, [sp, #80] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x13, [sp, #88] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x14, [sp, #96] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        str x15, [sp, #104] 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        mov x0, x11; 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        mov x1, x10; 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        bl printf
+        mov x17, x0; 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x1, [sp]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x2, [sp, #8]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x3, [sp, #16]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x4, [sp, #24]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x5, [sp, #32]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x6, [sp, #40]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x7, [sp, #48]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x9, [sp, #56]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x10, [sp, #64]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x11, [sp, #72]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x12, [sp, #80]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x13, [sp, #88]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x14, [sp, #96]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        ldr x15, [sp, #104]		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        mov x16, x17; 			//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        add sp, sp, #112		//call i32 (i8*, ...) @printf(i8* %_r13, i64 %_r12)
+        add x12, x1, #16		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 2
+        ldr x13, [x12]		//load %struct_Node*, %struct_Node** %_r16
+        cmp x13, #0
+        cset x14, ne			//icmp ne %struct_Node* %_r17, null
+        cbz x14, .L6_printDepthTree
+        bl .L7_printDepthTree
+    .L6_printDepthTree:
+        add x15, x1, #16		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 2
+        ldr x19, [x15]		//load %struct_Node*, %struct_Node** %_r20
+        sub sp, sp, #112		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x1, [sp] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x2, [sp, #8] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x3, [sp, #16] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x4, [sp, #24] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x5, [sp, #32] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x6, [sp, #40] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x7, [sp, #48] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x9, [sp, #56] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x10, [sp, #64] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x11, [sp, #72] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x12, [sp, #80] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x13, [sp, #88] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x14, [sp, #96] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        str x15, [sp, #104] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        mov x0, x19; 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        bl printDepthTree
+        ldr x1, [sp]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x2, [sp, #8]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x3, [sp, #16]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x4, [sp, #24]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x5, [sp, #32]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x6, [sp, #40]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x7, [sp, #48]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x9, [sp, #56]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x10, [sp, #64]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x11, [sp, #72]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x12, [sp, #80]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x13, [sp, #88]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x14, [sp, #96]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        ldr x15, [sp, #104]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        add sp, sp, #112		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r21)
+        bl .L8_printDepthTree
+    .L7_printDepthTree:
+        bl .L8_printDepthTree
+    .L8_printDepthTree:
+        mov x16, x10; 			//[PSEUDO] %_r22 = i64 %_r12
+        mov x20, x16; 			//[PSEUDO] %_r22 = i64 %_r12
+        bl .L9_printDepthTree
+    .L2_printDepthTree:
+        mov x16, #0; 			//[PSEUDO] %_r22 = i64 0
+        mov x20, x16; 			//[PSEUDO] %_r22 = i64 0
+        bl .L9_printDepthTree
+    .L9_printDepthTree:
+        mov x0, x30; 			//ret void
+        b .Lexit_printDepthTree
+    .Lexit_printDepthTree:
+        ldr x29, [sp]
+        ldr x30, [sp, #8]
+        ldr x19, [sp, #16]		//x19
+        ldr x20, [sp, #24]		//x20
+        add sp, sp, #32
+        ret
+	.size printDepthTree, (. - printDepthTree)
+
+
+        .type deleteLeavesTree, %function
+        .global deleteLeavesTree
+        .p2align 2
+deleteLeavesTree:
+    .Lentry_deleteLeavesTree:
+        sub sp, sp, #16
+        str x29, [sp]
+        str x30, [sp, #8]
+        mov x29, sp
+        mov x1, x0; 			//curr
+    .L0_deleteLeavesTree:
+        cmp x1, #0
+        cset x2, ne			//icmp ne %struct_Node* %_curr, null
+        cbz x2, .L1_deleteLeavesTree
+        bl .L2_deleteLeavesTree
+    .L1_deleteLeavesTree:
+        add x3, x1, #8		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 1
+        ldr x4, [x3]		//load %struct_Node*, %struct_Node** %_r4
+        cmp x4, #0
+        cset x5, ne			//icmp ne %struct_Node* %_r5, null
+        cbz x5, .L3_deleteLeavesTree
+        bl .L4_deleteLeavesTree
+    .L3_deleteLeavesTree:
+        add x6, x1, #8		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 1
+        ldr x7, [x6]		//load %struct_Node*, %struct_Node** %_r8
+        sub sp, sp, #112		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x1, [sp] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x2, [sp, #8] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x3, [sp, #16] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x4, [sp, #24] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x5, [sp, #32] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x6, [sp, #40] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x7, [sp, #48] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x9, [sp, #56] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x10, [sp, #64] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x11, [sp, #72] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x12, [sp, #80] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x13, [sp, #88] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        str x14, [sp, #96] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        mov x0, x7; 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        bl deleteLeavesTree
+        ldr x1, [sp]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x2, [sp, #8]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x3, [sp, #16]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x4, [sp, #24]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x5, [sp, #32]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x6, [sp, #40]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x7, [sp, #48]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x9, [sp, #56]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x10, [sp, #64]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x11, [sp, #72]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x12, [sp, #80]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x13, [sp, #88]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        ldr x14, [sp, #96]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        add sp, sp, #112		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r9)
+        bl .L5_deleteLeavesTree
+    .L4_deleteLeavesTree:
+        bl .L5_deleteLeavesTree
+    .L5_deleteLeavesTree:
+        add x9, x1, #16		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 2
+        ldr x10, [x9]		//load %struct_Node*, %struct_Node** %_r11
+        cmp x10, #0
+        cset x11, ne			//icmp ne %struct_Node* %_r12, null
+        cbz x11, .L6_deleteLeavesTree
+        bl .L7_deleteLeavesTree
+    .L6_deleteLeavesTree:
+        add x12, x1, #16		//getelementptr %struct_Node, %struct_Node* %_curr, i32 0, i32 2
+        ldr x13, [x12]		//load %struct_Node*, %struct_Node** %_r15
+        sub sp, sp, #112		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x1, [sp] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x2, [sp, #8] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x3, [sp, #16] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x4, [sp, #24] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x5, [sp, #32] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x6, [sp, #40] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x7, [sp, #48] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x9, [sp, #56] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x10, [sp, #64] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x11, [sp, #72] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x12, [sp, #80] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x13, [sp, #88] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        str x14, [sp, #96] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        mov x0, x13; 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        bl deleteLeavesTree
+        ldr x1, [sp]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x2, [sp, #8]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x3, [sp, #16]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x4, [sp, #24]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x5, [sp, #32]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x6, [sp, #40]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x7, [sp, #48]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x9, [sp, #56]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x10, [sp, #64]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x11, [sp, #72]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x12, [sp, #80]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x13, [sp, #88]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        ldr x14, [sp, #96]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        add sp, sp, #112		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r16)
+        bl .L8_deleteLeavesTree
+    .L7_deleteLeavesTree:
+        bl .L8_deleteLeavesTree
+    .L8_deleteLeavesTree:
+        mov x14, x1; 			//bitcast %struct_Node* %_curr to i8*
+        sub sp, sp, #112		//call void (i8*) @free(i8* %_r18)
+        str x1, [sp] 			//call void (i8*) @free(i8* %_r18)
+        str x2, [sp, #8] 			//call void (i8*) @free(i8* %_r18)
+        str x3, [sp, #16] 			//call void (i8*) @free(i8* %_r18)
+        str x4, [sp, #24] 			//call void (i8*) @free(i8* %_r18)
+        str x5, [sp, #32] 			//call void (i8*) @free(i8* %_r18)
+        str x6, [sp, #40] 			//call void (i8*) @free(i8* %_r18)
+        str x7, [sp, #48] 			//call void (i8*) @free(i8* %_r18)
+        str x9, [sp, #56] 			//call void (i8*) @free(i8* %_r18)
+        str x10, [sp, #64] 			//call void (i8*) @free(i8* %_r18)
+        str x11, [sp, #72] 			//call void (i8*) @free(i8* %_r18)
+        str x12, [sp, #80] 			//call void (i8*) @free(i8* %_r18)
+        str x13, [sp, #88] 			//call void (i8*) @free(i8* %_r18)
+        str x14, [sp, #96] 			//call void (i8*) @free(i8* %_r18)
+        mov x0, x14; 			//call void (i8*) @free(i8* %_r18)
+        bl free
+        ldr x1, [sp]		//call void (i8*) @free(i8* %_r18)
+        ldr x2, [sp, #8]		//call void (i8*) @free(i8* %_r18)
+        ldr x3, [sp, #16]		//call void (i8*) @free(i8* %_r18)
+        ldr x4, [sp, #24]		//call void (i8*) @free(i8* %_r18)
+        ldr x5, [sp, #32]		//call void (i8*) @free(i8* %_r18)
+        ldr x6, [sp, #40]		//call void (i8*) @free(i8* %_r18)
+        ldr x7, [sp, #48]		//call void (i8*) @free(i8* %_r18)
+        ldr x9, [sp, #56]		//call void (i8*) @free(i8* %_r18)
+        ldr x10, [sp, #64]		//call void (i8*) @free(i8* %_r18)
+        ldr x11, [sp, #72]		//call void (i8*) @free(i8* %_r18)
+        ldr x12, [sp, #80]		//call void (i8*) @free(i8* %_r18)
+        ldr x13, [sp, #88]		//call void (i8*) @free(i8* %_r18)
+        ldr x14, [sp, #96]		//call void (i8*) @free(i8* %_r18)
+        add sp, sp, #112		//call void (i8*) @free(i8* %_r18)
+        bl .L9_deleteLeavesTree
+    .L2_deleteLeavesTree:
+        bl .L9_deleteLeavesTree
+    .L9_deleteLeavesTree:
+        mov x0, x30; 			//ret void
+        b .Lexit_deleteLeavesTree
+    .Lexit_deleteLeavesTree:
+        ldr x29, [sp]
+        ldr x30, [sp, #8]
+        add sp, sp, #16
+        ret
+	.size deleteLeavesTree, (. - deleteLeavesTree)
+
+
+        .type main, %function
+        .global main
+        .p2align 2
+main:
+    .Lentry_main:
+        sub sp, sp, #16
+        str x29, [sp]
+        str x30, [sp, #8]
+        mov x29, sp
+    .L0_main:
+        mov x16, #0; 			//store %struct_Node* null, %struct_Node** @root
+        adrp x17, root
+        add x17, x17, :lo12:root		//@root
+        str x16, [x17] 			//store %struct_Node* null, %struct_Node** @root
+        adrp x1, ._str_0
+        add x1, x1, :lo12:._str_0		//@_str_0
+        sub sp, sp, #80		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        str x1, [sp] 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        str x2, [sp, #8] 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        str x3, [sp, #16] 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        str x4, [sp, #24] 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        str x5, [sp, #32] 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        str x6, [sp, #40] 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        str x7, [sp, #48] 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        str x9, [sp, #56] 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        str x10, [sp, #64] 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        mov x0, x1; 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        adrp x1, _scan
+        add x1, x1, :lo12:_scan		//@_scan
+        bl scanf
+        mov x17, x0; 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        ldr x1, [sp]		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        ldr x2, [sp, #8]		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        ldr x3, [sp, #16]		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        ldr x4, [sp, #24]		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        ldr x5, [sp, #32]		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        ldr x6, [sp, #40]		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        ldr x7, [sp, #48]		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        ldr x9, [sp, #56]		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        ldr x10, [sp, #64]		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        mov x16, x17; 			//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        add sp, sp, #80		//call i32 (i8*, ...) @scanf(i8* %_r1, i64* @_scan)
+        adrp x2, _scan
+        add x2, x2, :lo12:_scan		//@_scan
+        ldr x2, [x2]		//load i64, i64* @_scan
+        mov x16, x2; 			//[PSEUDO] %_r11 = i64 %_r2
+        mov x3, x16; 			//[PSEUDO] %_r11 = i64 %_r2
+        bl .L1_main
+    .L1_main:
+        cmp x3, #0
+        cset x4, ne			//icmp ne i64 %_r11, 0
+        cbz x4, .L2_main
+        bl .L3_main
+    .L2_main:
+        adrp x5, root
+        add x5, x5, :lo12:root		//@root
+        ldr x5, [x5]		//load %struct_Node*, %struct_Node** @root
+        sub sp, sp, #80		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        str x1, [sp] 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        str x2, [sp, #8] 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        str x3, [sp, #16] 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        str x4, [sp, #24] 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        str x5, [sp, #32] 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        str x6, [sp, #40] 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        str x7, [sp, #48] 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        str x9, [sp, #56] 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        str x10, [sp, #64] 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        mov x0, x3; 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        mov x1, x5; 			//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        bl addNode
+        ldr x1, [sp]		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        ldr x2, [sp, #8]		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        ldr x3, [sp, #16]		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        ldr x4, [sp, #24]		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        ldr x5, [sp, #32]		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        ldr x6, [sp, #40]		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        ldr x7, [sp, #48]		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        ldr x9, [sp, #56]		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        ldr x10, [sp, #64]		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        add sp, sp, #80		//call void (i64, %struct_Node*) @addNode(i64 %_r11, %struct_Node* %_r6)
+        adrp x6, ._str_0
+        add x6, x6, :lo12:._str_0		//@_str_0
+        sub sp, sp, #80		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        str x1, [sp] 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        str x2, [sp, #8] 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        str x3, [sp, #16] 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        str x4, [sp, #24] 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        str x5, [sp, #32] 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        str x6, [sp, #40] 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        str x7, [sp, #48] 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        str x9, [sp, #56] 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        str x10, [sp, #64] 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        mov x0, x6; 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        adrp x1, _scan
+        add x1, x1, :lo12:_scan		//@_scan
+        bl scanf
+        mov x17, x0; 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        ldr x1, [sp]		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        ldr x2, [sp, #8]		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        ldr x3, [sp, #16]		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        ldr x4, [sp, #24]		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        ldr x5, [sp, #32]		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        ldr x6, [sp, #40]		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        ldr x7, [sp, #48]		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        ldr x9, [sp, #56]		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        ldr x10, [sp, #64]		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        mov x16, x17; 			//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        add sp, sp, #80		//call i32 (i8*, ...) @scanf(i8* %_r7, i64* @_scan)
+        adrp x7, _scan
+        add x7, x7, :lo12:_scan		//@_scan
+        ldr x7, [x7]		//load i64, i64* @_scan
+        mov x16, x7; 			//[PSEUDO] %_r11 = i64 %_r8
+        mov x3, x16; 			//[PSEUDO] %_r11 = i64 %_r8
+        bl .L1_main
+    .L3_main:
+        adrp x9, root
+        add x9, x9, :lo12:root		//@root
+        ldr x9, [x9]		//load %struct_Node*, %struct_Node** @root
+        sub sp, sp, #80		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x1, [sp] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x2, [sp, #8] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x3, [sp, #16] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x4, [sp, #24] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x5, [sp, #32] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x6, [sp, #40] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x7, [sp, #48] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x9, [sp, #56] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        str x10, [sp, #64] 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        mov x0, x9; 			//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        bl printDepthTree
+        ldr x1, [sp]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x2, [sp, #8]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x3, [sp, #16]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x4, [sp, #24]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x5, [sp, #32]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x6, [sp, #40]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x7, [sp, #48]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x9, [sp, #56]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        ldr x10, [sp, #64]		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        add sp, sp, #80		//call void (%struct_Node*) @printDepthTree(%struct_Node* %_r9)
+        adrp x10, root
+        add x10, x10, :lo12:root		//@root
+        ldr x10, [x10]		//load %struct_Node*, %struct_Node** @root
+        sub sp, sp, #80		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        str x1, [sp] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        str x2, [sp, #8] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        str x3, [sp, #16] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        str x4, [sp, #24] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        str x5, [sp, #32] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        str x6, [sp, #40] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        str x7, [sp, #48] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        str x9, [sp, #56] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        str x10, [sp, #64] 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        mov x0, x10; 			//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        bl deleteLeavesTree
+        ldr x1, [sp]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        ldr x2, [sp, #8]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        ldr x3, [sp, #16]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        ldr x4, [sp, #24]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        ldr x5, [sp, #32]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        ldr x6, [sp, #40]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        ldr x7, [sp, #48]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        ldr x9, [sp, #56]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        ldr x10, [sp, #64]		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        add sp, sp, #80		//call void (%struct_Node*) @deleteLeavesTree(%struct_Node* %_r10)
+        mov x0, x30; 			//ret i64 0
+        b .Lexit_main
+    .Lexit_main:
+        ldr x29, [sp]
+        ldr x30, [sp, #8]
+        add sp, sp, #16
+        ret
+	.size main, (. - main)
+
+
+        .type compare, %function
+        .global compare
+        .p2align 2
+compare:
+    .Lentry_compare:
+        sub sp, sp, #16
+        str x29, [sp]
+        str x30, [sp, #8]
+        mov x29, sp
+        mov x2, x0; 			//cur
+        mov x1, x1; 			//neuw
+    .L0_compare:
+        cmp x2, x1
+        cset x3, lt			//icmp slt i64 %_cur, %_neuw
+        cbz x3, .L1_compare
+        bl .L2_compare
+    .L1_compare:
+        mov x0, x30; 			//ret i64 1
+        b .Lexit_compare
+    .L2_compare:
+        cmp x2, x1
+        cset x4, gt			//icmp sgt i64 %_cur, %_neuw
+        cbz x4, .L3_compare
+        bl .L4_compare
+    .L3_compare:
+        mov x5, #0; 			//sub i64 0, 1
+        sub x5, x5, #1		//sub i64 0, 1
+        mov x0, x30; 			//ret i64 %_r7
+        b .Lexit_compare
+    .L4_compare:
+        mov x0, x30; 			//ret i64 0
+        b .Lexit_compare
+    .Lexit_compare:
+        ldr x29, [sp]
+        ldr x30, [sp, #8]
+        add sp, sp, #16
+        ret
+	.size compare, (. - compare)
+
