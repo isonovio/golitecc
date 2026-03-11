@@ -284,7 +284,13 @@ func (i *IcmpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 }
 
 func (i *RetInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
-	ival := i.val.ResolveArm(dst, fn, p, rg)
+	var ival arm.Value
+	switch i.RetType().(type) {
+	case *VoidType:
+		ival = arm.X30
+	default:
+		ival = i.val.ResolveArm(dst, fn, p, rg)
+	}
 	rg.AddInstr(arm.NewMovInstr(arm.X0, ival, i.ToLLVM()))
 	rg.AddInstr(arm.NewBInstr(fmt.Sprintf(".Lexit_%s", fn.fn.id)))
 }
