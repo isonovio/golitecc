@@ -274,6 +274,7 @@ func (i *IcmpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 	op1, ok := iop1Val.(arm.Register)
 	if !ok {
 		rg.AddInstr(arm.NewMovInstr(dst, iop1Val, i.ToLLVM()))
+		op1 = dst
 	}
 	rg.AddInstr(arm.NewCmpInstr(op1, iop2))
 	rg.AddInstr(arm.NewCsetInstr(dst, iop, i.ToLLVM()))
