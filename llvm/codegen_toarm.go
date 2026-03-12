@@ -73,10 +73,7 @@ func (oosFn *OOSFunc) ToArm(armProg *arm.Program) *arm.Function {
 
 	for _, b := range oosFn.blocks {
 		blockRegion := armFn.AddRegion(fmt.Sprintf(".L%d_%s", b.block.id, fn.id))
-		iter := NewOOSBlockInstrIterator(b)
-		for iter.HasNext() {
-			i := iter.Next()
-
+		for _, i := range b.instrs {
 			blockRegion.AddInstr(arm.NewCommentInstr(i.instr.ToLLVM()))
 			i.instr.ResolveArm(arm.Scratch[0], oosFn, armProg, blockRegion)
 		}
