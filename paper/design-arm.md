@@ -60,4 +60,34 @@ The reduction will look like this
 A function is a collection of [regions](#region) and an id.  The id is the canonical name of the function.
 
 ## Region
-A region is equivalent to an `llvm` [basic block](design-llvm.md), and contains an ordered list of arm instructions.
+A region is equivalent to an `llvm` [basic block](design-llvm.md), and contains an ordered list of arm [instructionsaas](#instructions).
+
+## Values
+All literal or registers are reduced to a value.  The interface provides us a framwork to convert from `llvm` registers to `arm` registers.
+They also encode type data, like `VOID`, `BOOL`, etc...
+
+## Instructions
+All the types of ARM instruction we have implemented.  All implement ToArm(), which generates the ARM assembly code.
+
+
+# Registers
+We make use of three different types of registers.  Initially we would assign to all but a few, we removed the first eight to help reduce argument passing bugs.
+## ArgRegisters
+```go
+var ArgRegisters []Register = []Register{X0, X1, X2, X3, X4, X5, X6, X7}
+```
+
+## CallerSaved
+```go
+var CallerSaved []Register = []Register{X0, X1, X2, X3, X4, X5, X6, X7, X9, X10, X11, X12, X13, X14, X15}
+```
+
+## CalleeSaved
+```go
+var CalleeSaved []Register = []Register{X19, X20, X21, X22, X23, X24, X25, X26, X27, X28}
+```
+
+## Scratch
+```go
+var Scratch []Register = []Register{X16, X17}
+```
