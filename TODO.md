@@ -1,2 +1,4 @@
 - [ ] move string deduplication into llvm ir
 - [ ] clean ToArm API
+- [ ] add type safety to LLVM BinOp
+- [ ] no need to allocate registers for args
