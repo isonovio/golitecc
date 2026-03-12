@@ -1,0 +1,2 @@
+- [ ] move string deduplication into llvm ir
+- [ ] clean ToArm API
