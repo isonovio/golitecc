@@ -20,7 +20,7 @@ func parseArgs(osArgs []string) *compiler.Args {
 		InputSourcePath:     "",
 		InputSourceFilename: "",
 		TargetTriple:        "x86_64-linux-gnu",
-		TargetFormat:        compiler.LLvmIrReg,
+		TargetFormat:        compiler.Arm,
 		OptimizationLevel:   0,
 		ShowTokens:          false,
 		ShowAST:             false,

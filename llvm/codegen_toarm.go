@@ -323,7 +323,7 @@ func (i *IcmpInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg
 
 func (i *RetInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
 	var ival arm.Value
-	switch i.RetType().(type) {
+	switch i.val.Ty().(type) {
 	case *VoidType:
 		ival = arm.X30
 	default:
