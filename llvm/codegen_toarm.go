@@ -147,7 +147,7 @@ func (i *AssignInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, 
 }
 
 func (i *AllocaInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
-	panic("alloc instructions should not exist at this phase")
+	panic("alloca instructions should not exist at this phase")
 }
 
 func (i *LoadInstr) ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) {
