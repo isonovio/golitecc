@@ -23,13 +23,41 @@ func main() {
 }
 ```
 
-The original arm would have genreated something like the following
+The original arm would have generated something like the following
 
 ```arm
+// Static Strings:
+._str_3:
+        .asciz "%ld\n"
+        .size "._str_3", 5
 
 
+._str_2:
+        .asciz "%ld\n"
+        .size "._str_2", 5
+        
+._str_1:
+        .asciz "%ld\n"
+        .size "._str_1", 5
+
+._str_0:
+        .asciz "%ld"
+        .size "._str_0", 4
 ```
 
+The reduction will look like this
+```arm
+// Static Strings:
+._str_1:
+        .asciz "%ld\n"
+        .size "._str_1", 5
+
+._str_0:
+        .asciz "%ld"
+        .size "._str_0", 4
+```
 ## Function
+A function is a collection of [regions](#region) and an id.  The id is the canonical name of the function.
 
 ## Region
+A region is equivalent to an `llvm` [basic block](design-llvm.md), and contains an ordered list of arm instructions.

@@ -81,7 +81,6 @@ func (fn *OOSFunc) RegistersSortedByStart() []*OOSRegister {
 	return registers
 }
 
-
 // ------------ block ------------
 
 type OOSBlock struct {
