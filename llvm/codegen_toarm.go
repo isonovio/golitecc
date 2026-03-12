@@ -422,7 +422,11 @@ func (v *I32Lit) ResolveArm(scratch arm.Register, fn *OOSFunc, p *arm.Program, r
 	if v.val <= arm.IMM_MAX {
 		return arm.NewImm(v.val)
 	} else {
-		rg.AddInstr(arm.NewMovInstr(scratch, arm.NewImm(v.val)))
+		lower16 := v.val & 0xFFFF
+		upper16 := (v.val >> 16) & 0xFFFF
+		rg.AddInstr(arm.NewMovzInstr(scratch, arm.NewImm(upper16)))
+		rg.AddInstr(arm.NewLslInstr(scratch, scratch, arm.NewImm(16)))
+		rg.AddInstr(arm.NewMovkInstr(scratch, arm.NewImm(lower16)))
 		return scratch
 	}
 }
