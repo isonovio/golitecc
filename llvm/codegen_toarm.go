@@ -278,8 +278,10 @@ func BinOpToArm(op string) (arm.BinOp, bool) {
 		return arm.AND, true
 	case "or":
 		return arm.ORR, true
+	case "xor":
+		return arm.EOR, true
 	default:
-		panic("unknown binary operator")
+		panic(fmt.Sprintf("unknown binary operator: %s", op))
 	}
 }
 

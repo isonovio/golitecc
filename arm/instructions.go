@@ -32,6 +32,7 @@ const (
 	SDIV BinOp = "sdiv"
 	AND  BinOp = "and"
 	ORR  BinOp = "orr"
+	EOR  BinOp = "eor"
 )
 
 type BinOpInstr struct {
