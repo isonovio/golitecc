@@ -34,8 +34,46 @@ test: build
         	continue; \
         fi; \
         lli "$$program.ll" < "benchmarks/$$program/input" > actual; \
-        diff -y actual "benchmarks/$$program/output"; \
+        diff -y --suppress-common-lines actual "benchmarks/$$program/output"; \
         rm -f "$$program.ll" actual; \
+	done
+
+.PHONY: arm-comp
+arm-comp: build
+	@mkdir -p build
+	@for program_dir in benchmarks/*/; do \
+        program="$$(basename "$$program_dir")"; \
+        if [ ! -f "benchmarks/$$program/input" ] || \
+           [ ! -f "benchmarks/$$program/output" ] || \
+           [ ! -f "benchmarks/$$program/$$program.golite" ]; then \
+            echo "SKIP: $$program (has no input, output, or $$program.golite)"; \
+        	continue; \
+        fi; \
+        echo "COMPILE: $$program ..."; \
+        "./$(binary_name)" "benchmarks/$$program/$$program.golite" -target=x86_64-linux-gnu -O1; \
+        if [ ! -f "$$program.s" ]; then \
+        	echo "FAIL: $$program (compilation failed)"; \
+        	continue; \
+        fi; \
+        mv "$$program.s" build; \
+	done
+
+.PHONY: arm-sync
+arm-sync: arm-comp
+	@if [ -z "${cnetid}" ]; then \
+		echo "Usage: make arm-sync cnetid=<cnetid>"; \
+		exit 1; \
+	fi
+	rsync -avP --delete Makefile build benchmarks "${cnetid}@wing.cs.uchicago.edu:~/cs/golite/"
+
+.PHONY: arm-test
+arm-test:
+	@for s in build/*.s; do \
+	    prog="$$(basename "$$s" .s)"; \
+		echo "TEST: $$prog ..."; \
+		gcc -o "$$prog" "$$s"; \
+        ./$$prog < "benchmarks/$$prog/input" > actual; \
+        diff -y --suppress-common-lines actual "benchmarks/$$prog/output"; \
 	done
 
 # ==================================================================================== #
