@@ -30,6 +30,8 @@ func (i *Imm) Val() string {
 	return fmt.Sprintf("#%d", i.val)
 }
 
+const IMM_MAX = 4095
+
 // ------------ register ------------
 
 func (r Register) Val() string {

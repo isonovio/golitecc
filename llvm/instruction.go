@@ -29,7 +29,8 @@ type Instruction interface {
 	ResolveLiveness() (Value, []Value)
 
 	// ToARM
-	ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region)
+	// possibly returning a value to be used by a parent
+	ResolveArm(dst arm.Register, fn *OOSFunc, p *arm.Program, rg *arm.Region) (arm.Value, bool)
 }
 
 // ------------ assignment ------------
@@ -254,12 +255,6 @@ func (i *Br2Instr) ToLLVM() string {
 func (i *Br2Instr) RetType() Type {
 	return VOID
 }
-func (i *Br2Instr) ArmBranchLabelLb1() string {
-	return "." + i.lb1.ToLabel() + "_"
-}
-func (i *Br2Instr) ArmBranchLabelLb2() string {
-	return "." + i.lb2.ToLabel() + "_"
-}
 
 // ------------ getelementptr ------------
 
@@ -364,11 +359,11 @@ func phiType(phi Phi) Type {
 // pseudo instruction
 
 type MovInstr struct {
-	dst Value
+	dst *Register
 	src Value
 }
 
-func NewMovInstr(dst Value, src Value) *MovInstr {
+func NewMovInstr(dst *Register, src Value) *MovInstr {
 	return &MovInstr{dst: dst, src: src}
 }
 func (i *MovInstr) ToLLVM() string {

@@ -18,7 +18,7 @@ func (fn *InternFunc) OutOfSSA() *OOSFunc {
 			if !ok {
 				break
 			}
-			dst := assignInstr.dst
+			dst := assignInstr.dst.(*Register)
 			for parent, src := range phiInstr.phi {
 				movInstr := NewMovInstr(dst, src)
 				movs[parent] = append(movs[parent], movInstr)

@@ -6,6 +6,10 @@ import (
 
 type Instruction interface {
 	ToArm() string
+
+	// returns the register that stores the result of executing the instruction
+	// if the instruction does not store a result, return X30, false
+	GetResult() (Register, bool)
 }
 
 // ------------ comment ------------
@@ -19,6 +23,9 @@ func NewCommentInstr(comment string) *CommentInstr {
 }
 func (i *CommentInstr) ToArm() string {
 	return fmt.Sprintf("// %s", i.comment)
+}
+func (i *CommentInstr) GetResult() (Register, bool) {
+	return X30, false
 }
 
 // ------------ comment ------------
@@ -36,77 +43,123 @@ const (
 )
 
 type BinOpInstr struct {
-	op      BinOp
-	dst     Register
-	op1     Register
-	op2     Value
-	comment string
+	op  BinOp
+	dst Register
+	op1 Register
+	op2 Value
 }
 
-func NewBinOpInstr(op BinOp, dst Register, op1 Register, op2 Value, comment string) *BinOpInstr {
-	return &BinOpInstr{op: op, dst: dst, op1: op1, op2: op2, comment: comment}
+func NewBinOpInstr(op BinOp, dst Register, op1 Register, op2 Value) *BinOpInstr {
+	return &BinOpInstr{op: op, dst: dst, op1: op1, op2: op2}
 }
-
 func (i *BinOpInstr) ToArm() string {
-	if i.comment == "" {
-		return fmt.Sprintf("%s %s, %s, %s", i.op, i.dst, i.op1.Val(), i.op2.Val())
-	}
-	return fmt.Sprintf("%s %s, %s, %s\t\t//%s", i.op, i.dst, i.op1.Val(), i.op2.Val(), i.comment)
+	return fmt.Sprintf("%s %s, %s, %s", i.op, i.dst, i.op1.Val(), i.op2.Val())
+}
+func (i *BinOpInstr) GetResult() (Register, bool) {
+	return i.dst, true
 }
 
 // ------------ mov ------------
 
 type MovInstr struct {
-	dst     Register
-	src     Value
-	comment string
+	dst Register
+	src Value
 }
 
-func NewMovInstr(dst Register, src Value, comment string) *MovInstr {
-	return &MovInstr{dst: dst, src: src, comment: comment}
+func NewMovInstr(dst Register, src Value) *MovInstr {
+	return &MovInstr{dst: dst, src: src}
 }
 func (i *MovInstr) ToArm() string {
-	if i.comment == "" {
-		return fmt.Sprintf("mov %s, %s", i.dst, i.src.Val())
-	}
-	return fmt.Sprintf("mov %s, %s; \t\t\t//%s", i.dst, i.src.Val(), i.comment)
+	return fmt.Sprintf("mov %s, %s", i.dst, i.src.Val())
+}
+func (i *MovInstr) GetResult() (Register, bool) {
+	return i.dst, true
+}
+
+// ------------ movz ------------
+
+type MovzInstr struct {
+	dst Register
+	src Value
+}
+
+func NewMovzInstr(dst Register, src Value) *MovzInstr {
+	return &MovzInstr{dst: dst, src: src}
+}
+func (i *MovzInstr) ToArm() string {
+	return fmt.Sprintf("movz %s, %s", i.dst, i.src.Val())
+}
+func (i *MovzInstr) GetResult() (Register, bool) {
+	return i.dst, true
+}
+
+// ------------ movk ------------
+
+type MovkInstr struct {
+	dst Register
+	src Value
+}
+
+func NewMovkInstr(dst Register, src Value) *MovkInstr {
+	return &MovkInstr{dst: dst, src: src}
+}
+func (i *MovkInstr) ToArm() string {
+	return fmt.Sprintf("movk %s, %s", i.dst, i.src.Val())
+}
+func (i *MovkInstr) GetResult() (Register, bool) {
+	return i.dst, true
+}
+
+// ------------ lsl ------------
+
+type LslInstr struct {
+	dst    Register
+	src    Register
+	offset *Imm
+}
+
+func NewLslInstr(dst Register, src Register, offset *Imm) *LslInstr {
+	return &LslInstr{dst: dst, src: src, offset: offset}
+}
+func (i *LslInstr) ToArm() string {
+	return fmt.Sprintf("lsl %s, %s, %s", i.dst, i.src, i.offset.Val())
+}
+func (i *LslInstr) GetResult() (Register, bool) {
+	return i.dst, true
 }
 
 // ------------ str ------------
 
 type StrInstr struct {
-	src     Register
-	dst     Value
-	comment string
+	src Register
+	dst Value
 }
 
-func NewStrInstr(src Register, dst Value, comment string) *StrInstr {
-	return &StrInstr{src: src, dst: dst,
-		comment: comment}
+func NewStrInstr(src Register, dst Value) *StrInstr {
+	return &StrInstr{src: src, dst: dst}
 }
 func (i *StrInstr) ToArm() string {
-	if i.comment == "" {
-		return fmt.Sprintf("str %s, %s", i.src, i.dst.Val())
-	}
-	return fmt.Sprintf("str %s, %s \t\t\t//%s", i.src, i.dst.Val(), i.comment)
+	return fmt.Sprintf("str %s, %s", i.src, i.dst.Val())
+}
+func (i *StrInstr) GetResult() (Register, bool) {
+	return X30, false
 }
 
 // ------------ ldr ------------
 
 type LdrInstr struct {
-	dst     Register
-	src     Value
-	comment string
+	dst Register
+	src Value
 }
 
-func NewLdrInstr(dst Register, src Value, comment string) *LdrInstr {
-	return &LdrInstr{dst: dst, src: src, comment: comment}
+func NewLdrInstr(dst Register, src Value) *LdrInstr {
+	return &LdrInstr{dst: dst, src: src}
 }
 func (i *LdrInstr) ToArm() string {
-	if i.comment == "" {
-		return fmt.Sprintf("ldr %s, %s", i.dst, i.src.Val())
-	}
-	return fmt.Sprintf("ldr %s, %s\t\t//%s", i.dst, i.src.Val(), i.comment)
+	return fmt.Sprintf("ldr %s, %s", i.dst, i.src.Val())
+}
+func (i *LdrInstr) GetResult() (Register, bool) {
+	return i.dst, true
 }
 
 // ------------ ret ------------
@@ -118,6 +171,9 @@ func NewRetInstr() *RetInstr {
 }
 func (i *RetInstr) ToArm() string {
 	return "ret"
+}
+func (i *RetInstr) GetResult() (Register, bool) {
+	return X30, false
 }
 
 // ------------ adrp ------------
@@ -133,6 +189,9 @@ func NewAdrpInstr(dst Register, src Value) *AdrpInstr {
 func (i *AdrpInstr) ToArm() string {
 	return fmt.Sprintf("adrp %s, %s", i.dst, i.src.Val())
 }
+func (i *AdrpInstr) GetResult() (Register, bool) {
+	return i.dst, true
+}
 
 // ------------ bl ------------
 
@@ -145,6 +204,9 @@ func NewBlInstr(fn string) *BlInstr {
 }
 func (i *BlInstr) ToArm() string {
 	return fmt.Sprintf("bl %s", i.fn)
+}
+func (i *BlInstr) GetResult() (Register, bool) {
+	return X30, false
 }
 
 // ------------ bl ------------
@@ -159,21 +221,31 @@ func NewBInstr(rg string) *BInstr {
 func (i *BInstr) ToArm() string {
 	return fmt.Sprintf("b %s", i.rg)
 }
+func (i *BInstr) GetResult() (Register, bool) {
+	return X30, false
+}
 
-// ------------ cmp ------------
+// ------------ cset ------------
 
 type CsetInstr struct {
-	dst     Register
-	op      Cond
-	comment string
+	dst Register
+	op  Cond
 }
 
-func NewCsetInstr(dst Register, op Cond, comment string) *CsetInstr {
-	return &CsetInstr{dst: dst, op: op, comment: comment}
+func NewCsetInstr(dst Register, op Cond) *CsetInstr {
+	return &CsetInstr{dst: dst, op: op}
 }
 func (i *CsetInstr) ToArm() string {
-	return fmt.Sprintf("cset %s, %s\t\t\t//%s", i.dst.Val(), i.op, i.comment)
+	return fmt.Sprintf("cset %s, %s", i.dst.Val(), i.op)
 }
+func (i *CsetInstr) GetDst() Register {
+	return i.dst
+}
+func (i *CsetInstr) GetResult() (Register, bool) {
+	return i.dst, true
+}
+
+// ------------ cmp ------------
 
 type CmpInstr struct {
 	op1 Register
@@ -186,32 +258,28 @@ func NewCmpInstr(op1 Register, op2 Value) *CmpInstr {
 func (i *CmpInstr) ToArm() string {
 	return fmt.Sprintf("cmp %s, %s", i.op1, i.op2.Val())
 }
+func (i *CmpInstr) GetResult() (Register, bool) {
+	return X30, false
+}
+
+// ------------ cnbz ------------
 
 type CnbzInstr struct {
-	op1 Register
-	rg  string
+	cond Register
+	rg   string
 }
 
-func NewCbnzInstr(op1 Register, rg string) *CnbzInstr {
-	return &CnbzInstr{op1: op1, rg: rg}
+func NewCbnzInstr(cond Register, rg string) *CnbzInstr {
+	return &CnbzInstr{cond: cond, rg: rg}
 }
 func (i *CnbzInstr) ToArm() string {
-	return fmt.Sprintf("cbnz %s, %s", i.op1, i.rg)
+	return fmt.Sprintf("cbnz %s, %s", i.cond, i.rg)
+}
+func (i *CnbzInstr) GetResult() (Register, bool) {
+	return X30, false
 }
 
-type CbzInstr struct {
-	op1 Register
-	rg  string
-}
-
-func NewCbzInstr(op1 Register, rg string) *CbzInstr {
-	return &CbzInstr{op1: op1, rg: rg}
-}
-func (i *CbzInstr) ToArm() string {
-	return fmt.Sprintf("cbz %s, %s", i.op1, i.rg)
-}
-
-// ------------ b.cond ------------
+// ------------ cond ------------
 
 type Cond string
 
@@ -231,15 +299,3 @@ const (
 	CNE Cond = "cne"
 	CE  Cond = "ce" //CE Compare Equal
 )
-
-type BCondInstr struct {
-	cond Cond
-	rg   string
-}
-
-func NewBCondInstr(cond Cond, rg string) *BCondInstr {
-	return &BCondInstr{cond: cond, rg: rg}
-}
-func (i *BCondInstr) ToArm() string {
-	return fmt.Sprintf("b.%s %s", i.cond, i.rg)
-}
