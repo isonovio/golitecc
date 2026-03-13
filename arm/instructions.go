@@ -28,7 +28,7 @@ func (i *CommentInstr) GetResult() (Register, bool) {
 	return X30, false
 }
 
-// ------------ comment ------------
+// ------------ binop ------------
 
 type BinOp string
 

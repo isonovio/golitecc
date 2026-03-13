@@ -1,9 +1,8 @@
 package arm
 
 type Region struct {
-	id         string
-	recentCond string
-	instrs     []Instruction
+	id     string
+	instrs []Instruction
 }
 
 func NewRegion(id string) *Region {

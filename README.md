@@ -59,6 +59,19 @@ Usage: `golitecc [-l] [-ast] [-names] [-llvm-ir=stack|reg] [-target=<target-trip
 - target architecture
     - `-target=<target-triple>`: Specify the target triple, which defaults to `x86_64-linux-gnu`
 
+# Tooling
+
+## Makefile
+A complete list of commands can be found runnig `make help`
+
+## antlr-install
+If you need the antlr .jar file, `make antlr-install version=X.X.X` will install it to the grammar folder
+
+## compile-arm
+Generates the make arm assembly, `make compile-arm`
+
+## qemu
+If you have a compliant qemu vm (alpine linux w/ all pre-requs), this will clone the code locally and test on an arm64 vm.
 
 # Benchmarking
 
@@ -67,8 +80,25 @@ Usage: `golitecc [-l] [-ast] [-names] [-llvm-ir=stack|reg] [-target=<target-trip
 - `test/bad/` contains syntactically and semantically incorrect Golite programs.
 - `test/good/` contains correct Golite programs that are used to test various compiler features beyond correctness.
 
-## Optimizations
-### Constant Folding
+## Test Scripts
+- `make arm-comp` - Check benchmarks for compilation
+- `make arm-sync` - Push the compilations to the wing server
+- `make arm-test` - Execute the compiled .s files on the wing server (aarm64)
+- `make test/custom` - Run all custom tests
+- `make test/cover` - Calculate the coverage of our tests
+- `make test/bench/cover` - Benchmark the code
+
+## Correctness
+This project provides testing on all [benchmark](https://github.com/mpcs51300-win26/golite-benchmarks) examples.
+1. Pull the submodule linked to the `benchmarks` directory with `git submodule update --init --recursive`
+2. Run `make test target=<target-triple>` (must specify, e.g., `x86_64-linux-gnu` or `arm64-apple-darwin22.2.9`). The recipe uses `diff` to test that the compiler LLVM IR code generates the expected result.
+
+Our program passes all the given examples.
+`diff` may show that some results are different, but it's due to the formatting issues of the source `output` file such as trailing newlines, not our program.
+
+
+# Optimizations
+## Constant Folding
 Our compiler implements constant folding, which can be tested with `test/good/optimizer/const.golite`.
 Specifically, the function
 ```golite
@@ -92,14 +122,59 @@ define i1 @fn1() {
 }
 ```
 
+## Static String Reduction
+When adding static strings to the module, we use this to optimize the number of duplicate stings added to the generated arm.  If its detected to be a duplicate, we write a lookup in a seprate table, so when we go emit the final set of instructions, we can use the lookup table to resolve to the first occurance discovered of the duplicate.
 
-## Correctness
-This project provides testing on all [benchmark](https://github.com/mpcs51300-win26/golite-benchmarks) examples.
-1. Pull the submodule linked to the `benchmarks` directory with `git submodule update --init --recursive`
-2. Run `make test target=<target-triple>` (must specify, e.g., `x86_64-linux-gnu` or `arm64-apple-darwin22.2.9`). The recipe uses `diff` to test that the compiler LLVM IR code generates the expected result.
+Consider this example,
+```go
+func main() {
+    ...
+    printf("%d\n", sum(v));
+    ...
+    printf("%d\n", a);
+    for (a > 24 || a < 16) {
+        ...
+        printf("%d\n", a);
+    }
+}
+```
 
-Our program passes all the given examples.
-`diff` may show that some results are different, but it's due to the formatting issues of the source `output` file such as trailing newlines, not our program.
+The original arm would have generated something like the following
+
+```arm
+// Static Strings:
+._str_3:
+        .asciz "%ld\n"
+        .size "._str_3", 5
+
+
+._str_2:
+        .asciz "%ld\n"
+        .size "._str_2", 5
+        
+._str_1:
+        .asciz "%ld\n"
+        .size "._str_1", 5
+
+._str_0:
+        .asciz "%ld"
+        .size "._str_0", 4
+```
+
+The reduction will look like this
+```arm
+// Static Strings:
+._str_1:
+        .asciz "%ld\n"
+        .size "._str_1", 5
+
+._str_0:
+        .asciz "%ld"
+        .size "._str_0", 4
+```
+
+
+
 
 # Golite
 

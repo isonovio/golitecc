@@ -2,7 +2,6 @@ package llvm
 
 import (
 	"fmt"
-	"golite/arm"
 	"strings"
 )
 
@@ -29,7 +28,6 @@ type InternFunc struct {
 	entryBlock *Block
 
 	registerCnt int
-	instruction []*arm.Instruction
 }
 
 func (i *InternFunc) GetId() string {
