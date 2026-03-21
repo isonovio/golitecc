@@ -2,3 +2,4 @@
 - [ ] clean ToArm API
 - [ ] add type safety to LLVM BinOp
 - [ ] no need to allocate registers for args
+- [ ] bugfix: codegen: function takes more than 8 arguments
